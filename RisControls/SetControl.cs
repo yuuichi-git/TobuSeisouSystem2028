@@ -3,6 +3,8 @@
  */
 using System.ComponentModel;
 
+using Common;
+
 using Entity;
 
 namespace RisControls {
@@ -23,28 +25,21 @@ namespace RisControls {
         public event MouseEventHandler SetControl_MouseUp = delegate { };
         public event DragEventHandler SetControl_DragEnter = delegate { };
         public event DragEventHandler SetControl_DragOver = delegate { };
-
-        //public event DragEventHandler SetControl_DragDrop = delegate { };
-        public event EventHandler<SetControlDragDropEventArgs> SetControl_DragDrop = delegate { };
-        /*
-         * Cellのサイズ
-         */
-        private const int _cellDummyHeight = 20;
-        private const int _cellWidth = 74;
-        private const int _cellHeight = 118;
+        public event EventHandler<CustumDragDropEventArgs> SetControl_DragDrop = delegate { };
         /*
          * Cellの数
          */
-        private const int _columnCount = 1;             // Columnの数
-        private const int _rowCount = 5;                // Rowの数(Detail + 4行)
+        private const int _columnCount = 1;                                     // Columnの数
+        private const int _rowCount = 5;                                        // Rowの数(Detail + 4行)
         /*
          * プロパティ
          */
-        private int _setControlIndex = 0;               // SetControlのIndex(0～159) 配置されるSetControlのMaxIndexは159まで
-        private bool _vehicleDispatchFlag =  false;     // True:配車割当あり False:配車割当なし
-        private bool _purposeFlag = false;              // True: Purpose, False:Single
-        private int _numberOfPeople = 0;                // 配車割当人数
-        private bool _mouseEnterFlag = false;           // マウスがSetControl上にあるかどうかのフラグ
+        private int _setControlIndex = 0;                                       // SetControlのIndex(0～159) 配置されるSetControlのMaxIndexは159まで
+        private bool _vehicleDispatchFlag =  false;                             // True:配車割当あり False:配車割当なし
+        private bool _purposeFlag = false;                                      // True: Purpose, False:Single
+        private int _numberOfPeople = 0;                                        // 配車割当人数
+        private bool _mouseEnterFlag = false;                                   // マウスがSetControl上にあるかどうかのフラグ
+        private VehicleDispatchDetail? _vehicleDispatchDetail = null;           // 配車割当詳細情報
 
         /// <summary>
         /// コンストラクター
@@ -83,26 +78,26 @@ namespace RisControls {
              */
             switch(PurposeFlag) {
                 case false: // １列
-                    Size = new Size(_cellWidth * _columnCount, _cellDummyHeight + (_cellHeight * 4));
+                    Size = new Size(Constants.CellWidth * _columnCount, Constants.CellDummyHeight + (Constants.CellHeight * 4));
                     ColumnCount = _columnCount;
-                    ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, _cellWidth));
+                    ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Constants.CellWidth));
                     break;
                 case true: // ２列
-                    Size = new Size(_cellWidth * _columnCount * 2, _cellDummyHeight + (_cellHeight * 4));
+                    Size = new Size(Constants.CellWidth * _columnCount * 2, Constants.CellDummyHeight + (Constants.CellHeight * 4));
                     ColumnCount = _columnCount + 1;
-                    ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, _cellWidth));
-                    ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, _cellWidth));
+                    ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Constants.CellWidth));
+                    ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Constants.CellWidth));
                     break;
             }
             /*
              * Row作成
              */
             RowCount = _rowCount;
-            RowStyles.Add(new RowStyle(SizeType.Absolute, _cellDummyHeight));  // Detail
-            RowStyles.Add(new RowStyle(SizeType.Absolute, _cellHeight));       // 1行目
-            RowStyles.Add(new RowStyle(SizeType.Absolute, _cellHeight));       // 2行目
-            RowStyles.Add(new RowStyle(SizeType.Absolute, _cellHeight));       // 3行目
-            RowStyles.Add(new RowStyle(SizeType.Absolute, _cellHeight));       // 4行目
+            RowStyles.Add(new RowStyle(SizeType.Absolute, Constants.CellDummyHeight));  // Detail
+            RowStyles.Add(new RowStyle(SizeType.Absolute, Constants.CellHeight));       // 1行目
+            RowStyles.Add(new RowStyle(SizeType.Absolute, Constants.CellHeight));       // 2行目
+            RowStyles.Add(new RowStyle(SizeType.Absolute, Constants.CellHeight));       // 3行目
+            RowStyles.Add(new RowStyle(SizeType.Absolute, Constants.CellHeight));       // 4行目
             /*
              * イベントハンドラを登録する
              * オーバーライドは使わない。SetControlの配下にある各LabelのEventを受け入れるため
@@ -126,15 +121,7 @@ namespace RisControls {
         /// <param name="setMaster"></param>
         public void CreateSetLabel(SetMaster setMaster) {
             SetLabel setLabel = new(setMaster);
-            setLabel.SetLabel_ContextMenuStripOpened += ContextMenuStrip_Opened!;
-            setLabel.SetLabel_ToolStripMenuItemClick += ToolStripMenuItemClick!;
-            setLabel.SetLabel_MouseDown += OnMouseDown!;
-            setLabel.SetLabel_MouseClick += OnMouseClick!;
-            setLabel.SetLabel_MouseDoubleClick += OnMouseDoubleClick!;
-            setLabel.SetLabel_MouseEnter += OnMouseEnter!;
-            setLabel.SetLabel_MouseLeave += OnMouseLeave!;
-            setLabel.SetLabel_MouseMove += OnMouseMove!;
-            setLabel.SetLabel_MouseUp += OnMouseUp!;
+            AttachLabelEvents(setLabel);
             this.Controls.Add(setLabel, 0, 1);
         }
 
@@ -144,16 +131,8 @@ namespace RisControls {
         /// <param name="carMaster"></param>
         public void CreateCarLabel(CarMaster carMaster) {
             CarLabel carLabel = new(carMaster);
-            carLabel.CarLabel_ContextMenuStripOpened += ContextMenuStrip_Opened!;
-            carLabel.CarLabel_ToolStripMenuItemClick += ToolStripMenuItemClick!;
-            carLabel.CarLabel_MouseDown += OnMouseDown!;
-            carLabel.CarLabel_MouseClick += OnMouseClick!;
-            carLabel.CarLabel_MouseDoubleClick += OnMouseDoubleClick!;
-            carLabel.CarLabel_MouseEnter += OnMouseEnter!;
-            carLabel.CarLabel_MouseLeave += OnMouseLeave!;
-            carLabel.CarLabel_MouseMove += OnMouseMove!;
-            carLabel.CarLabel_MouseUp += OnMouseUp!;
-            this.Controls.Add(carLabel, 0, 2);
+            AttachLabelEvents(carLabel);
+            Controls.Add(carLabel, 0, 2);
         }
 
         /// <summary>
@@ -165,22 +144,39 @@ namespace RisControls {
             foreach(StaffMaster? staffMaster in listStaffMaster) {
                 if(staffMaster is not null) {
                     StaffLabel staffLabel = new(staffMaster);
-                    staffLabel.StaffOccupationFlag = staffMaster.Occupation == 11;                   // Occupationが作業員の場合、true
-                    staffLabel.StaffLabel_ContextMenuStripOpened += ContextMenuStrip_Opened!;
-                    staffLabel.StaffLabel_ToolStripMenuItemClick += ToolStripMenuItemClick!;
-                    staffLabel.StaffLabel_MouseDown += OnMouseDown!;
-                    staffLabel.StaffLabel_MouseClick += OnMouseClick!;
-                    staffLabel.StaffLabel_MouseDoubleClick += OnMouseDoubleClick!;
-                    staffLabel.StaffLabel_MouseEnter += OnMouseEnter!;
-                    staffLabel.StaffLabel_MouseLeave += OnMouseLeave!;
-                    staffLabel.StaffLabel_MouseMove += OnMouseMove!;
-                    staffLabel.StaffLabel_MouseUp += OnMouseUp!;
-                    this.Controls.Add(staffLabel, i / 2, (i % 2) + 3);
+                    staffLabel.StaffOccupation = staffMaster.Occupation;
+                    AttachLabelEvents(staffLabel);
+                    Controls.Add(staffLabel, i / 2, (i % 2) + 3);
                 }
                 if(PurposeFlag == false && !(i < 2))
                     break;
                 i++;
             }
+        }
+
+        /// <summary>
+        /// SetLabelを取得する
+        /// </summary>
+        /// <returns>SetLabel/Null</returns>
+        public SetLabel? GetSetLabel() {
+            return GetControlFromPosition(0, 1) as SetLabel;
+        }
+
+        /// <summary>
+        /// CarLabelを取得する
+        /// </summary>
+        /// <returns>CarLabel/Null</returns>
+        public CarLabel? GetCarLabel() {
+            return GetControlFromPosition(0, 2) as CarLabel;
+        }
+
+        /// <summary>
+        /// StaffLabelを取得する
+        /// </summary>
+        /// <param name="index">０～３</param>
+        /// <returns>StaffLabel/Null</returns>
+        public StaffLabel? GetStaffLabel(int index) {
+            return GetControlFromPosition(index / 2, (index % 2) + 3) as StaffLabel;
         }
 
         //----------------------------------------------------------------------------------
@@ -227,9 +223,9 @@ namespace RisControls {
              */
             if(MouseEnterFlag) {
                 if(PurposeFlag) {
-                    e.Graphics.DrawRectangle(new Pen(Color.Gray, 2), new Rectangle(1, _cellDummyHeight + 1, (_cellWidth * 2) - 2, (_cellHeight * 4) - 2));
+                    e.Graphics.DrawRectangle(new Pen(Color.Gray, 2), new Rectangle(1, Constants.CellDummyHeight + 1, (Constants.CellWidth * 2) - 2, (Constants.CellHeight * 4) - 2));
                 } else {
-                    e.Graphics.DrawRectangle(new Pen(Color.Gray, 2), new Rectangle(1, _cellDummyHeight + 1, _cellWidth - 2, (_cellHeight * 4) - 2));
+                    e.Graphics.DrawRectangle(new Pen(Color.Gray, 2), new Rectangle(1, Constants.CellDummyHeight + 1, Constants.CellWidth - 2, (Constants.CellHeight * 4) - 2));
                 }
             }
         }
@@ -239,7 +235,7 @@ namespace RisControls {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void ContextMenuStrip_Opened(object sender, EventArgs e) {
+        private void ContextMenuStripOpened(object sender, EventArgs e) {
             SetControl_ContextMenuStripOpened.Invoke(sender, e);
         }
 
@@ -328,7 +324,7 @@ namespace RisControls {
         /// <param name="sender"></param>
         /// <param name="e"></param>
         private void OnDragEnter(object? sender, DragEventArgs e) {
-            Control? dragControl = GetDragControl(e);
+            Control dragControl = GetDragControl(e)!;
 
             if(e.Data?.GetDataPresent(typeof(SetLabel)) == true || e.Data?.GetDataPresent(typeof(CarLabel)) == true || e.Data?.GetDataPresent(typeof(StaffLabel)) == true) {
                 e.Effect = DragDropEffects.Move;
@@ -351,12 +347,12 @@ namespace RisControls {
         /// <param name="sender"></param>
         /// <param name="e"></param>
         private void OnDragOver(object? sender, DragEventArgs e) {
-            Control? source = GetDragControl(e);
+            Control dragControl = GetDragControl(e)!;
 
             Point clientPoint = PointToClient(new Point(e.X, e.Y));
             Point cellPoint = GetCellPoint(clientPoint);
             bool isEmpty = IsEmptyCell(cellPoint);
-            bool canDrop = source switch{
+            bool canDrop = dragControl switch{
                 SetLabel => cellPoint.X == 0 && cellPoint.Y == 1 && isEmpty,
                 CarLabel => cellPoint.X == 0 && cellPoint.Y == 2 && isEmpty,
                 StaffLabel => (cellPoint.Y == 3 || cellPoint.Y == 4) && cellPoint.X >= 0 && cellPoint.X < ColumnCount && isEmpty,
@@ -366,7 +362,7 @@ namespace RisControls {
             /*
              * BoardのDragOverイベントでDragLabelのイメージを表示するためにdragControlを渡す
              */
-            SetControl_DragOver.Invoke(source, e);
+            SetControl_DragOver.Invoke(dragControl, e);
         }
 
         /// <summary>
@@ -374,14 +370,15 @@ namespace RisControls {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDragDrop(object? sender, DragEventArgs e) {
-            Control? source = GetDragControl(e);
-            if(source is null)
+        private void OnDragDrop(object sender, DragEventArgs e) {
+            Control dragControl = GetDragControl(e)!;
+
+            if(dragControl is null)
                 return;
             Point clientPoint = PointToClient(new Point(e.X, e.Y));
             Point cellPoint = GetCellPoint(clientPoint);
             bool isEmpty = IsEmptyCell(cellPoint);
-            bool canDrop = source switch{
+            bool canDrop = dragControl switch{
                 SetLabel => cellPoint.X == 0 && cellPoint.Y == 1 && isEmpty,
                 CarLabel => cellPoint.X == 0 && cellPoint.Y == 2 && isEmpty,
                 StaffLabel => (cellPoint.Y == 3 || cellPoint.Y == 4) && cellPoint.X >= 0 && cellPoint.X < ColumnCount && isEmpty,
@@ -389,7 +386,8 @@ namespace RisControls {
             };
             if(!canDrop)
                 return;
-            SetControl_DragDrop.Invoke(this, new SetControlDragDropEventArgs(source, cellPoint));
+            // DropされたSetControlの情報を親Controlに渡す
+            SetControl_DragDrop.Invoke(this, new CustumDragDropEventArgs(dragControl.Parent!, (SetControl)sender, dragControl, cellPoint));
         }
 
         /// <summary>
@@ -398,10 +396,10 @@ namespace RisControls {
         /// <param name="clientPoint"></param>
         /// <returns></returns>
         private Point GetCellPoint(Point clientPoint) {
-            int column = clientPoint.X / _cellWidth;
+            int column = clientPoint.X / Constants.CellWidth;
             int row = 0;
-            if(clientPoint.Y >= _cellDummyHeight) {
-                row = ((clientPoint.Y - _cellDummyHeight) / _cellHeight) + 1;
+            if(clientPoint.Y >= Constants.CellDummyHeight) {
+                row = ((clientPoint.Y - Constants.CellDummyHeight) / Constants.CellHeight) + 1;
                 row = Math.Min(row, RowCount - 1);
             }
             return new Point(column, row);
@@ -423,9 +421,9 @@ namespace RisControls {
         /// <param name="e"></param>
         /// <returns></returns>
         private Control? GetDragControl(DragEventArgs e) {
-            return e.Data?.GetData(typeof(SetLabel)) as Control
-                ?? e.Data?.GetData(typeof(CarLabel)) as Control
-                ?? e.Data?.GetData(typeof(StaffLabel)) as Control;
+            return e.Data!.GetData(typeof(SetLabel)) as Control
+                ?? e.Data!.GetData(typeof(CarLabel)) as Control
+                ?? e.Data!.GetData(typeof(StaffLabel)) as Control;
         }
 
         /// <summary>
@@ -435,7 +433,7 @@ namespace RisControls {
         public void AttachLabelEvents(Control control) {
             switch(control) {
                 case SetLabel setLabel:
-                    setLabel.SetLabel_ContextMenuStripOpened += ContextMenuStrip_Opened!;
+                    setLabel.SetLabel_ContextMenuStripOpened += ContextMenuStripOpened!;
                     setLabel.SetLabel_ToolStripMenuItemClick += ToolStripMenuItemClick!;
                     setLabel.SetLabel_MouseDown += OnMouseDown!;
                     setLabel.SetLabel_MouseClick += OnMouseClick!;
@@ -447,7 +445,7 @@ namespace RisControls {
                     break;
 
                 case CarLabel carLabel:
-                    carLabel.CarLabel_ContextMenuStripOpened += ContextMenuStrip_Opened!;
+                    carLabel.CarLabel_ContextMenuStripOpened += ContextMenuStripOpened!;
                     carLabel.CarLabel_ToolStripMenuItemClick += ToolStripMenuItemClick!;
                     carLabel.CarLabel_MouseDown += OnMouseDown!;
                     carLabel.CarLabel_MouseClick += OnMouseClick!;
@@ -459,7 +457,7 @@ namespace RisControls {
                     break;
 
                 case StaffLabel staffLabel:
-                    staffLabel.StaffLabel_ContextMenuStripOpened += ContextMenuStrip_Opened!;
+                    staffLabel.StaffLabel_ContextMenuStripOpened += ContextMenuStripOpened!;
                     staffLabel.StaffLabel_ToolStripMenuItemClick += ToolStripMenuItemClick!;
                     staffLabel.StaffLabel_MouseDown += OnMouseDown!;
                     staffLabel.StaffLabel_MouseClick += OnMouseClick!;
@@ -479,7 +477,7 @@ namespace RisControls {
         public void DetachLabelEvents(Control control) {
             switch(control) {
                 case SetLabel setLabel:
-                    setLabel.SetLabel_ContextMenuStripOpened -= ContextMenuStrip_Opened!;
+                    setLabel.SetLabel_ContextMenuStripOpened -= ContextMenuStripOpened!;
                     setLabel.SetLabel_ToolStripMenuItemClick -= ToolStripMenuItemClick!;
                     setLabel.SetLabel_MouseDown -= OnMouseDown!;
                     setLabel.SetLabel_MouseClick -= OnMouseClick!;
@@ -491,7 +489,7 @@ namespace RisControls {
                     break;
 
                 case CarLabel carLabel:
-                    carLabel.CarLabel_ContextMenuStripOpened -= ContextMenuStrip_Opened!;
+                    carLabel.CarLabel_ContextMenuStripOpened -= ContextMenuStripOpened!;
                     carLabel.CarLabel_ToolStripMenuItemClick -= ToolStripMenuItemClick!;
                     carLabel.CarLabel_MouseDown -= OnMouseDown!;
                     carLabel.CarLabel_MouseClick -= OnMouseClick!;
@@ -503,7 +501,7 @@ namespace RisControls {
                     break;
 
                 case StaffLabel staffLabel:
-                    staffLabel.StaffLabel_ContextMenuStripOpened -= ContextMenuStrip_Opened!;
+                    staffLabel.StaffLabel_ContextMenuStripOpened -= ContextMenuStripOpened!;
                     staffLabel.StaffLabel_ToolStripMenuItemClick -= ToolStripMenuItemClick!;
                     staffLabel.StaffLabel_MouseDown -= OnMouseDown!;
                     staffLabel.StaffLabel_MouseClick -= OnMouseClick!;
@@ -531,7 +529,7 @@ namespace RisControls {
         private void CreateContextMenuStrip() {
             //ContextMenuStrip contextMenuStrip = new();
             contextMenuStrip.Name = "ContextMenuStripSetControl";
-            contextMenuStrip.Opened += this.ContextMenuStrip_Opened!;
+            contextMenuStrip.Opened += this.ContextMenuStripOpened!;
             this.ContextMenuStrip = contextMenuStrip;
 
             //ToolStripMenuItem toolStripMenuItem00 = new("SetControlの形状");
@@ -616,26 +614,44 @@ namespace RisControls {
                 Invalidate();                                                           // 再描画
             }
         }
-    }
-
-    //----------------------------------------------------------------------------------
-    //
-    // インナークラス
-    // BoardでSetControlの情報を渡すためのカスタムイベント
-    //
-    //----------------------------------------------------------------------------------
-
-    public sealed class SetControlDragDropEventArgs : EventArgs {
-        public Control DragControl {
-            get;
-        }
-        public Point CellPoint {
-            get;
-        }
-
-        public SetControlDragDropEventArgs(Control dragControl, Point cellPoint) {
-            DragControl = dragControl;
-            CellPoint = cellPoint;
+        /// <summary>
+        /// SetControlに割り当てられたVehicleDispatchDetailを取得または設定します。
+        /// </summary>
+        [Browsable(false)]                                                              // プロパティウィンドウに表示しない
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
+        public VehicleDispatchDetail? VehicleDispatchDetail {
+            get => _vehicleDispatchDetail;
+            set => _vehicleDispatchDetail = value;
         }
     }
+
+    ////----------------------------------------------------------------------------------
+    ////
+    //// インナークラス
+    //// BoardでSetControlの情報を渡すためのカスタムイベント
+    ////
+    ////----------------------------------------------------------------------------------
+    //public sealed class SetControlDragDropEventArgs : EventArgs {
+    //    /// <summary>
+    //    /// コンストラクター
+    //    /// </summary>
+    //    /// <param name="dragControl"></param>
+    //    /// <param name="cellPoint"></param>
+    //    public SetControlDragDropEventArgs(Control dragControl, Point cellPoint) {
+    //        DragControl = dragControl;
+    //        CellPoint = cellPoint;
+    //    }
+    //    /// <summary>
+    //    /// DragされたControl
+    //    /// </summary>
+    //    public Control DragControl {
+    //        get;
+    //    }
+    //    /// <summary>
+    //    /// SetControlへのDrop処理で必要な座標
+    //    /// </summary>
+    //    public Point CellPoint {
+    //        get;
+    //    }
+    //}
 }

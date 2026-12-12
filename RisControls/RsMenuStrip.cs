@@ -30,29 +30,32 @@ namespace RisControls {
             /*
              * ファイル
              */
-            ToolStripMenuItem toolStripMenuItemFile = CreateToolStripMenuItem(this.Items, "ToolStripMenuItemFile", "ファイル", null);
-            toolStripMenuItemFile.DropDownItems.Add(CreateToolStripMenuItem(toolStripMenuItemFile.DropDownItems, "ToolStripMenuItemInitialize", "配車ボードを初期化", ToolStripMenuItem_Click!));
-            toolStripMenuItemFile.DropDownItems.Add(CreateToolStripMenuItem(toolStripMenuItemFile.DropDownItems, "ToolStripMenuItemExit", "終了", ToolStripMenuItem_Click!));
+            ToolStripMenuItem toolStripMenuItemFile = CreateToolStripMenuItem(this.Items, "ToolStripMenuItemFile", "ファイル");
+            toolStripMenuItemFile.DropDownItems.Add(CreateToolStripMenuItem(toolStripMenuItemFile.DropDownItems, "ToolStripMenuItemInitializeVehicleDispatchBoard", "配車ボードを本番登録で初期化する"));
+            toolStripMenuItemFile.DropDownItems.Add(new ToolStripSeparator());
+            toolStripMenuItemFile.DropDownItems.Add(CreateToolStripMenuItem(toolStripMenuItemFile.DropDownItems, "ToolStripMenuItemSetting", "設定"));
+            toolStripMenuItemFile.DropDownItems.Add(CreateToolStripMenuItem(toolStripMenuItemFile.DropDownItems, "ToolStripMenuItemExit", "終了"));
             this.Items.Add(toolStripMenuItemFile);
             /*
              * 編集
              */
-            ToolStripMenuItem toolStripMenuItemEdit = CreateToolStripMenuItem(this.Items, "ToolStripMenuItemEdit", "編集", null);
-            toolStripMenuItemEdit.DropDownItems.Add(CreateToolStripMenuItem(toolStripMenuItemEdit.DropDownItems, "ToolStripMenuItemInsertNewRecord", "新規レコード作成", ToolStripMenuItem_Click!));
-            toolStripMenuItemEdit.DropDownItems.Add(CreateToolStripMenuItem(toolStripMenuItemEdit.DropDownItems, "ToolStripMenuItemUpdateTaitou", "台東資源収集量入力", ToolStripMenuItem_Click!));
+            ToolStripMenuItem toolStripMenuItemEdit = CreateToolStripMenuItem(this.Items, "ToolStripMenuItemEdit", "編集");
+            toolStripMenuItemEdit.DropDownItems.Add(CreateToolStripMenuItem(toolStripMenuItemEdit.DropDownItems, "ToolStripMenuItemInsertNewRecord", "新規レコード作成"));
+            toolStripMenuItemEdit.DropDownItems.Add(CreateToolStripMenuItem(toolStripMenuItemEdit.DropDownItems, "ToolStripMenuItemUpdateTaitou", "台東資源収集量入力"));
             this.Items.Add(toolStripMenuItemEdit);
             /*
              * 表示
              */
-            ToolStripMenuItem toolStripMenuItemView = CreateToolStripMenuItem(this.Items, "ToolStripMenuItemView", "表示", null);
-            ToolStripMenuItem toolStripMenuItemViewProper = CreateToolStripMenuItem(toolStripMenuItemView.DropDownItems, "ToolStripMenuItemViewProper", "労供短期の情報を表示する", ToolStripMenuItem_Click!);
+            ToolStripMenuItem toolStripMenuItemView = CreateToolStripMenuItem(this.Items, "ToolStripMenuItemView", "表示");
+            toolStripMenuItemView.DropDownItems.Add(CreateToolStripMenuItem(toolStripMenuItemView.DropDownItems, "ToolStripMenuItemStockBoxs", "StockBoxsを表示する"));
+            ToolStripMenuItem toolStripMenuItemViewProper = CreateToolStripMenuItem(toolStripMenuItemView.DropDownItems, "ToolStripMenuItemViewProper", "労供短期の情報を表示する");
             toolStripMenuItemViewProper.Checked = ToolStripMenuItemViewProperFlag;
             toolStripMenuItemViewProper.CheckOnClick = true;
             /*
              * データベース
              */
-            ToolStripMenuItem toolStripMenuItemDatabase = CreateToolStripMenuItem(this.Items, "ToolStripMenuItemDataBase", "データベース", null);
-            ToolStripMenuItem toolStripMenuItemDataBaseLocal = CreateToolStripMenuItem(toolStripMenuItemDatabase.DropDownItems, "ToolStripMenuItemDataBaseLocal", "ローカルデータベースへ接続", ToolStripMenuItem_Click!);
+            ToolStripMenuItem toolStripMenuItemDatabase = CreateToolStripMenuItem(this.Items, "ToolStripMenuItemDataBase", "データベース");
+            ToolStripMenuItem toolStripMenuItemDataBaseLocal = CreateToolStripMenuItem(toolStripMenuItemDatabase.DropDownItems, "ToolStripMenuItemDataBaseLocal", "ローカルデータベースへ接続");
             toolStripMenuItemDatabase.DropDownItems.Add(toolStripMenuItemDataBaseLocal);
             toolStripMenuItemDataBaseLocal.Checked = ToolStripMenuItemDataBaseLocalFlag;
             toolStripMenuItemDataBaseLocal.CheckOnClick = true;
@@ -60,30 +63,30 @@ namespace RisControls {
             /*
              * Export
              */
-            ToolStripMenuItem toolStripMenuItemExport = CreateToolStripMenuItem(this.Items, "ToolStripMenuItemExport", "エクスポート", null);
-            toolStripMenuItemExport.DropDownItems.Add(CreateToolStripMenuItem(toolStripMenuItemExport.DropDownItems, "ToolStripMenuItemExportCsv", "CSV出力", ToolStripMenuItem_Click!));
-            toolStripMenuItemExport.DropDownItems.Add(CreateToolStripMenuItem(toolStripMenuItemExport.DropDownItems, "ToolStripMenuItemExportExcel", "Excel出力", ToolStripMenuItem_Click!));
+            ToolStripMenuItem toolStripMenuItemExport = CreateToolStripMenuItem(this.Items, "ToolStripMenuItemExport", "エクスポート");
+            toolStripMenuItemExport.DropDownItems.Add(CreateToolStripMenuItem(toolStripMenuItemExport.DropDownItems, "ToolStripMenuItemExportCsv", "CSV出力"));
+            toolStripMenuItemExport.DropDownItems.Add(CreateToolStripMenuItem(toolStripMenuItemExport.DropDownItems, "ToolStripMenuItemExportExcel", "Excel出力"));
             this.Items.Add(toolStripMenuItemExport);
             /*
              * PDF
              */
-            ToolStripMenuItem toolStripMenuItemPdf = CreateToolStripMenuItem(this.Items, "ToolStripMenuItemPdf", "PDF", null);
-            toolStripMenuItemPdf.DropDownItems.Add(CreateToolStripMenuItem(toolStripMenuItemPdf.DropDownItems, "ToolStripMenuItemOpenPdf", "PDFを開く", ToolStripMenuItem_Click!));
+            ToolStripMenuItem toolStripMenuItemPdf = CreateToolStripMenuItem(this.Items, "ToolStripMenuItemPdf", "PDF");
+            toolStripMenuItemPdf.DropDownItems.Add(CreateToolStripMenuItem(toolStripMenuItemPdf.DropDownItems, "ToolStripMenuItemOpenPdf", "PDFを開く"));
             this.Items.Add(toolStripMenuItemPdf);
             /*
              * 印刷
              */
-            ToolStripMenuItem toolStripMenuItemPrint = CreateToolStripMenuItem(this.Items, "ToolStripMenuItemPrint", "印刷", null);
-            toolStripMenuItemPrint.DropDownItems.Add(CreateToolStripMenuItem(toolStripMenuItemPrint.DropDownItems, "ToolStripMenuItemPrintA4", "A4で印刷する", ToolStripMenuItem_Click!));
-            toolStripMenuItemPrint.DropDownItems.Add(CreateToolStripMenuItem(toolStripMenuItemPrint.DropDownItems, "ToolStripMenuItemPrintA4CarDetail", "A4で印刷する(車検証＋記録事項)", ToolStripMenuItem_Click!));
-            toolStripMenuItemPrint.DropDownItems.Add(CreateToolStripMenuItem(toolStripMenuItemPrint.DropDownItems, "ToolStripMenuItemPrintB4", "B4で印刷する", ToolStripMenuItem_Click!));
-            toolStripMenuItemPrint.DropDownItems.Add(CreateToolStripMenuItem(toolStripMenuItemPrint.DropDownItems, "ToolStripMenuItemPrintB5", "B5で印刷する", ToolStripMenuItem_Click!));
+            ToolStripMenuItem toolStripMenuItemPrint = CreateToolStripMenuItem(this.Items, "ToolStripMenuItemPrint", "印刷");
+            toolStripMenuItemPrint.DropDownItems.Add(CreateToolStripMenuItem(toolStripMenuItemPrint.DropDownItems, "ToolStripMenuItemPrintA4", "A4で印刷する"));
+            toolStripMenuItemPrint.DropDownItems.Add(CreateToolStripMenuItem(toolStripMenuItemPrint.DropDownItems, "ToolStripMenuItemPrintA4CarDetail", "A4で印刷する(車検証＋記録事項)"));
+            toolStripMenuItemPrint.DropDownItems.Add(CreateToolStripMenuItem(toolStripMenuItemPrint.DropDownItems, "ToolStripMenuItemPrintB4", "B4で印刷する"));
+            toolStripMenuItemPrint.DropDownItems.Add(CreateToolStripMenuItem(toolStripMenuItemPrint.DropDownItems, "ToolStripMenuItemPrintB5", "B5で印刷する"));
             this.Items.Add(toolStripMenuItemPrint);
             /*
              * ヘルプ
              */
-            ToolStripMenuItem toolStripMenuItemHelp = CreateToolStripMenuItem(this.Items, "ToolStripMenuItemHelp", "ヘルプ", null);
-            toolStripMenuItemHelp.DropDownItems.Add(CreateToolStripMenuItem(toolStripMenuItemHelp.DropDownItems, "ToolStripMenuItemAbout", "バージョン情報", ToolStripMenuItem_Click!));
+            ToolStripMenuItem toolStripMenuItemHelp = CreateToolStripMenuItem(this.Items, "ToolStripMenuItemHelp", "ヘルプ");
+            toolStripMenuItemHelp.DropDownItems.Add(CreateToolStripMenuItem(toolStripMenuItemHelp.DropDownItems, "ToolStripMenuItemAbout", "バージョン情報"));
             this.Items.Add(toolStripMenuItemHelp);
         }
 
@@ -95,12 +98,12 @@ namespace RisControls {
         /// <param name="text">Text</param>
         /// <param name="handler">イベントハンドラ</param>
         /// <returns>作成されたToolStripMenuItem</returns>
-        private ToolStripMenuItem CreateToolStripMenuItem(ToolStripItemCollection parent, string name, string text, EventHandler? handler = null) {
+        private ToolStripMenuItem CreateToolStripMenuItem(ToolStripItemCollection parent, string name, string text) {
             ToolStripMenuItem item = new();
             item.Name = name;
             item.Text = text;
-            if(handler is not null)
-                item.Click += handler;
+            item.DropDownOpened += ToolStripMenuItemOpened!;
+            item.Click += ToolStripMenuItemClick!;
             parent.Add(item);
             return item;
         }
@@ -136,9 +139,13 @@ namespace RisControls {
         /*
          * Eventを外部に公開する
          */
-        public event EventHandler? Event_RsMenuStrip_ToolStripMenuItem_Click;
-        private void ToolStripMenuItem_Click(object sender, EventArgs e) {
-            Event_RsMenuStrip_ToolStripMenuItem_Click?.Invoke(sender, e);
+        public event EventHandler? Event_RsMenuStrip_ToolStripMenuItemOpened;
+        public event EventHandler? Event_RsMenuStrip_ToolStripMenuItemClick;
+        private void ToolStripMenuItemOpened(object sender, EventArgs e) {
+            Event_RsMenuStrip_ToolStripMenuItemOpened?.Invoke(sender, e);
+        }
+        private void ToolStripMenuItemClick(object sender, EventArgs e) {
+            Event_RsMenuStrip_ToolStripMenuItemClick?.Invoke(sender, e);
         }
 
         //----------------------------------------------------------------------------------

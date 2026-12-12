@@ -5,6 +5,8 @@ using System.ComponentModel;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 
+using Common;
+
 using Entity;
 
 namespace RisControls {
@@ -33,11 +35,6 @@ namespace RisControls {
             LineAlignment = StringAlignment.Center
         };
         /*
-         * Labelのサイズ
-         */
-        private const int _labelWidth = 72;
-        private const int _labelHeight = 116;
-        /*
          * プロパティ
          */
         private bool _mouseEnterFlag = false;            // マウスカーソルがLabel上にあるかどうかのフラグ
@@ -49,8 +46,14 @@ namespace RisControls {
                                                                                                            {12, Color.Black},                               // 臨時
                                                                                                            {20, Color.DarkGray},                            // 清掃工場
                                                                                                            {30, Color.Black},                               // 社内
+                                                                                                           {40, Color.Black},                               // 水物
                                                                                                            {50, Color.Black},                               // 一般
                                                                                                            {51, Color.Black},                               // 社用車
+                                                                                                           {90, Color.Black},                               // 事務所・整備
+                                                                                                           {91, Color.Black},                               // 指名休暇
+                                                                                                           {96, Color.Black},                               // バイト欠勤
+                                                                                                           {97, Color.Black},                               // 労供欠勤
+                                                                                                           {98, Color.Black},                               // 有給休暇
                                                                                                            {99, Color.Black}};                              // 指定なし
         private static Dictionary<int, SolidBrush> _dictionaryManagedSpaceCode = new Dictionary<int, SolidBrush>(){{0, new SolidBrush(Color.White)},        // 該当なし
                                                                                                                    {1, new SolidBrush(Color.White)},        // 足立車庫
@@ -70,6 +73,24 @@ namespace RisControls {
         private Point _dragStartPoint;
         private bool _dragStarted;
         private Size dragSize = SystemInformation.DragSize;
+        /*
+         * アクセサー
+         */
+        private SetMaster? _setMaster;
+        private int? _managedSpaceCode;
+        private int? _classificationCode;
+        private bool? _lastRollCallFlag;
+        private DateTime? _lastRollCallYmdHms;
+        private bool? _setMemoFlag;
+        private string? _setMemo;
+
+        private int? _shiftCode;
+        private bool? _standByFlag;
+        private bool? _addWorkerFlag;
+        private bool? _contactInformationFlag;
+        private bool? _faxTransmissionFlag;
+
+
 
         /// <summary>
         /// 
@@ -93,11 +114,11 @@ namespace RisControls {
             AllowDrop = false;
             BackColor = Color.Transparent;
             BorderStyle = BorderStyle.None;
-            Height = _labelHeight;
+            Height = Constants.LabelHeight;
             Margin = new Padding(2);
             Name = "SetLabel";
             Padding = new(0);
-            Width = _labelWidth;
+            Width = Constants.LabelWidth;
             /*
              * ContextMenuStripを作成
              */
@@ -497,123 +518,141 @@ namespace RisControls {
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
-        public SetMaster SetMaster {
-            get; set;
+        public SetMaster? SetMaster {
+            get => _setMaster;
+            set => _setMaster = value;
         }
         /// <summary>
         /// 管理地コードを保持する
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
-        public int ManagedSpaceCode {
-            get;
+        public int? ManagedSpaceCode {
+            get => _managedSpaceCode;
             set {
+                _managedSpaceCode = value;
                 Refresh();
             }
-        } = 0;
+        }
         /// <summary>
         /// 
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
-        public int ClassificationCode {
-            get;
+        public int? ClassificationCode {
+            get => _classificationCode;
             set {
+                _classificationCode = value;
                 Refresh();
             }
-        } = 0;
+        }
         /// <summary>
         /// 
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
-        public bool LastRollCallFlag {
-            get;
+        public bool? LastRollCallFlag {
+            get => _lastRollCallFlag;
             set {
+                _lastRollCallFlag = value;
                 Refresh();
             }
-        } = false;
+        }
         /// <summary>
         /// 
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
-        public DateTime LastRollCallYmdHms {
-            get; set;
-        } = new(1900, 1, 1);
-        /// <summary>
-        /// 
-        /// </summary>
-        [Browsable(false)]                                                              // プロパティウィンドウに表示しない
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
-        public bool SetMemoFlag {
-            get;
+        public DateTime? LastRollCallYmdHms {
+            get => _lastRollCallYmdHms;
             set {
+                _lastRollCallYmdHms = value;
                 Refresh();
             }
-        } = false;
+        }
         /// <summary>
         /// 
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
-        public string SetMemo {
-            get; set;
-        } = string.Empty;
-        /// <summary>
-        /// 
-        /// </summary>
-        [Browsable(false)]                                                              // プロパティウィンドウに表示しない
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
-        public int ShiftCode {
-            get;
+        public bool? SetMemoFlag {
+            get => _setMemoFlag;
             set {
+                _setMemoFlag = value;
                 Refresh();
             }
-        } = 0;
+        }
         /// <summary>
         /// 
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
-        public bool StandByFlag {
-            get;
+        public string? SetMemo {
+            get => _setMemo;
             set {
+                _setMemo = value;
                 Refresh();
             }
-        } = false;
+        }
         /// <summary>
         /// 
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
-        public bool AddWorkerFlag {
-            get;
+        public int? ShiftCode {
+            get => _shiftCode;
             set {
+                _shiftCode = value;
                 Refresh();
             }
-        } = false;
+        }
         /// <summary>
         /// 
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
-        public bool ContactInfomationFlag {
-            get;
+        public bool? StandByFlag {
+            get => _standByFlag;
             set {
+                _standByFlag = value;
                 Refresh();
             }
-        } = false;
+        }
         /// <summary>
         /// 
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
-        public bool FaxTransmissionFlag {
-            get;
+        public bool? AddWorkerFlag {
+            get => _addWorkerFlag;
             set {
+                _addWorkerFlag = value;
                 Refresh();
             }
-        } = false;
+        }
+        /// <summary>
+        /// 
+        /// </summary>
+        [Browsable(false)]                                                              // プロパティウィンドウに表示しない
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
+        public bool? ContactInfomationFlag {
+            get => _contactInformationFlag;
+            set {
+                _contactInformationFlag = value;
+                Refresh();
+            }
+        }
+        /// <summary>
+        /// 
+        /// </summary>
+        [Browsable(false)]                                                              // プロパティウィンドウに表示しない
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
+        public bool? FaxTransmissionFlag {
+            get => _faxTransmissionFlag;
+            set {
+                _faxTransmissionFlag = value;
+                Refresh();
+            }
+        }
     }
 }

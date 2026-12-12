@@ -21,6 +21,7 @@ namespace Entity {
         private int _managedSpaceCode;
         private int _classificationCode;
         private int _contactMethod;
+        private bool _addWorkerFlag;
         private int _numberOfPeople;
         private bool _spareOfPeople;
         private string _workingDays;
@@ -47,6 +48,7 @@ namespace Entity {
             _managedSpaceCode = 0;
             _classificationCode = 0;
             _contactMethod = 0;
+            _addWorkerFlag = false;
             _numberOfPeople = 0;
             _spareOfPeople = false;
             _workingDays = string.Empty;
@@ -111,7 +113,7 @@ namespace Entity {
         }
         /// <summary>
         /// 車庫地
-        /// 0:該当なし 1:足立 2:三郷
+        /// 0:該当なし 1:足立車庫 2:三郷車庫 3:２丁目事務所 4:リサイクルセンター 5:産廃車庫
         /// </summary>
         public int ManagedSpaceCode {
             get => _managedSpaceCode;
@@ -119,7 +121,7 @@ namespace Entity {
         }
         /// <summary>
         /// 分類コード
-        /// 10:雇上 11:区契 12:臨時 20:清掃工場 30:社内 50:一般 51:社用車 99:指定なし
+        /// 10:雇上 11:区契 12:臨時 20:清掃工場 30:社内 40:水物 50:一般 51:社用車 90:事務所・整備 91:指名休暇 96:バイト欠勤 97:労供欠勤 98:有給休暇 99:指定なし
         /// </summary>
         public int ClassificationCode {
             get => _classificationCode;
@@ -132,6 +134,14 @@ namespace Entity {
         public int ContactMethod {
             get => _contactMethod;
             set => _contactMethod = value;
+        }
+        /// <summary>
+        /// 作業員付きかどうか
+        /// true:作業員付き false:作業員なし(職員乗せ)
+        /// </summary>
+        public bool AddWorkerFlag {
+            get => _addWorkerFlag;
+            set => _addWorkerFlag = value;
         }
         /// <summary>
         /// 配車基本人数

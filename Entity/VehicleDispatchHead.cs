@@ -10,41 +10,20 @@ namespace Entity {
     [PrimaryKey(nameof(Id))]
 
     public class VehicleDispatchHead {
-        private readonly DateTime _defaultDateTime = new(1900, 01, 01);
+        private string _id = string.Empty;
+        private int _cellNumber = 0;
+        private bool _vehicleDispatchFlag = false;
+        private bool _purposeFlag = false;
+        private int _setCode = 0;
+        private int _financialYear = 1900;
+        private string _insertPcName = string.Empty;
+        private DateTime _insertYmdHms = new(1900, 01, 01);
+        private string? _updatePcName = null;
+        private DateTime? _updateYmdHms = null;
+        private string? _deletePcName = null;
+        private DateTime? _deleteYmdHms = null;
+        private bool _deleteFlag = false;
 
-        private string _id;
-        private int _cellNumber;
-        private bool _vehicleDispatchFlag;
-        private bool _purpose;
-        private int _setCode;
-        private int _financialYear;
-        private string _insertPcName;
-        private DateTime _insertYmdHms;
-        private string _updatePcName;
-        private DateTime _updateYmdHms;
-        private string _deletePcName;
-        private DateTime _deleteYmdHms;
-        private bool _deleteFlag;
-
-
-        /// <summary>
-        /// コンストラクタ
-        /// </summary>
-        public VehicleDispatchHead() {
-            _id = string.Empty;
-            _cellNumber = 0;
-            _vehicleDispatchFlag = false;
-            _purpose = false;
-            _setCode = 0;
-            _financialYear = 0;
-            _insertPcName = string.Empty;
-            _insertYmdHms = _defaultDateTime;
-            _updatePcName = string.Empty;
-            _updateYmdHms = _defaultDateTime;
-            _deletePcName = string.Empty;
-            _deleteYmdHms = _defaultDateTime;
-            _deleteFlag = false;
-        }
         /// <summary>
         /// 一意に識別する文字列を取得または設定します。
         /// </summary>
@@ -71,12 +50,13 @@ namespace Entity {
         /// SetControlの形状
         /// true:２列 false:１列
         /// </summary>
-        public bool Purpose {
-            get => _purpose;
-            set => _purpose = value;
+        public bool PurposeFlag {
+            get => _purposeFlag;
+            set => _purposeFlag = value;
         }
         /// <summary>
         /// 配車先コード
+        /// リレーションのキーとなるため、NULLには出来ない
         /// </summary>
         public int SetCode {
             get => _setCode;
@@ -84,6 +64,7 @@ namespace Entity {
         }
         /// <summary>
         /// 配車年度
+        /// リレーションのキーとなるため、NULLには出来ない
         /// </summary>
         public int FinancialYear {
             get => _financialYear;
@@ -97,19 +78,19 @@ namespace Entity {
             get => _insertYmdHms;
             set => _insertYmdHms = value;
         }
-        public string UpdatePcName {
+        public string? UpdatePcName {
             get => _updatePcName;
             set => _updatePcName = value;
         }
-        public DateTime UpdateYmdHms {
+        public DateTime? UpdateYmdHms {
             get => _updateYmdHms;
             set => _updateYmdHms = value;
         }
-        public string DeletePcName {
+        public string? DeletePcName {
             get => _deletePcName;
             set => _deletePcName = value;
         }
-        public DateTime DeleteYmdHms {
+        public DateTime? DeleteYmdHms {
             get => _deleteYmdHms;
             set => _deleteYmdHms = value;
         }

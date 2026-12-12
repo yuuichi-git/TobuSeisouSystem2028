@@ -12,6 +12,7 @@
     <ProjectReference Include="..\Common\Common.csproj" />
     <ProjectReference Include="..\Dao\Dao.csproj" />
     <ProjectReference Include="..\RisControls\RisControls.csproj" />
+    <ProjectReference Include="..\StockBoxs\StockBoxs.csproj" />
     <ProjectReference Include="..\Vo\Vo.csproj" />
   </ItemGroup>
 

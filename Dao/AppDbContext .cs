@@ -33,6 +33,9 @@ namespace Dao {
         public DbSet<StaffPunishment> StaffPunishment => Set<StaffPunishment>();
         public DbSet<VehicleDispatchHead> VehicleDispatchHead => Set<VehicleDispatchHead>();
         public DbSet<VehicleDispatchBody> VehicleDispatchBody => Set<VehicleDispatchBody>();
+        public DbSet<VehicleDispatchDetail> VehicleDispatchDetail => Set<VehicleDispatchDetail>();
+        public DbSet<VehicleDispatchDetailBox> VehicleDispatchDetailBox => Set<VehicleDispatchDetailBox>();
+        public DbSet<ClassificationMaster> ClassificationMaster => Set<ClassificationMaster>();
 
 
         /// <summary>
@@ -40,7 +43,7 @@ namespace Dao {
         /// </summary>
         /// <param name="options"></param>
         protected override void OnConfiguring(DbContextOptionsBuilder options) {
-            options.UseSqlServer("Server=" + Resources.DataBaseServerLocal + ";" +
+            options.UseSqlServer("Server=" + Resources.DataBaseServer + ";" +
                                  "Database=" + Resources.DataBaseName + ";" +
                                  "User ID=" + Resources.UserName + ";" +
                                  "Password=" + Resources.UserPassword + ";" +
@@ -57,6 +60,7 @@ namespace Dao {
             modelBuilder.Entity<LoginUser>().Property(u => u.DisplayName).HasMaxLength(100);
             /*
              * VehicleDispatchHead ⇔ VehicleDispatchBody のリレーションを定義
+             * VehicleDispatchHeadはリレーションの親、VehicleDispatchBodyは子。SetCodeとFinancialYearはNULLには出来ない
              */
             modelBuilder.Entity<VehicleDispatchBody>().HasOne<VehicleDispatchHead>()
                                                       .WithMany(x => x.ListVehicleDispatchBody)

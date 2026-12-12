@@ -212,9 +212,7 @@ namespace Common {
         /// <param name="workingDays">稼働曜日</param>
         /// <param name="fiveLap">第五週フラグ</param>
         /// <returns></returns>
-        public static bool GetWorkingDays(DateTime dateTime,
-                                          string workingDays,
-                                          bool fiveLap) {
+        public static bool GetWorkingDays(DateTime dateTime, string workingDays, bool fiveLap) {
             if(workingDays.Contains(dateTime.ToString("ddd"))) {
                 if(!fiveLap && dateTime.Day > 28) {
                     return false;

@@ -93,6 +93,7 @@
             RsTableLayoutPanelBase.Controls.Add(RsMenuStrip1, 0, 0);
             RsTableLayoutPanelBase.Controls.Add(rsPanel1, 0, 1);
             RsTableLayoutPanelBase.Controls.Add(RsSplitContainer1, 0, 2);
+            RsTableLayoutPanelBase.Controls.Add(RsStatusStrip1, 0, 3);
             RsTableLayoutPanelBase.Dock = DockStyle.Fill;
             RsTableLayoutPanelBase.Location = new Point(0, 0);
             RsTableLayoutPanelBase.Margin = new Padding(2);
@@ -113,17 +114,20 @@
             RsSplitContainer1.Location = new Point(4, 66);
             RsSplitContainer1.Margin = new Padding(2);
             RsSplitContainer1.Name = "RsSplitContainer1";
+            // 
+            // RsSplitContainer1.Panel2
+            // 
+            RsSplitContainer1.Panel2.SizeChanged += Panel2_SizeChanged;
             RsSplitContainer1.Size = new Size(1896, 947);
-            RsSplitContainer1.SplitterDistance = 1493;
+            RsSplitContainer1.SplitterDistance = 1600;
             RsSplitContainer1.TabIndex = 3;
             // 
             // RsStatusStrip1
             // 
-            RsStatusStrip1.Location = new Point(0, 1019);
+            RsStatusStrip1.Location = new Point(2, 1017);
             RsStatusStrip1.Name = "RsStatusStrip1";
-            RsStatusStrip1.Size = new Size(1904, 22);
-            RsStatusStrip1.SizingGrip = false;
-            RsStatusStrip1.TabIndex = 1;
+            RsStatusStrip1.Size = new Size(1900, 22);
+            RsStatusStrip1.TabIndex = 4;
             RsStatusStrip1.Text = "rsStatusStrip1";
             // 
             // VehicleDispatchBoard
@@ -154,7 +158,7 @@
         private RisControls.RsDateTime RsDateTimeOperationDate;
         private RisControls.RsMenuStrip RsMenuStrip1;
         private RisControls.RsTableLayoutPanel RsTableLayoutPanelBase;
-        private RisControls.RsStatusStrip RsStatusStrip1;
         private RisControls.RsSplitContainer RsSplitContainer1;
+        private RisControls.RsStatusStrip RsStatusStrip1;
     }
 }

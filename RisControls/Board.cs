@@ -1,6 +1,8 @@
 ﻿/*
  * 2026-10-16
  */
+using Common;
+
 using Entity;
 
 namespace RisControls {
@@ -19,25 +21,19 @@ namespace RisControls {
         public event MouseEventHandler Board_MouseDown = delegate { };
         public event MouseEventHandler Board_MouseMove = delegate { };
         public event MouseEventHandler Board_MouseUp = delegate { };
-        public event DragEventHandler Board_DragDrop = delegate { };
         public event DragEventHandler Board_DragEnter = delegate { };
         public event DragEventHandler Board_DragOver = delegate { };
-        /*
-         * Labelのサイズ
-         */
-        private const int _cellDummyHeight = 20;
-        private const int _cellWidth = 74;
-        private const int _cellHeight = 118;
+        public event EventHandler<CustumDragDropEventArgs> Board_DragDrop = delegate { };
         /*
          * BoardのCell数
          */
-        private const int _columnNumber = 40;                       // SetControlを配置出来るColumn数
-        private const int _rowNumber = 4;                           // SetControlを配置出来るRow数
+        private int _boardColumnNumber = Constants.BoardColumnNumber;                               // SetControlを配置出来るColumn数
+        private int _boardRowNumber = Constants.BoardRowNumber;                                     // SetControlを配置出来るRow数
         /*
          * SetControlのサイズ
          */
-        private const int _columnWidth = _cellWidth;
-        private const int _rowHeight = _cellDummyHeight + (_cellHeight * 4);
+        private int _columnWidth = Constants.CellWidth;
+        private int _rowHeight = Constants.CellDummyHeight + (Constants.CellHeight * 4);
         /*
          * スクロール周りの変数
          */
@@ -45,7 +41,7 @@ namespace RisControls {
         private Point _oldAutoScrollPosition;
 
         /// <summary>
-        /// 
+        /// コンストラクター
         /// </summary>
         public Board() {
             /* 
@@ -68,14 +64,14 @@ namespace RisControls {
             /*
              * Column追加(SetControlを配置出来るColumn数)
              */
-            ColumnCount = _columnNumber;
-            for(int i = 0; i < _columnNumber; i++)
+            ColumnCount = _boardColumnNumber;
+            for(int i = 0; i < _boardColumnNumber; i++)
                 ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, _columnWidth));
             /*
              * Row追加(SetControlを配置出来るRow数)
              */
-            RowCount = _rowNumber;
-            for(int i = 0; i < _rowNumber; i++) {
+            RowCount = _boardRowNumber;
+            for(int i = 0; i < _boardRowNumber; i++) {
                 RowStyles.Add(new RowStyle(SizeType.Absolute, _rowHeight));
             }
         }
@@ -123,30 +119,24 @@ namespace RisControls {
             if(vehicleDispatchFlag && listStaffMaster is not null) {
                 setControl.CreateStaffLabel(listStaffMaster);
             }
-
-            setControl.SetControl_ContextMenuStripOpened += this.ContextMenuStripOpened!;
-            setControl.SetControl_ToolStripMenuItemClick += this.ToolStripMenuItemClick!;
-            setControl.SetControl_MouseClick += this.OnMouseClick!;
-            setControl.SetControl_MouseDoubleClick += this.OnMouseDoubleClick!;
-            setControl.SetControl_MouseEnter += this.OnMouseEnter!;
-            setControl.SetControl_MouseLeave += this.OnMouseLeave!;
-            setControl.SetControl_MouseDown += this.OnMouseDown!;
-            setControl.SetControl_MouseMove += this.OnMouseMove!;
-            setControl.SetControl_MouseUp += this.OnMouseUp!;
-            setControl.SetControl_DragEnter += this.OnDragEnter!;
-            setControl.SetControl_DragOver += this.OnDragOver!;
-            //setControl.SetControl_DragDrop += this.OnDragDrop!;
-            setControl.SetControl_DragDrop += OnSetControlDragDrop;
+            /*
+             * Eventを登録する
+             */
+            setControl.SetControl_ContextMenuStripOpened += ContextMenuStripOpened!;
+            setControl.SetControl_ToolStripMenuItemClick += ToolStripMenuItemClick!;
+            setControl.SetControl_MouseClick += OnMouseClick!;
+            setControl.SetControl_MouseDoubleClick += OnMouseDoubleClick!;
+            setControl.SetControl_MouseEnter += OnMouseEnter!;
+            setControl.SetControl_MouseLeave += OnMouseLeave!;
+            setControl.SetControl_MouseDown += OnMouseDown!;
+            setControl.SetControl_MouseMove += OnMouseMove!;
+            setControl.SetControl_MouseUp += OnMouseUp!;
+            setControl.SetControl_DragEnter += OnDragEnter!;
+            setControl.SetControl_DragOver += OnDragOver!;
+            setControl.SetControl_DragDrop += OnDragDrop!;
 
             Controls.Add(setControl, GetCellPoint(cellNumber).X, GetCellPoint(cellNumber).Y);
             SetColumnSpan(setControl, purposeFlag ? 2 : 1);
-        }
-
-        /// <summary>
-        /// SetControlをBoardに追加する(VehicleDispatchDetailHead/VehicleDispatchDetailBody)
-        /// </summary>
-        public void AddSetControl() {
-
         }
 
         /// <summary>
@@ -155,7 +145,7 @@ namespace RisControls {
         /// <param name="cellNumber">0～159</param>
         /// <returns></returns>
         private Point GetCellPoint(int cellNumber) {
-            return new Point(cellNumber % _columnNumber, cellNumber / _columnNumber);
+            return new Point(cellNumber % _boardColumnNumber, cellNumber / _boardColumnNumber);
         }
 
         /*
@@ -182,6 +172,22 @@ namespace RisControls {
                 Invalidate();
                 Update();
             }
+        }
+
+        public List<SetControl> GetAllSetControls() {
+            return Controls.OfType<SetControl>().ToList();
+        }
+
+        public List<SetLabel> GetAllSetLabels() {
+            return Controls.OfType<SetControl>().SelectMany(x => x.Controls.OfType<SetLabel>()).ToList();
+        }
+
+        public List<CarLabel> GetAllCarLabels() {
+            return Controls.OfType<SetControl>().SelectMany(x => x.Controls.OfType<CarLabel>()).ToList();
+        }
+
+        public List<StaffLabel> GetAllStaffLabels() {
+            return Controls.OfType<SetControl>().SelectMany(x => x.Controls.OfType<StaffLabel>()).ToList();
         }
 
         ///----------------------------------------------------------------------------------
@@ -349,37 +355,68 @@ namespace RisControls {
         }
 
         /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e">DropされたLabelが入っている</param>
-        private void OnDragDrop(object sender, DragEventArgs e) {
-            Board_DragDrop.Invoke(sender, e);
-        }
-
-        /// <summary>
         /// カスタムイベント
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSetControlDragDrop(object? sender, SetControlDragDropEventArgs e) {
-            if(sender is not SetControl targetSetControl)
-                return;
-            Control source = e.DragControl;
-            if(source.Parent is not SetControl sourceSetControl)
-                return;
+        private void OnDragDrop(object sender, CustumDragDropEventArgs e) {
+            Control dragControl = e.DragControl;
 
-            sourceSetControl.DetachLabelEvents(source);                                 // Eventを削除
+            switch(dragControl.Parent) {
+                /*
+                 * SetControl間の移動
+                 */
+                case SetControl dragSetControl:
+                    dragSetControl.DetachLabelEvents(dragControl);                                  // Eventを削除
+                    dragSetControl.Controls.Remove(dragControl);
+                    dragSetControl.MouseEnterFlag = false;
+                    dragSetControl.Invalidate();
 
-            sourceSetControl.Controls.Remove(source);                                   // 
-            sourceSetControl.MouseEnterFlag = false;
-            sourceSetControl.Invalidate();
+                    ((SetControl)sender).Controls.Add(dragControl, e.CellPoint!.Value.X, e.CellPoint!.Value.Y);
+                    ((SetControl)sender).MouseEnterFlag = false;
+                    ((SetControl)sender).Invalidate();
+                    ((SetControl)sender).AttachLabelEvents(dragControl);                            // Eventを作成
+                    /*
+                     * Dropされた情報を親Controlに渡す
+                     */
+                    Board_DragDrop.Invoke(this, new CustumDragDropEventArgs(dragSetControl, (SetControl)sender, dragControl, e.CellPoint));
+                    break;
+                /*
+                 * StockBoxからの移動
+                 */
+                case StockBoxFlowLayoutPanel stockBoxFlowLayoutPanel:
+                    stockBoxFlowLayoutPanel.DetachLabelEvents(dragControl);                         // Eventを削除
+                    stockBoxFlowLayoutPanel.Controls.Remove(dragControl);
+                    stockBoxFlowLayoutPanel.Invalidate();
 
-            targetSetControl.Controls.Add(source, e.CellPoint.X, e.CellPoint.Y);
-            targetSetControl.MouseEnterFlag = false;
-            targetSetControl.Invalidate();
-
-            targetSetControl.AttachLabelEvents(source);                                 // Eventを作成
+                    ((SetControl)sender).Controls.Add(dragControl, e.CellPoint!.Value.X, e.CellPoint!.Value.Y);
+                    ((SetControl)sender).Invalidate();
+                    ((SetControl)sender).AttachLabelEvents(dragControl);                            // Eventを作成
+                    /*
+                     * DropされたSetControlの情報を親Controlに渡す
+                     */
+                    Board_DragDrop.Invoke(this, new CustumDragDropEventArgs(stockBoxFlowLayoutPanel, (SetControl)sender, dragControl, e.CellPoint));
+                    break;
+                /*
+                 * DetailBoxFlowLayoutPanelからの移動
+                 */
+                case DetailBoxFlowLayoutPanel detailBoxFlowLayoutPanel:
+                    detailBoxFlowLayoutPanel.DetachLabelEvents(dragControl);                        // Eventを削除
+                    detailBoxFlowLayoutPanel.Controls.Remove(dragControl);
+                    detailBoxFlowLayoutPanel.Invalidate();
+                    ((SetControl)sender).Controls.Add(dragControl, e.CellPoint!.Value.X, e.CellPoint!.Value.Y);
+                    ((SetControl)sender).Invalidate();
+                    ((SetControl)sender).AttachLabelEvents(dragControl);                            // Eventを作成
+                    /*
+                     * DropされたSetControlの情報を親Controlに渡す
+                     */
+                    Board_DragDrop.Invoke(this, new CustumDragDropEventArgs(detailBoxFlowLayoutPanel, (SetControl)sender, dragControl, e.CellPoint));
+                    break;
+                default:
+                    MessageBox.Show("dragControl.Parent が登録されていない。");
+                    break;
+            }
         }
+
     }
 }

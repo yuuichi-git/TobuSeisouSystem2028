@@ -5,11 +5,13 @@ using System.ComponentModel;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 
+using Common;
+
 using Entity;
 
 namespace RisControls {
     public partial class StaffLabel : Label {
-        ///----------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------
         //
         // delegate
         //
@@ -26,22 +28,13 @@ namespace RisControls {
         /*
          * 共通で使用するフォントと文字列描画の設定
          */
-        private static readonly Font _fontDisplayName = new("メイリオ", 13, FontStyle.Regular, GraphicsUnit.Pixel);
+        private static readonly Font _fontDisplayName = new("メイリオ", 14, FontStyle.Regular, GraphicsUnit.Pixel);
         private static readonly Font _fontOccupation = new("メイリオ", 8, FontStyle.Regular, GraphicsUnit.Point);
         private static readonly StringFormat _stringFormat = new(){
             Alignment = StringAlignment.Center,
             LineAlignment = StringAlignment.Center,
             FormatFlags = StringFormatFlags.DirectionVertical
         };
-        /*
-         * Labelのサイズ
-         */
-        private const int _labelWidth = 72;
-        private const int _labelHeight = 116;
-        /*
-         * Entity
-         */
-        private StaffMaster _staffMaster;
         /*
          * プロパティ
          */
@@ -81,6 +74,16 @@ namespace RisControls {
         private Point _dragStartPoint;
         private bool _dragStarted;
         private Size dragSize = SystemInformation.DragSize;
+        /*
+         * アクセサー
+         */
+        private StaffMaster? _staffMaster;
+        private int? _staffOccupation;
+        private bool? _staffProxyFlag;
+        private bool? _staffRollCallFlag;
+        private DateTime? _staffRollCallYmdHms;
+        private bool? _staffMemoFlag;
+        private string? _staffMemo;
 
         /// <summary>
         /// 
@@ -104,11 +107,11 @@ namespace RisControls {
             AllowDrop = false;
             BackColor = Color.Transparent;
             BorderStyle = BorderStyle.None;
-            Height = _labelHeight;
+            Height = Constants.LabelHeight;
             Margin = new Padding(2);
             Name = "StaffLabel";
             Padding = new(0);
-            Width = _labelWidth;
+            Width = Constants.LabelWidth;
             /*
              * ContextMenuStripを作成
              */
@@ -167,7 +170,7 @@ namespace RisControls {
             /*
              * 左下に「作」を描画
              */
-            if(StaffOccupationFlag) {
+            if(StaffOccupation == 11) {
                 const string mark = "作";
                 SizeF markSize = pe.Graphics.MeasureString(mark, _fontOccupation);
                 using SolidBrush brushOccupation = new(Color.Blue);
@@ -428,69 +431,88 @@ namespace RisControls {
             get => _staffMaster;
             set => _staffMaster = value;
         }
+
         /// <summary>
         /// 職種を保持するフラグ
+        /// 10:運転手 11:作業員 12:自転車駐輪場 14:文京中継所 13:リサイクルセンター 20:事務職 99:指定なし
         /// true:作業員 false:運転手等
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
-        public bool StaffOccupationFlag {
-            get;
+        public int? StaffOccupation {
+            get => _staffOccupation;
             set {
+                _staffOccupation = value;
                 Refresh();
             }
-        } = false;
+        }
+
         /// <summary>
         /// 代番、フラグを保持するフラグ
         /// true:代番 false:本番
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
-        public bool StaffProxyFlag {
-            get;
+        public bool? StaffProxyFlag {
+            get => _staffProxyFlag;
             set {
+                _staffProxyFlag = value;
                 Refresh();
             }
-        } = false;
+        }
+
         /// <summary>
         /// 点呼フラグを保持するフラグ
         /// true:点呼実施 false:点呼未実施
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
-        public bool StaffRollCallFlag {
-            get;
+        public bool? StaffRollCallFlag {
+            get => _staffRollCallFlag;
             set {
+                _staffRollCallFlag = value;
                 Refresh();
             }
-        } = false;
+        }
+
         /// <summary>
         /// 点呼日時を保持するプロパティ
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
-        public DateTime StaffRollCallYmdHms {
-            get; set;
-        } = new(1900, 1, 1);
+        public DateTime? StaffRollCallYmdHms {
+            get => _staffRollCallYmdHms;
+            set {
+                _staffRollCallYmdHms = value;
+                Refresh();
+            }
+        }
+
         /// <summary>
         /// メモフラグ
         /// true:メモあり false:メモなし
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
-        public bool StaffMemoFlag {
-            get;
+        public bool? StaffMemoFlag {
+            get => _staffMemoFlag;
             set {
+                _staffMemoFlag = value;
                 Refresh();
             }
-        } = false;
+        }
+
         /// <summary>
         /// メモ
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
-        public string StaffMemo {
-            get; set;
-        } = string.Empty;
+        public string? StaffMemo {
+            get => _staffMemo;
+            set {
+                _staffMemo = value;
+                Refresh();
+            }
+        }
     }
 }

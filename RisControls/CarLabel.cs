@@ -5,6 +5,8 @@ using System.ComponentModel;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 
+using Common;
+
 using Entity;
 
 namespace RisControls {
@@ -33,15 +35,6 @@ namespace RisControls {
             LineAlignment = StringAlignment.Center
         };
         /*
-         * Labelのサイズ
-         */
-        private const int _labelWidth = 72;
-        private const int _labelHeight = 116;
-        /*
-         * Entity
-         */
-        private CarMaster _carMaster;
-        /*
          * プロパティ
          */
         private bool _mouseEnterFlag = false;            // マウスカーソルがLabel上にあるかどうかのフラグ
@@ -69,6 +62,18 @@ namespace RisControls {
         private bool _dragStarted;
         private Size dragSize = SystemInformation.DragSize;
 
+        /*
+         * アクセサー
+         */
+        private CarMaster? _carMaster;
+        private int? _carGarageCode;
+        private bool? _carProxyFlag;
+        private bool? _carMemoFlag;
+        private string? _carMemo;
+
+
+
+
         /// <summary>
         /// 
         /// </summary>
@@ -91,11 +96,11 @@ namespace RisControls {
             AllowDrop = false;
             BackColor = Color.Transparent;
             BorderStyle = BorderStyle.None;
-            Height = _labelHeight;
+            Height = Constants.LabelHeight;
             Margin = new Padding(2);
             Name = "CarLabel";
             Padding = new(0);
-            Width = _labelWidth;
+            Width = Constants.LabelWidth;
             /*
              * ContextMenuStripを作成
              */
@@ -371,7 +376,7 @@ namespace RisControls {
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
-        public CarMaster CarMaster {
+        public CarMaster? CarMaster {
             get => _carMaster;
             set => _carMaster = value;
         }
@@ -381,43 +386,50 @@ namespace RisControls {
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
-        public int CarGarageCode {
-            get; 
+        public int? CarGarageCode {
+            get => _carGarageCode;
             set {
+                _carGarageCode = value;
                 Refresh();
             }
-        } = 0;
+        }
         /// <summary>
         /// 代車フラグ
         /// true:代車 false:本番車
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
-        public bool CarProxyFlag {
-            get; 
+        public bool? CarProxyFlag {
+            get => _carProxyFlag;
             set {
+                _carProxyFlag = value;
                 Refresh();
             }
-        } = false;
+        }
         /// <summary>
         /// メモフラグ
         /// true:メモあり false:メモなし
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
-        public bool CarMemoFlag {
-            get; 
+        public bool? CarMemoFlag {
+            get => _carMemoFlag;
             set {
+                _carMemoFlag = value;
                 Refresh();
             }
-        } = false;
+        }
         /// <summary>
         /// メモ
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
-        public string CarMemo {
-            get; set;
-        } = string.Empty;
+        public string? CarMemo {
+            get => _carMemo;
+            set {
+                _carMemo = value;
+                Refresh();
+            }
+        }
     }
 }

@@ -40,7 +40,7 @@ namespace StartForm {
                                              "ToolStripMenuItemExit",
                                              "ToolStripMenuItemHelp"};
             this.RsMenuStrip1.ChangeEnable(listString);
-            this.RsMenuStrip1.Event_RsMenuStrip_ToolStripMenuItem_Click += ToolStripMenuItem_Click;
+            this.RsMenuStrip1.Event_RsMenuStrip_ToolStripMenuItemClick += ToolStripMenuItem_Click;
             /*
              * StatusStrip
              */
