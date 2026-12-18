@@ -1,6 +1,10 @@
 ﻿/*
  * 2026-12-01
  */
+using System.ComponentModel;
+
+using Entity;
+
 namespace RisControls {
     public partial class DetailBoxFlowLayoutPanel : FlowLayoutPanel {
         //----------------------------------------------------------------------------------
@@ -20,7 +24,14 @@ namespace RisControls {
         public event DragEventHandler DetailBoxFlowLayoutPanel_DragEnter = delegate { };
         public event DragEventHandler DetailBoxFlowLayoutPanel_DragOver = delegate { };
         public event DragEventHandler DetailBoxFlowLayoutPanel_DragDrop = delegate { };
+        /*
+         * プロパティ
+         */
+        private int _classificationCode;
 
+        /// <summary>
+        /// コンストラクター
+        /// </summary>
         public DetailBoxFlowLayoutPanel() {
             /* 
              * ダブルバッファリングを有効にする
@@ -225,6 +236,15 @@ namespace RisControls {
             if(Parent is DetailBox detailBox) {
                 detailBox.UpdateHeight();
             }
+        }
+        /// <summary>
+        /// 種別コード
+        /// </summary>
+        [Browsable(false)]                                                              // プロパティウィンドウに表示しない
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
+        public int ClassificationCode {
+            get => _classificationCode;
+            set => _classificationCode = value;
         }
     }
 }

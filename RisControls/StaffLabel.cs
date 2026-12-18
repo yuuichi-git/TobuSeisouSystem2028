@@ -76,14 +76,15 @@ namespace RisControls {
         private Size dragSize = SystemInformation.DragSize;
         /*
          * アクセサー
+         * 初期値を設定しておくこと。設定しないと、DB操作でnullのままになってしまう。
          */
-        private StaffMaster? _staffMaster;
-        private int? _staffOccupation;
-        private bool? _staffProxyFlag;
-        private bool? _staffRollCallFlag;
-        private DateTime? _staffRollCallYmdHms;
-        private bool? _staffMemoFlag;
-        private string? _staffMemo;
+        private StaffMaster? _staffMaster = null;
+        private int? _staffOccupation = 0;
+        private bool? _staffProxyFlag = false;
+        private bool? _staffRollCallFlag = false;
+        private DateTime? _staffRollCallYmdHms = new(1900, 1, 1);
+        private bool? _staffMemoFlag = false;
+        private string? _staffMemo = string.Empty;
 
         /// <summary>
         /// 
@@ -129,7 +130,12 @@ namespace RisControls {
         //
         //----------------------------------------------------------------------------------
         protected override void OnPaint(PaintEventArgs pe) {
-            //base.OnPaint(pe);
+            /*
+             * StaffMaster Nullの場合は描画しない
+             */
+            if(StaffMaster is null)
+                return;
+
             pe.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
             pe.Graphics.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
             /*
@@ -154,8 +160,7 @@ namespace RisControls {
                 // Labelの枠線色を黒に設定
                 Pen borderPen = new(Color.Black, 1);
                 // Labelの塗りつぶし色を白に設定
-                SolidBrush brushFill = _mouseEnterFlag ? new(Color.LightBlue) :
-                                                         _staffMaster.Belongs == 22 && (_staffMaster.JobForm == 21 || _staffMaster.JobForm == 23) ? _dictionaryJobForm[_staffMaster.JobForm] : _dictionaryBelongs[_staffMaster.Belongs];
+                SolidBrush brushFill = _mouseEnterFlag ? new(Color.LightBlue) : StaffMaster.Belongs == 22 && (StaffMaster.JobForm == 21 || StaffMaster.JobForm == 23) ? _dictionaryJobForm[StaffMaster.JobForm] : _dictionaryBelongs[StaffMaster.Belongs];
                 // Labelを塗りつぶす
                 pe.Graphics.FillPath(brushFill, path);
                 // Labelの枠線を描画
@@ -427,7 +432,7 @@ namespace RisControls {
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
-        public StaffMaster StaffMaster {
+        public StaffMaster? StaffMaster {
             get => _staffMaster;
             set => _staffMaster = value;
         }
@@ -489,7 +494,7 @@ namespace RisControls {
         }
 
         /// <summary>
-        /// メモフラグ
+        /// メモフラグを保持する
         /// true:メモあり false:メモなし
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
@@ -503,7 +508,7 @@ namespace RisControls {
         }
 
         /// <summary>
-        /// メモ
+        /// メモを保持する
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする

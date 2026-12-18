@@ -18,10 +18,6 @@ namespace StartForm {
         /// 親フォームの参照
         /// </summary>
         private Form _parentForm;
-        /*
-         * Vo
-         */
-        private InitializeVo _initializeVo = new();
 
         /// <summary>
         /// コンストラクタ
@@ -77,7 +73,7 @@ namespace StartForm {
             switch(((RsLabel)sender).Name) {
                 case "RsLabelVehicleDispatchBoardAdachi":
                     if(_vehicleDispatchBoard == null || _vehicleDispatchBoard.IsDisposed) {
-                        _vehicleDispatchBoard = new VehicleDispatchBoard(_initializeVo, this);
+                        _vehicleDispatchBoard = new VehicleDispatchBoard(this);
                         _rsScreenForm.SetPosition((Screen)RsComboBoxMonitor1.SelectedValue!, _vehicleDispatchBoard);
                         _vehicleDispatchBoard.Show();
                     } else {
@@ -87,7 +83,7 @@ namespace StartForm {
                     break;
                 case "RsLabelVehicleDispatchBoardMisato":
                     if(_vehicleDispatchBoard == null || _vehicleDispatchBoard.IsDisposed) {
-                        _vehicleDispatchBoard = new VehicleDispatchBoard(_initializeVo, this);
+                        _vehicleDispatchBoard = new VehicleDispatchBoard(this);
                         _rsScreenForm.SetPosition((Screen)RsComboBoxMonitor1.SelectedValue!, _vehicleDispatchBoard);
                         _vehicleDispatchBoard.Show();
                     } else {
@@ -128,8 +124,8 @@ namespace StartForm {
             /*
              * InitializeVoを作成
              */
-            _initializeVo.ManagedSpaceCode = await ConnectionDiagnosticService.GetOfficeCodeByClientIpAsync();// 管理対象スペースの識別コードを取得または設定
-            _initializeVo.Screen = (Screen)RsComboBoxMonitor1.SelectedValue!;
+            InitializeVo.ManagedSpaceCode = await ConnectionDiagnosticService.GetOfficeCodeByClientIpAsync();// 管理対象スペースの識別コードを取得または設定
+            InitializeVo.Screen = (Screen)RsComboBoxMonitor1.SelectedValue!;
 
             Dictionary<string, string> dictionary = await ConnectionDiagnosticService.DiagnoseAsync();
             /*

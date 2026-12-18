@@ -75,20 +75,20 @@ namespace RisControls {
         private Size dragSize = SystemInformation.DragSize;
         /*
          * アクセサー
+         * 初期値を設定しておくこと。設定しないと、DB操作でnullのままになってしまう。
          */
-        private SetMaster? _setMaster;
-        private int? _managedSpaceCode;
-        private int? _classificationCode;
-        private bool? _lastRollCallFlag;
-        private DateTime? _lastRollCallYmdHms;
-        private bool? _setMemoFlag;
-        private string? _setMemo;
-
-        private int? _shiftCode;
-        private bool? _standByFlag;
-        private bool? _addWorkerFlag;
-        private bool? _contactInformationFlag;
-        private bool? _faxTransmissionFlag;
+        private SetMaster? _setMaster = null;
+        private int? _managedSpaceCode = 0;
+        private int? _classificationCode = 0;
+        private bool? _lastRollCallFlag = false;
+        private DateTime? _lastRollCallYmdHms = new(1900, 1, 1);
+        private bool? _setMemoFlag = false;
+        private string? _setMemo = string.Empty;
+        private int? _shiftCode = 0;
+        private bool? _standByFlag = false;
+        private bool? _addWorkerFlag = false;
+        private bool? _contactInformationFlag = false;
+        private bool? _faxTransmissionFlag = false;
 
 
 
@@ -136,7 +136,12 @@ namespace RisControls {
         //
         //----------------------------------------------------------------------------------
         protected override void OnPaint(PaintEventArgs pe) {
-            //base.OnPaint(pe);
+            /*
+             * SetMaster Nullの場合は描画しない
+             */
+            if(SetMaster is null)
+                return;
+
             pe.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
             pe.Graphics.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
             /*
@@ -524,6 +529,7 @@ namespace RisControls {
         }
         /// <summary>
         /// 管理地コードを保持する
+        /// 0:該当なし、1:足立車庫、2:三郷車庫、3:２丁目事務所、4:リサイクルセンター、5:産廃車庫
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
@@ -535,7 +541,7 @@ namespace RisControls {
             }
         }
         /// <summary>
-        /// 
+        /// 分類コードを保持する
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
@@ -547,7 +553,7 @@ namespace RisControls {
             }
         }
         /// <summary>
-        /// 
+        /// 帰庫点呼フラグを保持する
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
@@ -559,7 +565,7 @@ namespace RisControls {
             }
         }
         /// <summary>
-        /// 
+        /// 帰庫点呼日時を保持する
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
@@ -571,7 +577,7 @@ namespace RisControls {
             }
         }
         /// <summary>
-        /// 
+        /// メモフラグを保持する
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
@@ -583,7 +589,7 @@ namespace RisControls {
             }
         }
         /// <summary>
-        /// 
+        /// メモを保持する
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
@@ -595,7 +601,8 @@ namespace RisControls {
             }
         }
         /// <summary>
-        /// 
+        /// 番手コードを保持する
+        /// 0:該当なし、1:早番、2:遅番
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
@@ -607,7 +614,8 @@ namespace RisControls {
             }
         }
         /// <summary>
-        /// 
+        /// 待機フラグを保持する
+        /// true:待機、false:待機解除
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
@@ -619,7 +627,8 @@ namespace RisControls {
             }
         }
         /// <summary>
-        /// 
+        /// 作業員付きフラグを保持する
+        /// true:作業員付き、false:作業員なし
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
@@ -631,11 +640,12 @@ namespace RisControls {
             }
         }
         /// <summary>
-        /// 
+        /// 連絡事項印フラグを保持する
+        /// true:連絡事項あり、false:連絡事項なし
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
-        public bool? ContactInfomationFlag {
+        public bool? ContactInformationFlag {
             get => _contactInformationFlag;
             set {
                 _contactInformationFlag = value;
@@ -643,7 +653,8 @@ namespace RisControls {
             }
         }
         /// <summary>
-        /// 
+        /// FAX送信フラグを保持する
+        /// true:FAX送信あり、false:FAX送信なし
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする

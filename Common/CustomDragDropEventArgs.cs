@@ -23,13 +23,13 @@ namespace Common {
             CellPoint = cellPoint;
         }
         /// <summary>
-        /// Drag元のControl
+        /// Drag元のParentControl
         /// </summary>
         public Control SourceControl {
             get;
         }
         /// <summary>
-        /// Drop先のControl
+        /// Drop先のParentControl
         /// </summary>
         public Control TargetControl {
             get;

@@ -9,10 +9,10 @@ namespace Entity {
     /// <summary>
     /// EntityFramework用のキー定義
     /// </summary>
-    [PrimaryKey(nameof(Id))]
-
+    [PrimaryKey(nameof(CellNumber), nameof(OperationDate))]
+    
     public class VehicleDispatchDetail {
-        private string _id = string.Empty;
+        private string? _id = null;
         private int _cellNumber = 0;
         private DateTime _operationDate = new DateTime(1900, 01, 01);
         private bool _operationFlag = false;
@@ -74,7 +74,7 @@ namespace Entity {
         /// <summary>
         /// 一意に識別する文字列を取得または設定します。
         /// </summary>
-        public string Id {
+        public string? Id {
             get => _id;
             set => _id = value;
         }
@@ -487,6 +487,14 @@ namespace Entity {
         public bool DeleteFlag {
             get => _deleteFlag;
             set => _deleteFlag = value;
+        }
+        /// <summary>
+        /// 2026-12-17
+        /// 同時更新検出用RowVersion
+        /// </summary>
+        [Timestamp]
+        public byte[]? RowVersion {
+            get; set;
         }
     }
 }

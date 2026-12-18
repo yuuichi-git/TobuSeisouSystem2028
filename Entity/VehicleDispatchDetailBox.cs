@@ -4,16 +4,16 @@ namespace Entity {
     /// <summary>
     /// EntityFramework用のキー定義
     /// </summary>
-    [PrimaryKey(nameof(Id))]
+    [PrimaryKey(nameof(OperationDate), nameof(Code))]
 
     public class VehicleDispatchDetailBox {
-        private string _id = string.Empty;
+        private string? _id = string.Empty;
         private int _classificationCode = 0;
         private DateTime _operationDate = new DateTime(1900, 01, 01);
         private string _type = string.Empty;
         private int _code = 0;
-        private bool _memoFlag = false;
-        private string _memo = string.Empty;
+        private bool? _memoFlag = false;
+        private string? _memo = string.Empty;
         private string _insertPcName = string.Empty;
         private DateTime _insertYmdHms = new DateTime(1900, 01, 01);
         private string? _updatePcName = null;
@@ -22,7 +22,7 @@ namespace Entity {
         private DateTime? _deleteYmdHms = null;
         private bool _deleteFlag = false;
 
-        public string Id {
+        public string? Id {
             get => _id;
             set => _id = value;
         }
@@ -60,14 +60,14 @@ namespace Entity {
         /// メモフラグ
         /// true:メモが存在する false:メモが存在しない
         /// </summary>
-        public bool MemoFlag {
+        public bool? MemoFlag {
             get => _memoFlag;
             set => _memoFlag = value;
         }
         /// <summary>
         /// メモ
         /// </summary>
-        public string Memo {
+        public string? Memo {
             get => _memo;
             set => _memo = value;
         }

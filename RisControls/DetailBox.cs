@@ -25,15 +25,9 @@ namespace RisControls {
         public event DragEventHandler DetailBox_DragOver = delegate { };
         public event EventHandler<CustumDragDropEventArgs> DetailBox_DragDrop = delegate { };
         /*
-         * Labelのサイズ
-         */
-        private const int _labelWidth = 72;
-        private const int _labelHeight = 116;
-        /*
          * プロパティ
          */
         private bool _mouseEnterFlag = false;           // マウスがSetControl上にあるかどうかのフラグ
-        private int _detailBoxCode;
         private string _detailBoxName;
 
         /// <summary>
@@ -42,8 +36,6 @@ namespace RisControls {
         /// <param name="code"></param>
         /// <param name="labelName"></param>
         public DetailBox(int code, string labelName) {
-            _detailBoxCode = code;
-            _detailBoxName = labelName;
             /* 
              * ダブルバッファリングを有効にする
              */
@@ -72,16 +64,28 @@ namespace RisControls {
             /*
              * プロパティの設定
              */
-            LabelName.Text = labelName;
-            DetailBoxFlowLayoutPanel1.Tag = code;
+            ClassificationCode = code;
+            DetailBoxName = labelName;
         }
 
         /// <summary>
+        /// オーバーロード
         /// Controlを追加する
         /// </summary>
-        /// <param name="control">SetLabel CarLabel StaffLabel</param>
+        /// <param name="control"></param>
         public void AddControl(Control control) {
             DetailBoxFlowLayoutPanel1.Controls.Add(control);
+        }
+
+        /// <summary>
+        /// オーバーロード
+        /// Controlを追加する
+        /// </summary>
+        /// <param name="listControl"></param>
+        public void AddControl(List<Control> listControl) {
+            foreach(Control control in listControl) {
+                DetailBoxFlowLayoutPanel1.Controls.Add(control);
+            }
         }
 
         /// <summary>
@@ -317,9 +321,13 @@ namespace RisControls {
         /// </summary>
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
-        public int DetailBoxCode {
-            get => _detailBoxCode;
-            set => _detailBoxCode = value;
+        public int ClassificationCode {
+            get {
+                return DetailBoxFlowLayoutPanel1.ClassificationCode;
+            }
+            set {
+                DetailBoxFlowLayoutPanel1.ClassificationCode = value;
+            }
         }
         /// <summary>
         /// 表示名
@@ -327,8 +335,12 @@ namespace RisControls {
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
         public string DetailBoxName {
-            get => _detailBoxName;
-            set => _detailBoxName = value;
+            get {
+                return LabelName.Text;
+            }
+            set {
+                LabelName.Text = value;
+            }
         }
     }
 }

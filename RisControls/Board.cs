@@ -79,6 +79,7 @@ namespace RisControls {
         /// <summary>
         /// SetControlをBoardに追加する(VehicleDispatchHead/VehicleDispatchBody)
         /// </summary>
+        /// <param name="vehicleDispatchDetail">null:新規作成 false:編集</param>
         /// <param name="cellNumber">0～159</param>
         /// <param name="vehicleDispatchFlag">true:配車されている false:配車されていない</param>
         /// <param name="purposeFlag">SetControlの形状 true:２列 false:１列</param>
@@ -86,38 +87,72 @@ namespace RisControls {
         /// <param name="setMaster"></param>
         /// <param name="carMaster"></param>
         /// <param name="listStaffMaster"></param>
-        public void AddSetControl(int cellNumber,
+        public void AddSetControl(VehicleDispatchDetail? vehicleDispatchDetail,
+                                  int cellNumber,
                                   bool vehicleDispatchFlag,
                                   bool purposeFlag,
                                   int numberOfPeople,
                                   SetMaster? setMaster,
                                   CarMaster? carMaster,
                                   List<StaffMaster?> listStaffMaster) {
-            /*
-             * SetControlを作成してBoardに追加する
-             */
+
             SetControl setControl = new();
-            setControl.CreateSetControl(purposeFlag);
-            setControl.SetControlIndex = cellNumber;
-            setControl.VehicleDispatchFlag = vehicleDispatchFlag;
-            setControl.PurposeFlag = purposeFlag;
-            setControl.NumberOfPeople = numberOfPeople;
-            /*
-             * SetLabelを作成してSetControlに追加する
-             */
-            if(vehicleDispatchFlag && setMaster is not null)
-                setControl.CreateSetLabel(setMaster);
-            /*
-             * CarLabelを作成してSetControlに追加する
-             */
-            if(vehicleDispatchFlag && carMaster is not null) {
-                setControl.CreateCarLabel(carMaster);
-            }
-            /*
-             * StaffLabelを作成してSetControlに追加する
-             */
-            if(vehicleDispatchFlag && listStaffMaster is not null) {
-                setControl.CreateStaffLabel(listStaffMaster);
+            if(vehicleDispatchDetail is null) {
+                /*
+                 * 新規登録
+                 * SetControlを作成してBoardに追加する
+                 */
+                setControl.VehicleDispatchDetail = vehicleDispatchDetail;
+                setControl.CreateSetControl(purposeFlag);
+                setControl.SetControlIndex = cellNumber;
+                setControl.VehicleDispatchFlag = vehicleDispatchFlag;
+                setControl.PurposeFlag = purposeFlag;
+                setControl.NumberOfPeople = numberOfPeople;
+                /*
+                 * SetLabelを作成してSetControlに追加する
+                 */
+                if(vehicleDispatchFlag && setMaster is not null)
+                    setControl.CreateSetLabel(setMaster);
+                /*
+                 * CarLabelを作成してSetControlに追加する
+                 */
+                if(vehicleDispatchFlag && carMaster is not null) {
+                    setControl.CreateCarLabel(carMaster);
+                }
+                /*
+                 * StaffLabelを作成してSetControlに追加する
+                 */
+                if(vehicleDispatchFlag && listStaffMaster is not null) {
+                    setControl.CreateStaffLabel(listStaffMaster);
+                }
+            } else {
+                /*
+                 * 修正登録
+                 * SetControlを作成してBoardに追加する
+                 */
+                setControl.VehicleDispatchDetail = vehicleDispatchDetail;
+                setControl.CreateSetControl(purposeFlag);
+                setControl.SetControlIndex = cellNumber;
+                setControl.VehicleDispatchFlag = vehicleDispatchFlag;
+                setControl.PurposeFlag = purposeFlag;
+                setControl.NumberOfPeople = numberOfPeople;
+                /*
+                 * SetLabelを作成してSetControlに追加する
+                 */
+                if(vehicleDispatchFlag && setMaster is not null)
+                    setControl.CreateSetLabel(setMaster);
+                /*
+                 * CarLabelを作成してSetControlに追加する
+                 */
+                if(vehicleDispatchFlag && carMaster is not null) {
+                    setControl.CreateCarLabel(carMaster);
+                }
+                /*
+                 * StaffLabelを作成してSetControlに追加する
+                 */
+                if(vehicleDispatchFlag && listStaffMaster is not null) {
+                    setControl.CreateStaffLabel(listStaffMaster);
+                }
             }
             /*
              * Eventを登録する
@@ -417,6 +452,5 @@ namespace RisControls {
                     break;
             }
         }
-
     }
 }

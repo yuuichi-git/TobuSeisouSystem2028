@@ -64,12 +64,13 @@ namespace RisControls {
 
         /*
          * アクセサー
+         * 初期値を設定しておくこと。設定しないと、DB操作でnullのままになってしまう。
          */
-        private CarMaster? _carMaster;
-        private int? _carGarageCode;
-        private bool? _carProxyFlag;
-        private bool? _carMemoFlag;
-        private string? _carMemo;
+        private CarMaster? _carMaster = null;
+        private int? _carGarageCode = 0;
+        private bool? _carProxyFlag = false;
+        private bool? _carMemoFlag = false;
+        private string? _carMemo = string.Empty;
 
 
 
@@ -118,7 +119,12 @@ namespace RisControls {
         //
         //----------------------------------------------------------------------------------
         protected override void OnPaint(PaintEventArgs pe) {
-            //base.OnPaint(pe);
+            /*
+             * CarMaster Nullの場合は描画しない
+             */
+            if(CarMaster is null)
+                return;
+
             pe.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
             pe.Graphics.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
             /*

@@ -5,6 +5,8 @@ using System.ComponentModel;
 
 using Common;
 
+using Entity;
+
 namespace RisControls {
     public partial class DetailBoxBase : FlowLayoutPanel {
         //----------------------------------------------------------------------------------
@@ -86,6 +88,36 @@ namespace RisControls {
         /// <returns>DetailBox[]</returns>
         public DetailBox[] GetDetailBoxControls() {
             return Controls.OfType<DetailBox>().ToArray();
+        }
+
+        /// <summary>
+        /// 各DetailBoxにSetLabel/CarLabel/StaffLabelを配置する
+        /// MapはVehicleDispatchBoardから渡される
+        /// </summary>
+        /// <param name="listVehicleDispatchDetailBox"></param>
+        public void SetDetailBox(Dictionary<int, SetMaster> setMasterMap, Dictionary<int, CarMaster> carMasterMap, Dictionary<int, StaffMaster> staffMasterMap, List<VehicleDispatchDetailBox> listVehicleDispatchDetailBox) {
+            /*
+             * 配置されているDetailBoxの分類コードと、VehicleDispatchDetailBoxの分類コードを比較して一致するものを取得する
+             */
+            foreach(DetailBox detailBox in Controls.OfType<DetailBox>()) {
+                List<VehicleDispatchDetailBox> _listVehicleDispatchDetailBox = listVehicleDispatchDetailBox.Where(x => x.ClassificationCode == detailBox.ClassificationCode).ToList();
+                /*
+                 * 一致するものがあれば、SetLabel/CarLabel/StaffLabelを作成する
+                 */
+                List<Control> controls = new();                                             // 配置するControlを格納するリストを作成する
+                foreach(VehicleDispatchDetailBox _vehicleDispatchDetailBox in _listVehicleDispatchDetailBox) {
+                    if(setMasterMap.TryGetValue(_vehicleDispatchDetailBox.Code, out var setMaster))
+                        controls.Add(new SetLabel(setMaster));
+                    if(carMasterMap.TryGetValue(_vehicleDispatchDetailBox.Code, out var carMaster))
+                        controls.Add(new CarLabel(carMaster));
+                    if(staffMasterMap.TryGetValue(_vehicleDispatchDetailBox.Code, out var staffMaster))
+                        controls.Add(new StaffLabel(staffMaster));
+                }
+                /*
+                 * 作成したControlをDetailBoxに追加する
+                 */
+                detailBox.AddControl(controls);
+            }
         }
 
         /*
@@ -190,10 +222,9 @@ namespace RisControls {
         [Browsable(false)]                                                              // プロパティウィンドウに表示しない
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
         public void RefreshSize() {
-            foreach(DetailBox detailBox in this.Controls.OfType<DetailBox>()) {
-                detailBox.Width = this.ClientSize.Width;
+            foreach(DetailBox detailBox in Controls.OfType<DetailBox>()) {
+                detailBox.Width = ClientSize.Width;
             }
         }
-
     }
 }

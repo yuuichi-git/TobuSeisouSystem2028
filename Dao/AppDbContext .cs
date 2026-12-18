@@ -89,8 +89,7 @@ namespace Dao {
         /// <param name="raw"></param>
         /// <returns></returns>
         private static string ComputeSha256(string raw) {
-            using var sha = SHA256.Create();
-            byte[] bytes = sha.ComputeHash(Encoding.UTF8.GetBytes(raw));
+            byte[] bytes = SHA256.HashData(Encoding.UTF8.GetBytes(raw));
 
             StringBuilder sb = new();
             foreach(byte b in bytes)
