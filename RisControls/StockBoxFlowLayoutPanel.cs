@@ -130,19 +130,19 @@ namespace RisControls {
             List<StaffMaster> _listStaffMaster = listStaffMaster.Where(x => x.DeleteFlag == false).OrderBy(x => x.NameKana).ToList();
             switch(key) {
                 case "RsButtonFullTime": // 社員
-                    _listStaffMaster = _listStaffMaster.Where(x => (x.Belongs == 10 || x.Belongs == 11 || x.Belongs == 14 || x.Belongs == 15) && x.RetirementFlag == false).ToList();
+                    _listStaffMaster = _listStaffMaster.Where(x => x.Belongs == 10 || x.Belongs == 11 || x.Belongs == 14 || x.Belongs == 15).ToList();
                     break;
                 case "RsButtonPartTime": // アルバイト
-                    _listStaffMaster = _listStaffMaster.Where(x => x.Belongs == 12 && x.RetirementFlag == false).ToList();
+                    _listStaffMaster = _listStaffMaster.Where(x => x.Belongs == 12).ToList();
                     break;
                 case "RsButtonLongTime": // 長期
-                    _listStaffMaster = _listStaffMaster.Where(x => x.Belongs == 22 && (x.JobForm == 20 || x.JobForm == 22) && x.RetirementFlag == false).ToList();
+                    _listStaffMaster = _listStaffMaster.Where(x => x.Belongs == 22 && (x.JobForm == 20 || x.JobForm == 22)).ToList();
                     break;
                 case "RsButtonShortTime": // 短期
-                    _listStaffMaster = _listStaffMaster.Where(x => x.Belongs == 22 && (x.JobForm == 21 || x.JobForm == 23) && x.RetirementFlag == false).ToList();
+                    _listStaffMaster = _listStaffMaster.Where(x => x.Belongs == 22 && (x.JobForm == 21 || x.JobForm == 23)).ToList();
                     break;
                 case "RsButtonDispatch": // 派遣
-                    _listStaffMaster = _listStaffMaster.Where(x => x.Belongs == 13 && x.RetirementFlag == false).ToList();
+                    _listStaffMaster = _listStaffMaster.Where(x => x.Belongs == 13).ToList();
                     break;
             }
 
@@ -170,6 +170,22 @@ namespace RisControls {
         public void AttachLabelEvents(Control control) {
             switch(control) {
                 case SetLabel setLabel:
+                    /*
+                     * 登録されているEventを削除する
+                     * 未登録でも -= はエラーにならない
+                     */
+                    setLabel.SetLabel_ContextMenuStripOpened -= ContextMenuStripOpened!;
+                    setLabel.SetLabel_ToolStripMenuItemClick -= ToolStripMenuItemClick!;
+                    setLabel.SetLabel_MouseDown -= OnMouseDown!;
+                    setLabel.SetLabel_MouseClick -= OnMouseClick!;
+                    setLabel.SetLabel_MouseDoubleClick -= OnMouseDoubleClick!;
+                    setLabel.SetLabel_MouseEnter -= OnMouseEnter!;
+                    setLabel.SetLabel_MouseLeave -= OnMouseLeave!;
+                    setLabel.SetLabel_MouseMove -= OnMouseMove!;
+                    setLabel.SetLabel_MouseUp -= OnMouseUp!;
+                    /*
+                     * 新規でEventを登録する
+                     */
                     setLabel.SetLabel_ContextMenuStripOpened += ContextMenuStripOpened!;
                     setLabel.SetLabel_ToolStripMenuItemClick += ToolStripMenuItemClick!;
                     setLabel.SetLabel_MouseDown += OnMouseDown!;
@@ -182,6 +198,22 @@ namespace RisControls {
                     break;
 
                 case CarLabel carLabel:
+                    /*
+                     * 登録されているEventを削除する
+                     * 未登録でも -= はエラーにならない
+                     */
+                    carLabel.CarLabel_ContextMenuStripOpened -= ContextMenuStripOpened!;
+                    carLabel.CarLabel_ToolStripMenuItemClick -= ToolStripMenuItemClick!;
+                    carLabel.CarLabel_MouseDown -= OnMouseDown!;
+                    carLabel.CarLabel_MouseClick -= OnMouseClick!;
+                    carLabel.CarLabel_MouseDoubleClick -= OnMouseDoubleClick!;
+                    carLabel.CarLabel_MouseEnter -= OnMouseEnter!;
+                    carLabel.CarLabel_MouseLeave -= OnMouseLeave!;
+                    carLabel.CarLabel_MouseMove -= OnMouseMove!;
+                    carLabel.CarLabel_MouseUp -= OnMouseUp!;
+                    /*
+                     * 新規でEventを登録する
+                     */
                     carLabel.CarLabel_ContextMenuStripOpened += ContextMenuStripOpened!;
                     carLabel.CarLabel_ToolStripMenuItemClick += ToolStripMenuItemClick!;
                     carLabel.CarLabel_MouseDown += OnMouseDown!;
@@ -194,6 +226,22 @@ namespace RisControls {
                     break;
 
                 case StaffLabel staffLabel:
+                    /*
+                     * 登録されているEventを削除する
+                     * 未登録でも -= はエラーにならない
+                     */
+                    staffLabel.StaffLabel_ContextMenuStripOpened -= ContextMenuStripOpened!;
+                    staffLabel.StaffLabel_ToolStripMenuItemClick -= ToolStripMenuItemClick!;
+                    staffLabel.StaffLabel_MouseDown -= OnMouseDown!;
+                    staffLabel.StaffLabel_MouseClick -= OnMouseClick!;
+                    staffLabel.StaffLabel_MouseDoubleClick -= OnMouseDoubleClick!;
+                    staffLabel.StaffLabel_MouseEnter -= OnMouseEnter!;
+                    staffLabel.StaffLabel_MouseLeave -= OnMouseLeave!;
+                    staffLabel.StaffLabel_MouseMove -= OnMouseMove!;
+                    staffLabel.StaffLabel_MouseUp -= OnMouseUp!;
+                    /*
+                     * 新規でEventを登録する
+                     */
                     staffLabel.StaffLabel_ContextMenuStripOpened += ContextMenuStripOpened!;
                     staffLabel.StaffLabel_ToolStripMenuItemClick += ToolStripMenuItemClick!;
                     staffLabel.StaffLabel_MouseDown += OnMouseDown!;
@@ -207,59 +255,12 @@ namespace RisControls {
             }
         }
 
-        /// <summary>
-        /// SetControlを移動した場合のEventの付け替え処理
-        /// </summary>
-        /// <param name="control">SetLabel CarLabel StaffLabel</param>
-        public void DetachLabelEvents(Control control) {
-            switch(control) {
-                case SetLabel setLabel:
-                    setLabel.SetLabel_ContextMenuStripOpened -= ContextMenuStripOpened!;
-                    setLabel.SetLabel_ToolStripMenuItemClick -= ToolStripMenuItemClick!;
-                    setLabel.SetLabel_MouseDown -= OnMouseDown!;
-                    setLabel.SetLabel_MouseClick -= OnMouseClick!;
-                    setLabel.SetLabel_MouseDoubleClick -= OnMouseDoubleClick!;
-                    setLabel.SetLabel_MouseEnter -= OnMouseEnter!;
-                    setLabel.SetLabel_MouseLeave -= OnMouseLeave!;
-                    setLabel.SetLabel_MouseMove -= OnMouseMove!;
-                    setLabel.SetLabel_MouseUp -= OnMouseUp!;
-                    break;
-
-                case CarLabel carLabel:
-                    carLabel.CarLabel_ContextMenuStripOpened -= ContextMenuStripOpened!;
-                    carLabel.CarLabel_ToolStripMenuItemClick -= ToolStripMenuItemClick!;
-                    carLabel.CarLabel_MouseDown -= OnMouseDown!;
-                    carLabel.CarLabel_MouseClick -= OnMouseClick!;
-                    carLabel.CarLabel_MouseDoubleClick -= OnMouseDoubleClick!;
-                    carLabel.CarLabel_MouseEnter -= OnMouseEnter!;
-                    carLabel.CarLabel_MouseLeave -= OnMouseLeave!;
-                    carLabel.CarLabel_MouseMove -= OnMouseMove!;
-                    carLabel.CarLabel_MouseUp -= OnMouseUp!;
-                    break;
-
-                case StaffLabel staffLabel:
-                    staffLabel.StaffLabel_ContextMenuStripOpened -= ContextMenuStripOpened!;
-                    staffLabel.StaffLabel_ToolStripMenuItemClick -= ToolStripMenuItemClick!;
-                    staffLabel.StaffLabel_MouseDown -= OnMouseDown!;
-                    staffLabel.StaffLabel_MouseClick -= OnMouseClick!;
-                    staffLabel.StaffLabel_MouseDoubleClick -= OnMouseDoubleClick!;
-                    staffLabel.StaffLabel_MouseEnter -= OnMouseEnter!;
-                    staffLabel.StaffLabel_MouseLeave -= OnMouseLeave!;
-                    staffLabel.StaffLabel_MouseMove -= OnMouseMove!;
-                    staffLabel.StaffLabel_MouseUp -= OnMouseUp!;
-                    break;
-            }
-        }
-
         //----------------------------------------------------------------------------------
         //
         // Event
         //
         //----------------------------------------------------------------------------------
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="pe"></param>
+
         protected override void OnPaint(PaintEventArgs pe) {
             base.OnPaint(pe);
         }

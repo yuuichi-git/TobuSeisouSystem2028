@@ -9,7 +9,7 @@ using RisControls;
 
 namespace StockBoxs {
     public partial class StockBox : Form {
-        ///----------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------
         //
         // delegate
         //
@@ -26,20 +26,20 @@ namespace StockBoxs {
         public event DragEventHandler StockBox_DragEnter = delegate { };
         public event DragEventHandler StockBox_DragOver = delegate { };
         public event EventHandler<CustumDragDropEventArgs> StockBox_DragDrop = delegate { };
-        /*
-         * 指定された FlowLayoutPanel 内の全コントロールを安全に削除するメソッド。
-         * 
-         * 【重要ポイント】
-         * 1. Controls.Clear() ではコントロールのハンドルが破棄されず、メモリリークの原因になる。
-         *    → 必ず Dispose() を明示的に呼び出す必要がある。
-         * 
-         * 2. FlowLayoutPanel はコントロール削除のたびにレイアウト再計算・再描画が走るため、
-         *    大量のコントロールを削除すると画面が激しくちらつく。
-         *    → SuspendLayout() と WM_SETREDRAW で描画を一時停止し、最後にまとめて再描画する。
-         * 
-         * 3. コントロールは「後ろから」Dispose することが重要。
-         *    → インデックスがずれず、安全に削除できる。
-         */
+        //----------------------------------------------------------------------------------
+        //
+        // 指定された FlowLayoutPanel 内の全コントロールを安全に削除するメソッド。
+        //【重要ポイント】
+        // 1. Controls.Clear() ではコントロールのハンドルが破棄されず、メモリリークの原因になる。
+        //    → 必ず Dispose() を明示的に呼び出す必要がある。
+        // 
+        // 2. FlowLayoutPanel はコントロール削除のたびにレイアウト再計算・再描画が走るため、
+        //    大量のコントロールを削除すると画面が激しくちらつく。
+        //    → SuspendLayout() と WM_SETREDRAW で描画を一時停止し、最後にまとめて再描画する。
+        // 
+        // 3. コントロールは「後ろから」Dispose することが重要。
+        //    → インデックスがずれず、安全に削除できる。
+        //----------------------------------------------------------------------------------
         [System.Runtime.InteropServices.DllImport("user32.dll")]
         private static extern IntPtr SendMessage(IntPtr hWnd, int msg, bool wParam, int lParam);
         private const int WM_SETREDRAW = 0x000B;
@@ -47,6 +47,7 @@ namespace StockBoxs {
          * 参照
          */
         private Board _board;
+        private DetailBoxBase _detailBoxBase;
         private StockBoxFlowLayoutPanel _stockBoxFlowLayoutPanel;
         private List<SetMaster> _listSetMaster;
         private List<CarMaster> _listCarMaster;
@@ -59,18 +60,23 @@ namespace StockBoxs {
 
         /// <summary>
         /// コンストラクター
-        /// 引数はVehicleDispatchBoardで使用している参照と同一のListを使う
+        /// 引数はVehicleDispatchBoardで使用している同一の参照を使う
         /// </summary>
         /// <param name="board"></param>
+        /// <param name="detailBoxBase"></param>
         /// <param name="listSetMaster"></param>
         /// <param name="listCarMaster"></param>
         /// <param name="listStaffMaster"></param>
-        public StockBox(Board board, List<SetMaster> listSetMaster, List<CarMaster> listCarMaster, List<StaffMaster> listStaffMaster) {
+        public StockBox(Board board, DetailBoxBase detailBoxBase, List<SetMaster> listSetMaster, List<CarMaster> listCarMaster, List<StaffMaster> listStaffMaster) {
+            /*
+             * ここらへんで退職者と廃車を除外するべきかな・・・・
+             * StockBoxには廃車済や退職者を表示する必要はない
+             */
             _board = board;
-            _listSetMaster = listSetMaster;
-            _listCarMaster = listCarMaster;
-            _listStaffMaster = listStaffMaster;
-
+            _detailBoxBase = detailBoxBase;
+            _listSetMaster = listSetMaster.ToList();
+            _listCarMaster = listCarMaster.Where(x => x.DeleteFlag == false).ToList();                  // 削除済を除外する
+            _listStaffMaster = listStaffMaster.Where(x => x.RetirementFlag == false).ToList();          // 退職者を除外する
             /*
              * InitializeControls
              */
@@ -152,6 +158,22 @@ namespace StockBoxs {
         public void AttachLabelEvents(Control control) {
             switch(control) {
                 case SetLabel setLabel:
+                    /*
+                     * 登録されているEventを削除する
+                     * 未登録でも -= はエラーにならない
+                     */
+                    setLabel.SetLabel_ContextMenuStripOpened -= ContextMenuStripOpened!;
+                    setLabel.SetLabel_ToolStripMenuItemClick -= ToolStripMenuItemClick!;
+                    setLabel.SetLabel_MouseDown -= OnMouseDown!;
+                    setLabel.SetLabel_MouseClick -= OnMouseClick!;
+                    setLabel.SetLabel_MouseDoubleClick -= OnMouseDoubleClick!;
+                    setLabel.SetLabel_MouseEnter -= OnMouseEnter!;
+                    setLabel.SetLabel_MouseLeave -= OnMouseLeave!;
+                    setLabel.SetLabel_MouseMove -= OnMouseMove!;
+                    setLabel.SetLabel_MouseUp -= OnMouseUp!;
+                    /*
+                     * 新規でEventを登録する
+                     */
                     setLabel.SetLabel_ContextMenuStripOpened += ContextMenuStripOpened!;
                     setLabel.SetLabel_ToolStripMenuItemClick += ToolStripMenuItemClick!;
                     setLabel.SetLabel_MouseDown += OnMouseDown!;
@@ -164,6 +186,22 @@ namespace StockBoxs {
                     break;
 
                 case CarLabel carLabel:
+                    /*
+                     * 登録されているEventを削除する
+                     * 未登録でも -= はエラーにならない
+                     */
+                    carLabel.CarLabel_ContextMenuStripOpened -= ContextMenuStripOpened!;
+                    carLabel.CarLabel_ToolStripMenuItemClick -= ToolStripMenuItemClick!;
+                    carLabel.CarLabel_MouseDown -= OnMouseDown!;
+                    carLabel.CarLabel_MouseClick -= OnMouseClick!;
+                    carLabel.CarLabel_MouseDoubleClick -= OnMouseDoubleClick!;
+                    carLabel.CarLabel_MouseEnter -= OnMouseEnter!;
+                    carLabel.CarLabel_MouseLeave -= OnMouseLeave!;
+                    carLabel.CarLabel_MouseMove -= OnMouseMove!;
+                    carLabel.CarLabel_MouseUp -= OnMouseUp!;
+                    /*
+                     * 新規でEventを登録する
+                     */
                     carLabel.CarLabel_ContextMenuStripOpened += ContextMenuStripOpened!;
                     carLabel.CarLabel_ToolStripMenuItemClick += ToolStripMenuItemClick!;
                     carLabel.CarLabel_MouseDown += OnMouseDown!;
@@ -176,6 +214,22 @@ namespace StockBoxs {
                     break;
 
                 case StaffLabel staffLabel:
+                    /*
+                     * 登録されているEventを削除する
+                     * 未登録でも -= はエラーにならない
+                     */
+                    staffLabel.StaffLabel_ContextMenuStripOpened -= ContextMenuStripOpened!;
+                    staffLabel.StaffLabel_ToolStripMenuItemClick -= ToolStripMenuItemClick!;
+                    staffLabel.StaffLabel_MouseDown -= OnMouseDown!;
+                    staffLabel.StaffLabel_MouseClick -= OnMouseClick!;
+                    staffLabel.StaffLabel_MouseDoubleClick -= OnMouseDoubleClick!;
+                    staffLabel.StaffLabel_MouseEnter -= OnMouseEnter!;
+                    staffLabel.StaffLabel_MouseLeave -= OnMouseLeave!;
+                    staffLabel.StaffLabel_MouseMove -= OnMouseMove!;
+                    staffLabel.StaffLabel_MouseUp -= OnMouseUp!;
+                    /*
+                     * 新規でEventを登録する
+                     */
                     staffLabel.StaffLabel_ContextMenuStripOpened += ContextMenuStripOpened!;
                     staffLabel.StaffLabel_ToolStripMenuItemClick += ToolStripMenuItemClick!;
                     staffLabel.StaffLabel_MouseDown += OnMouseDown!;
@@ -189,58 +243,13 @@ namespace StockBoxs {
             }
         }
 
-        /// <summary>
-        /// SetControlを移動した場合のEventの付け替え処理
-        /// </summary>
-        /// <param name="control">SetLabel CarLabel StaffLabel</param>
-        public void DetachLabelEvents(Control control) {
-            switch(control) {
-                case SetLabel setLabel:
-                    setLabel.SetLabel_ContextMenuStripOpened -= ContextMenuStripOpened!;
-                    setLabel.SetLabel_ToolStripMenuItemClick -= ToolStripMenuItemClick!;
-                    setLabel.SetLabel_MouseDown -= OnMouseDown!;
-                    setLabel.SetLabel_MouseClick -= OnMouseClick!;
-                    setLabel.SetLabel_MouseDoubleClick -= OnMouseDoubleClick!;
-                    setLabel.SetLabel_MouseEnter -= OnMouseEnter!;
-                    setLabel.SetLabel_MouseLeave -= OnMouseLeave!;
-                    setLabel.SetLabel_MouseMove -= OnMouseMove!;
-                    setLabel.SetLabel_MouseUp -= OnMouseUp!;
-                    break;
-
-                case CarLabel carLabel:
-                    carLabel.CarLabel_ContextMenuStripOpened -= ContextMenuStripOpened!;
-                    carLabel.CarLabel_ToolStripMenuItemClick -= ToolStripMenuItemClick!;
-                    carLabel.CarLabel_MouseDown -= OnMouseDown!;
-                    carLabel.CarLabel_MouseClick -= OnMouseClick!;
-                    carLabel.CarLabel_MouseDoubleClick -= OnMouseDoubleClick!;
-                    carLabel.CarLabel_MouseEnter -= OnMouseEnter!;
-                    carLabel.CarLabel_MouseLeave -= OnMouseLeave!;
-                    carLabel.CarLabel_MouseMove -= OnMouseMove!;
-                    carLabel.CarLabel_MouseUp -= OnMouseUp!;
-                    break;
-
-                case StaffLabel staffLabel:
-                    staffLabel.StaffLabel_ContextMenuStripOpened -= ContextMenuStripOpened!;
-                    staffLabel.StaffLabel_ToolStripMenuItemClick -= ToolStripMenuItemClick!;
-                    staffLabel.StaffLabel_MouseDown -= OnMouseDown!;
-                    staffLabel.StaffLabel_MouseClick -= OnMouseClick!;
-                    staffLabel.StaffLabel_MouseDoubleClick -= OnMouseDoubleClick!;
-                    staffLabel.StaffLabel_MouseEnter -= OnMouseEnter!;
-                    staffLabel.StaffLabel_MouseLeave -= OnMouseLeave!;
-                    staffLabel.StaffLabel_MouseMove -= OnMouseMove!;
-                    staffLabel.StaffLabel_MouseUp -= OnMouseUp!;
-                    break;
-            }
-        }
-
-
         //----------------------------------------------------------------------------------
         //
         // Event
         //
         //----------------------------------------------------------------------------------
         private void ContextMenuStripOpened(object sender, EventArgs e) {
-
+            StockBox_ContextMenuStripOpened.Invoke(sender, e);
         }
 
         private void ToolStripMenuItemClick(object sender, EventArgs e) {
@@ -252,6 +261,8 @@ namespace StockBoxs {
                     Close();
                     break;
             }
+
+            StockBox_ToolStripMenuItemClick.Invoke(sender, e);
         }
 
         private void OnMouseDown(object sender, MouseEventArgs e) {
@@ -275,22 +286,24 @@ namespace StockBoxs {
 
                     break;
             }
+
+            StockBox_MouseDown.Invoke(sender, e);
         }
 
         private void OnMouseClick(object sender, MouseEventArgs e) {
-
+            StockBox_MouseClick.Invoke(sender, e);
         }
 
         private void OnMouseDoubleClick(object sender, MouseEventArgs e) {
-
+            StockBox_MouseDoubleClick.Invoke(sender, e);
         }
 
         private void OnMouseEnter(object sender, EventArgs e) {
-
+            StockBox_MouseEnter.Invoke(sender, e);
         }
 
         private void OnMouseLeave(object sender, EventArgs e) {
-
+            StockBox_MouseLeave.Invoke(sender, e);
         }
 
         private void OnMouseMove(object sender, MouseEventArgs e) {
@@ -315,6 +328,8 @@ namespace StockBoxs {
 
                     break;
             }
+
+            StockBox_MouseMove.Invoke(sender, e);
         }
 
         private void OnMouseUp(object sender, MouseEventArgs e) {
@@ -323,6 +338,8 @@ namespace StockBoxs {
              */
             this._oldAutoScrollPosition = this.AutoScrollPosition;
             this.Cursor = Cursors.Default;
+
+            StockBox_MouseUp.Invoke(sender, e);
         }
 
         private void OnDragEnter(object sender, DragEventArgs e) {
@@ -331,10 +348,12 @@ namespace StockBoxs {
             } else {
                 e.Effect = DragDropEffects.None;
             }
+
+            StockBox_DragEnter.Invoke(sender, e);
         }
 
         private void OnDragOver(object sender, DragEventArgs e) {
-
+            StockBox_DragOver.Invoke(sender, e);
         }
 
         /// <summary>
@@ -350,7 +369,6 @@ namespace StockBoxs {
                  * SetControlからDropされた場合の処理
                  */
                 case SetControl setControl:
-                    setControl.DetachLabelEvents(dropControl);                          // Eventを削除
                     setControl.Controls.Remove(dropControl);
                     setControl.MouseEnterFlag = false;
                     setControl.Invalidate();
@@ -376,7 +394,6 @@ namespace StockBoxs {
                  * DetailBoxFlowLayoutPanelからの移動
                  */
                 case DetailBoxFlowLayoutPanel detailBoxFlowLayoutPanel:
-                    detailBoxFlowLayoutPanel.DetachLabelEvents(dropControl);            // Eventを削除
                     detailBoxFlowLayoutPanel.Controls.Remove(dropControl);
                     detailBoxFlowLayoutPanel.Invalidate();
 
@@ -403,25 +420,33 @@ namespace StockBoxs {
              * StockBoxFlowLayoutPanel上のSetControlをDisposeする
              */
             RemoveControls(_stockBoxFlowLayoutPanel);
-
+            /*
+             * 各Buttonに対応したLabelを作成する
+             */
             switch(((RsButton)sender).Name) {
-                case "RsButton1":                   // 配車先
+                case "RsButtonSet":                                                 // 配車先
                     _stockBoxFlowLayoutPanel.CreateSetLabels(_listSetMaster);
                     break;
 
-                case "RsButton2":                   // 車両
-                    List<CarLabel> listCarLabel = _board.GetAllCarLabels();
-                    _stockBoxFlowLayoutPanel.CreateCarLabels(_listCarMaster.Where(carMaster => !listCarLabel.Any(carLabel => carLabel.CarMaster.CarCode == carMaster.CarCode)).ToList());
+                case "RsButtonCar":                                                 // 車両
+                    List<CarLabel> listCarLabel = new();
+                    listCarLabel.AddRange(_board.GetAllCarLabels());
+                    listCarLabel.AddRange(_detailBoxBase.GetAllCarLabels());
+                    _stockBoxFlowLayoutPanel.CreateCarLabels(_listCarMaster.Where(carMaster => !listCarLabel.Any(carLabel => carLabel.CarMaster?.CarCode == carMaster.CarCode)).ToList());
                     break;
 
-                case "RsButtonFullTime":            // 社員等
-                case "RsButtonPartTime":            // アルバイト
-                case "RsButtonLongTime":            // 労供(長期)
-                case "RsButtonShortTime":           // 労供(短期)
-                case "RsButtonDispatch":            // 派遣
-                    //_stockBoxFlowLayoutPanel.CreateStaffLabels(_listStaffMaster, ((RsButton)sender).Name);
-                    List<StaffLabel> listStaffLabel = _board.GetAllStaffLabels();
-                    _stockBoxFlowLayoutPanel.CreateStaffLabels(_listStaffMaster.Where(staffMaster => !listStaffLabel.Any(staffLabel => staffLabel.StaffMaster.StaffCode == staffMaster.StaffCode)).ToList(), ((RsButton)sender).Name);
+                case "RsButtonFullTime":                                            // 社員等
+                case "RsButtonPartTime":                                            // アルバイト
+                case "RsButtonLongTime":                                            // 労供(長期)
+                case "RsButtonShortTime":                                           // 労供(短期)
+                case "RsButtonDispatch":                                            // 派遣
+                    /*
+                     * SetControlとDetailBoxに配置されているStaffLabelは除外する処理
+                     */
+                    List<StaffLabel> listStaffLabel = new();
+                    listStaffLabel.AddRange(_board.GetAllStaffLabels());
+                    listStaffLabel.AddRange(_detailBoxBase.GetAllStaffLabels());
+                    _stockBoxFlowLayoutPanel.CreateStaffLabels(_listStaffMaster.Where(staffMaster => !listStaffLabel.Any(staffLabel => staffLabel.StaffMaster?.StaffCode == staffMaster.StaffCode)).ToList(), ((RsButton)sender).Name);
                     break;
             }
         }

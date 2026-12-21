@@ -26,25 +26,51 @@ namespace RisControls {
         public event DragEventHandler DetailBoxBase_DragEnter = delegate { };
         public event DragEventHandler DetailBoxBase_DragOver = delegate { };
         public event EventHandler<CustumDragDropEventArgs> DetailBoxBase_DragDrop = delegate { };
+        //----------------------------------------------------------------------------------
+        //
+        // 指定された FlowLayoutPanel 内の全コントロールを安全に削除するメソッド。
+        //【重要ポイント】
+        // 1. Controls.Clear() ではコントロールのハンドルが破棄されず、メモリリークの原因になる。
+        //    → 必ず Dispose() を明示的に呼び出す必要がある。
+        // 
+        // 2. FlowLayoutPanel はコントロール削除のたびにレイアウト再計算・再描画が走るため、
+        //    大量のコントロールを削除すると画面が激しくちらつく。
+        //    → SuspendLayout() と WM_SETREDRAW で描画を一時停止し、最後にまとめて再描画する。
+        // 
+        // 3. コントロールは「後ろから」Dispose することが重要。
+        //    → インデックスがずれず、安全に削除できる。
+        //----------------------------------------------------------------------------------
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, bool wParam, int lParam);
+        private const int WM_SETREDRAW = 0x000B;
 
         /// <summary>
         /// コンストラクター
         /// </summary>
         public DetailBoxBase() {
-            /* 
+            /*
              * ダブルバッファリングを有効にする
              */
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
             SetStyle(ControlStyles.ResizeRedraw, true);
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
+
             /*
              * InitializeControl
              */
             InitializeComponent();
-            AutoScroll = true;
+
+            /*
+             * DetailBoxの配置設定
+             */
+            FlowDirection = FlowDirection.TopDown; // 上から下へ配置
+            WrapContents = false;                  // 折り返し禁止
+            AutoScroll = true;                     // 縦スクロールを有効にする
+
             BackColor = SystemColors.Control;
             Dock = DockStyle.Fill;
+
             /*
              * イベントハンドラを登録する
              * オーバーライドは使わない。SetControlの配下にある各LabelのEventを受け入れるため
@@ -56,9 +82,6 @@ namespace RisControls {
             MouseLeave += OnMouseLeave!;
             MouseMove += OnMouseMove!;
             MouseUp += OnMouseUp!;
-            //DragEnter += OnDragEnter!;
-            //DragOver += OnDragOver!;
-            //DragDrop += OnDragDrop!;
         }
 
         /// <summary>
@@ -66,7 +89,7 @@ namespace RisControls {
         /// </summary>
         /// <param name="labelName"></param>
         public void CreateDetailBox(int code, string labelName) {
-            DetailBox _detailBox = new(code,labelName);
+            DetailBox _detailBox = new(code, labelName);
             _detailBox.DetailBox_ContextMenuStripOpened += ContextMenuStripOpened!;
             _detailBox.DetailBox_ToolStripMenuItemClick += ToolStripMenuItemClick!;
             _detailBox.DetailBox_MouseDown += OnMouseDown!;
@@ -86,8 +109,29 @@ namespace RisControls {
         /// 全てのDetailBoxを取得する
         /// </summary>
         /// <returns>DetailBox[]</returns>
-        public DetailBox[] GetDetailBoxControls() {
-            return Controls.OfType<DetailBox>().ToArray();
+        public List<DetailBox> GetDetailBoxControls() {
+            return Controls.OfType<DetailBox>().ToList();
+        }
+        /// <summary>
+        /// 配置されている全てのSetLabelを取得する
+        /// </summary>
+        /// <returns></returns>
+        public List<SetLabel> GetAllSetLabels() {
+            return Controls.OfType<DetailBox>().SelectMany(x => x.GetControls().OfType<SetLabel>()).ToList();
+        }
+        /// <summary>
+        /// 配置されている全てのCarLabelを取得する
+        /// </summary>
+        /// <returns></returns>
+        public List<CarLabel> GetAllCarLabels() {
+            return Controls.OfType<DetailBox>().SelectMany(x => x.GetControls().OfType<CarLabel>()).ToList();
+        }
+        /// <summary>
+        /// 配置されている全てのStaffLabelを取得する
+        /// </summary>
+        /// <returns></returns>
+        public List<StaffLabel> GetAllStaffLabels() {
+            return Controls.OfType<DetailBox>().SelectMany(x => x.GetControls().OfType<StaffLabel>()).ToList();
         }
 
         /// <summary>
@@ -104,32 +148,52 @@ namespace RisControls {
                 /*
                  * 一致するものがあれば、SetLabel/CarLabel/StaffLabelを作成する
                  */
-                List<Control> controls = new();                                             // 配置するControlを格納するリストを作成する
-                foreach(VehicleDispatchDetailBox _vehicleDispatchDetailBox in _listVehicleDispatchDetailBox) {
-                    if(setMasterMap.TryGetValue(_vehicleDispatchDetailBox.Code, out var setMaster))
-                        controls.Add(new SetLabel(setMaster));
-                    if(carMasterMap.TryGetValue(_vehicleDispatchDetailBox.Code, out var carMaster))
-                        controls.Add(new CarLabel(carMaster));
-                    if(staffMasterMap.TryGetValue(_vehicleDispatchDetailBox.Code, out var staffMaster))
-                        controls.Add(new StaffLabel(staffMaster));
+                List<Control> controls = new(); // 配置するControlを格納するリストを作成する
+                foreach(VehicleDispatchDetailBox vehicleDispatchDetailBox in _listVehicleDispatchDetailBox) {
+                    switch(vehicleDispatchDetailBox.Type) {
+                        case "SetLabel":        // セット
+                            if(setMasterMap.TryGetValue(vehicleDispatchDetailBox.Code, out var setMaster)) {
+                                SetLabel setLabel = new(setMaster);
+                                controls.Add(setLabel);
+                                /*
+                                 * SetLabelのEventを紐づけする
+                                 */
+                                AttachLabelEvents(setLabel);
+                            }
+                            break;
+
+                        case "CarLabel":        // 車両
+                            if(carMasterMap.TryGetValue(vehicleDispatchDetailBox.Code, out var carMaster)) {
+                                CarLabel carLabel = new(carMaster);
+                                controls.Add(carLabel);
+                                /*
+                                 * CarLabelのEventを紐づけする
+                                 */
+                                AttachLabelEvents(carLabel);
+                            }
+                            break;
+
+                        case "StaffLabel":      // 社員
+                            if(staffMasterMap.TryGetValue(vehicleDispatchDetailBox.Code, out var staffMaster)) {
+                                StaffLabel staffLabel = new(staffMaster);
+                                controls.Add(staffLabel);
+                                /*
+                                 * StaffLabelのEventを紐づけする
+                                 */
+                                AttachLabelEvents(staffLabel);
+                            }
+
+                            break;
+                    }
                 }
                 /*
                  * 作成したControlをDetailBoxに追加する
                  */
                 detailBox.AddControl(controls);
             }
+
         }
 
-        /*
-         * WM_SETREDRAW で描画そのものを止める
-         * 配置されている全てのControlを解放する
-         * メソッドをClear呼び出してもコントロール ハンドルはメモリから削除されません。 メモリリークを回避するにはメソッドをDispose明示的に呼び出す必要があります。
-         * ※後ろから解放している点が重要らしい。
-         */
-        [System.Runtime.InteropServices.DllImport("user32.dll")]
-        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, bool wParam, int lParam);
-
-        private const int WM_SETREDRAW = 0x000B;
         /// <summary>
         /// すべてのラベルを削除する
         /// </summary>
@@ -145,6 +209,98 @@ namespace RisControls {
                 SendMessage(Handle, WM_SETREDRAW, true, 0);
                 Invalidate();
                 Update();
+            }
+        }
+
+        /// <summary>
+        /// SetControlを移動した場合のEventの付け替え処理
+        /// </summary>
+        /// <param name="control">SetLabel CarLabel StaffLabel</param>
+        public void AttachLabelEvents(Control control) {
+            switch(control) {
+                case SetLabel setLabel:
+                    /*
+                     * 登録されているEventを削除する
+                     * 未登録でも -= はエラーにならない
+                     */
+                    setLabel.SetLabel_ContextMenuStripOpened -= ContextMenuStripOpened!;
+                    setLabel.SetLabel_ToolStripMenuItemClick -= ToolStripMenuItemClick!;
+                    setLabel.SetLabel_MouseDown -= OnMouseDown!;
+                    setLabel.SetLabel_MouseClick -= OnMouseClick!;
+                    setLabel.SetLabel_MouseDoubleClick -= OnMouseDoubleClick!;
+                    setLabel.SetLabel_MouseEnter -= OnMouseEnter!;
+                    setLabel.SetLabel_MouseLeave -= OnMouseLeave!;
+                    setLabel.SetLabel_MouseMove -= OnMouseMove!;
+                    setLabel.SetLabel_MouseUp -= OnMouseUp!;
+                    /*
+                     * 新規でEventを登録する
+                     */
+                    setLabel.SetLabel_ContextMenuStripOpened += ContextMenuStripOpened!;
+                    setLabel.SetLabel_ToolStripMenuItemClick += ToolStripMenuItemClick!;
+                    setLabel.SetLabel_MouseDown += OnMouseDown!;
+                    setLabel.SetLabel_MouseClick += OnMouseClick!;
+                    setLabel.SetLabel_MouseDoubleClick += OnMouseDoubleClick!;
+                    setLabel.SetLabel_MouseEnter += OnMouseEnter!;
+                    setLabel.SetLabel_MouseLeave += OnMouseLeave!;
+                    setLabel.SetLabel_MouseMove += OnMouseMove!;
+                    setLabel.SetLabel_MouseUp += OnMouseUp!;
+                    break;
+
+                case CarLabel carLabel:
+                    /*
+                     * 登録されているEventを削除する
+                     * 未登録でも -= はエラーにならない
+                     */
+                    carLabel.CarLabel_ContextMenuStripOpened -= ContextMenuStripOpened!;
+                    carLabel.CarLabel_ToolStripMenuItemClick -= ToolStripMenuItemClick!;
+                    carLabel.CarLabel_MouseDown -= OnMouseDown!;
+                    carLabel.CarLabel_MouseClick -= OnMouseClick!;
+                    carLabel.CarLabel_MouseDoubleClick -= OnMouseDoubleClick!;
+                    carLabel.CarLabel_MouseEnter -= OnMouseEnter!;
+                    carLabel.CarLabel_MouseLeave -= OnMouseLeave!;
+                    carLabel.CarLabel_MouseMove -= OnMouseMove!;
+                    carLabel.CarLabel_MouseUp -= OnMouseUp!;
+                    /*
+                     * 新規でEventを登録する
+                     */
+                    carLabel.CarLabel_ContextMenuStripOpened += ContextMenuStripOpened!;
+                    carLabel.CarLabel_ToolStripMenuItemClick += ToolStripMenuItemClick!;
+                    carLabel.CarLabel_MouseDown += OnMouseDown!;
+                    carLabel.CarLabel_MouseClick += OnMouseClick!;
+                    carLabel.CarLabel_MouseDoubleClick += OnMouseDoubleClick!;
+                    carLabel.CarLabel_MouseEnter += OnMouseEnter!;
+                    carLabel.CarLabel_MouseLeave += OnMouseLeave!;
+                    carLabel.CarLabel_MouseMove += OnMouseMove!;
+                    carLabel.CarLabel_MouseUp += OnMouseUp!;
+                    break;
+
+                case StaffLabel staffLabel:
+                    /*
+                     * 登録されているEventを削除する
+                     * 未登録でも -= はエラーにならない
+                     */
+                    staffLabel.StaffLabel_ContextMenuStripOpened -= ContextMenuStripOpened!;
+                    staffLabel.StaffLabel_ToolStripMenuItemClick -= ToolStripMenuItemClick!;
+                    staffLabel.StaffLabel_MouseDown -= OnMouseDown!;
+                    staffLabel.StaffLabel_MouseClick -= OnMouseClick!;
+                    staffLabel.StaffLabel_MouseDoubleClick -= OnMouseDoubleClick!;
+                    staffLabel.StaffLabel_MouseEnter -= OnMouseEnter!;
+                    staffLabel.StaffLabel_MouseLeave -= OnMouseLeave!;
+                    staffLabel.StaffLabel_MouseMove -= OnMouseMove!;
+                    staffLabel.StaffLabel_MouseUp -= OnMouseUp!;
+                    /*
+                     * 新規でEventを登録する
+                     */
+                    staffLabel.StaffLabel_ContextMenuStripOpened += ContextMenuStripOpened!;
+                    staffLabel.StaffLabel_ToolStripMenuItemClick += ToolStripMenuItemClick!;
+                    staffLabel.StaffLabel_MouseDown += OnMouseDown!;
+                    staffLabel.StaffLabel_MouseClick += OnMouseClick!;
+                    staffLabel.StaffLabel_MouseDoubleClick += OnMouseDoubleClick!;
+                    staffLabel.StaffLabel_MouseEnter += OnMouseEnter!;
+                    staffLabel.StaffLabel_MouseLeave += OnMouseLeave!;
+                    staffLabel.StaffLabel_MouseMove += OnMouseMove!;
+                    staffLabel.StaffLabel_MouseUp += OnMouseUp!;
+                    break;
             }
         }
 
@@ -207,6 +363,14 @@ namespace RisControls {
         }
 
         protected override void OnClientSizeChanged(EventArgs e) {
+            /*
+             * 基底クラスの処理を実行する
+             */
+            base.OnClientSizeChanged(e);
+
+            /*
+             * DetailBoxの幅を再計算する
+             */
             RefreshSize();
         }
 
@@ -219,11 +383,27 @@ namespace RisControls {
         /// <summary>
         /// DetailBoxのサイズを調整する
         /// </summary>
-        [Browsable(false)]                                                              // プロパティウィンドウに表示しない
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public void RefreshSize() {
+            /*
+             * 使用可能な横幅を取得する
+             */
+            int availableWidth = ClientSize.Width - Padding.Horizontal;
+            /*
+             * 縦スクロールバーが表示されている場合は幅を差し引く
+             */
+            if(VerticalScroll.Visible) {
+                availableWidth -= SystemInformation.VerticalScrollBarWidth;
+            }
+            /*
+             * 全てのDetailBoxの幅を調整する
+             */
             foreach(DetailBox detailBox in Controls.OfType<DetailBox>()) {
-                detailBox.Width = ClientSize.Width;
+                /*
+                 * Marginを除いた幅を設定する
+                 */
+                detailBox.Width = Math.Max(1, availableWidth - detailBox.Margin.Horizontal);
             }
         }
     }

@@ -117,7 +117,6 @@
             // 
             // RsSplitContainer1.Panel2
             // 
-            RsSplitContainer1.Panel2.SizeChanged += Panel2_SizeChanged;
             RsSplitContainer1.Size = new Size(1896, 947);
             RsSplitContainer1.SplitterDistance = 1600;
             RsSplitContainer1.TabIndex = 3;

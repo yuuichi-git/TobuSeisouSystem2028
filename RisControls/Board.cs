@@ -24,6 +24,24 @@ namespace RisControls {
         public event DragEventHandler Board_DragEnter = delegate { };
         public event DragEventHandler Board_DragOver = delegate { };
         public event EventHandler<CustumDragDropEventArgs> Board_DragDrop = delegate { };
+        //----------------------------------------------------------------------------------
+        //
+        // 指定された FlowLayoutPanel 内の全コントロールを安全に削除するメソッド。
+        //【重要ポイント】
+        // 1. Controls.Clear() ではコントロールのハンドルが破棄されず、メモリリークの原因になる。
+        //    → 必ず Dispose() を明示的に呼び出す必要がある。
+        // 
+        // 2. FlowLayoutPanel はコントロール削除のたびにレイアウト再計算・再描画が走るため、
+        //    大量のコントロールを削除すると画面が激しくちらつく。
+        //    → SuspendLayout() と WM_SETREDRAW で描画を一時停止し、最後にまとめて再描画する。
+        // 
+        // 3. コントロールは「後ろから」Dispose することが重要。
+        //    → インデックスがずれず、安全に削除できる。
+        //----------------------------------------------------------------------------------
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, bool wParam, int lParam);
+        private const int WM_SETREDRAW = 0x000B;
+
         /*
          * BoardのCell数
          */
@@ -89,6 +107,7 @@ namespace RisControls {
         /// <param name="listStaffMaster"></param>
         public void AddSetControl(VehicleDispatchDetail? vehicleDispatchDetail,
                                   int cellNumber,
+                                  DateTime operationDate,
                                   bool vehicleDispatchFlag,
                                   bool purposeFlag,
                                   int numberOfPeople,
@@ -102,7 +121,7 @@ namespace RisControls {
                  * 新規登録
                  * SetControlを作成してBoardに追加する
                  */
-                setControl.VehicleDispatchDetail = vehicleDispatchDetail;
+                setControl.VehicleDispatchDetail = null;
                 setControl.CreateSetControl(purposeFlag);
                 setControl.SetControlIndex = cellNumber;
                 setControl.VehicleDispatchFlag = vehicleDispatchFlag;
@@ -111,19 +130,54 @@ namespace RisControls {
                 /*
                  * SetLabelを作成してSetControlに追加する
                  */
-                if(vehicleDispatchFlag && setMaster is not null)
-                    setControl.CreateSetLabel(setMaster);
+                if(vehicleDispatchFlag && setMaster is not null) {
+                    SetLabel setLabel = setControl.CreateSetLabel(setMaster);
+                    setLabel.SetMaster = setMaster;
+                    setLabel.OperationFlag = DateUtility.GetWorkingDays(operationDate, setMaster.WorkingDays, setMaster.FiveLap);
+                    setLabel.VehicleDispatchFlag = true;                                            // SetMasterが存在しているのでsetLabel.VehicleDispatchFlag = true
+                    setLabel.ManagedSpaceCode = setMaster.ManagedSpaceCode;
+                    setLabel.ClassificationCode = setMaster.ClassificationCode;
+                    setLabel.LastRollCallFlag = false;                                              // 新規作成だから帰庫点呼はやってないよね
+                    setLabel.LastRollCallYmdHms = new(1900, 1, 1);
+                    setLabel.SetMemoFlag = !string.IsNullOrEmpty(setMaster.Remarks);                // 新規作成の場合setMaster.Remarksをセットする
+                    setLabel.SetMemo = setMaster.Remarks ?? string.Empty;
+                    setLabel.ShiftCode = 0;                                                         // 該当なしで初期化
+                    setLabel.StandByFlag = false;
+                    setLabel.AddWorkerFlag = setMaster.AddWorkerFlag;
+                    setLabel.ContactInformationFlag = false;
+                    setLabel.FaxTransmissionFlag = false;                                           // 新規作成の場合Fax送信なしで初期化
+                }
                 /*
                  * CarLabelを作成してSetControlに追加する
                  */
-                if(vehicleDispatchFlag && carMaster is not null) {
-                    setControl.CreateCarLabel(carMaster);
+                if(carMaster is not null) {
+                    CarLabel carLabel = setControl.CreateCarLabel(carMaster);
+                    carLabel.CarMaster = carMaster;
+                    carLabel.CarGarageCode = carMaster.GarageCode;
+                    carLabel.CarProxyFlag = false;                                                  // 新規作成(HEAD/BODY)からの作成は基本全て本番車両だからcarLabel.CarProxyFlag = false
+                    carLabel.CarMemoFlag = !string.IsNullOrEmpty(carMaster.Remarks);                // 新規作成の場合carMaster.Remarksをセットする
+                    carLabel.CarMemo = carMaster.Remarks ?? string.Empty;
                 }
                 /*
                  * StaffLabelを作成してSetControlに追加する
                  */
-                if(vehicleDispatchFlag && listStaffMaster is not null) {
-                    setControl.CreateStaffLabel(listStaffMaster);
+                if(listStaffMaster is not null) {
+                    int count = 0;
+                    foreach(StaffMaster? staffMaster in listStaffMaster) {
+                        if(staffMaster is null) {
+                            count++;
+                            continue;
+                        }
+                        StaffLabel staffLabel = setControl.CreateStaffLabel(count, staffMaster);
+                        staffLabel.StaffMaster = staffMaster;
+                        staffLabel.StaffOccupation = staffMaster.Occupation;
+                        staffLabel.StaffProxyFlag = false;                                          // 新規作成(HEAD/BODY)からの作成は基本全て本番だからstaffLabel.StaffProxyFlag = false
+                        staffLabel.StaffRollCallFlag = false;                                       // 新規作成だから出庫点呼はやってないよね
+                        staffLabel.StaffRollCallYmdHms = new(1900, 1, 1);
+                        staffLabel.StaffMemoFlag = !string.IsNullOrEmpty(staffMaster.Remarks);      // 新規作成の場合staffMaster.Remarksをセットする
+                        staffLabel.StaffMemo = staffMaster.Remarks ?? string.Empty;
+                        count++;
+                    }
                 }
             } else {
                 /*
@@ -139,19 +193,88 @@ namespace RisControls {
                 /*
                  * SetLabelを作成してSetControlに追加する
                  */
-                if(vehicleDispatchFlag && setMaster is not null)
-                    setControl.CreateSetLabel(setMaster);
+                if(vehicleDispatchFlag && setMaster is not null) {
+                    SetLabel setLabel = setControl.CreateSetLabel(setMaster);
+                    setLabel.SetMaster = setMaster;
+                    setLabel.OperationFlag = vehicleDispatchDetail.OperationFlag;
+                    setLabel.VehicleDispatchFlag = vehicleDispatchDetail.VehicleDispatchFlag;
+                    setLabel.ManagedSpaceCode = vehicleDispatchDetail.ManagedSpaceCode;
+                    setLabel.ClassificationCode = vehicleDispatchDetail.ClassificationCode;
+                    setLabel.LastRollCallFlag = vehicleDispatchDetail.LastRollCallFlag;
+                    setLabel.LastRollCallYmdHms = vehicleDispatchDetail.LastRollCallYmdHms;
+                    setLabel.SetMemoFlag = vehicleDispatchDetail.SetMemoFlag;
+                    setLabel.SetMemo = vehicleDispatchDetail.SetMemo;
+                    setLabel.ShiftCode = vehicleDispatchDetail.ShiftCode;
+                    setLabel.StandByFlag = vehicleDispatchDetail.StandByFlag;
+                    setLabel.AddWorkerFlag = vehicleDispatchDetail.AddWorkerFlag;
+                    setLabel.ContactInformationFlag = vehicleDispatchDetail.ContactInfomationFlag;
+                    setLabel.FaxTransmissionFlag = vehicleDispatchDetail.FaxTransmissionFlag;
+                }
                 /*
                  * CarLabelを作成してSetControlに追加する
                  */
                 if(vehicleDispatchFlag && carMaster is not null) {
-                    setControl.CreateCarLabel(carMaster);
+                    CarLabel carLabel = setControl.CreateCarLabel(carMaster);
+                    carLabel.CarMaster = carMaster;
+                    carLabel.CarGarageCode = vehicleDispatchDetail.CarGarageCode;
+                    carLabel.CarProxyFlag = vehicleDispatchDetail.CarProxyFlag;
+                    carLabel.CarMemoFlag = vehicleDispatchDetail.CarMemoFlag;
+                    carLabel.CarMemo = vehicleDispatchDetail.CarMemo;
                 }
                 /*
                  * StaffLabelを作成してSetControlに追加する
                  */
-                if(vehicleDispatchFlag && listStaffMaster is not null) {
-                    setControl.CreateStaffLabel(listStaffMaster);
+                if(listStaffMaster is not null && vehicleDispatchDetail is not null) {
+                    int count = 0;
+
+                    foreach(StaffMaster? staffMaster in listStaffMaster) {
+                        if(staffMaster is null) {
+                            count++;
+                            continue;
+                        }
+
+                        StaffLabel staffLabel = setControl.CreateStaffLabel(count, staffMaster);
+                        staffLabel.StaffMaster = staffMaster;
+
+                        /*
+                         * countに応じたStaffの情報を取得する
+                         */
+                        switch(count) {
+                            case 0:
+                                staffLabel.StaffOccupation = vehicleDispatchDetail.StaffOccupation1;
+                                staffLabel.StaffProxyFlag = vehicleDispatchDetail.StaffProxyFlag1;
+                                staffLabel.StaffRollCallFlag = vehicleDispatchDetail.StaffRollCallFlag1;
+                                staffLabel.StaffRollCallYmdHms = vehicleDispatchDetail.StaffRollCallYmdHms1;
+                                staffLabel.StaffMemoFlag = vehicleDispatchDetail.StaffMemoFlag1;
+                                staffLabel.StaffMemo = vehicleDispatchDetail.StaffMemo1;
+                                break;
+                            case 1:
+                                staffLabel.StaffOccupation = vehicleDispatchDetail.StaffOccupation2;
+                                staffLabel.StaffProxyFlag = vehicleDispatchDetail.StaffProxyFlag2;
+                                staffLabel.StaffRollCallFlag = vehicleDispatchDetail.StaffRollCallFlag2;
+                                staffLabel.StaffRollCallYmdHms = vehicleDispatchDetail.StaffRollCallYmdHms2;
+                                staffLabel.StaffMemoFlag = vehicleDispatchDetail.StaffMemoFlag2;
+                                staffLabel.StaffMemo = vehicleDispatchDetail.StaffMemo2;
+                                break;
+                            case 2:
+                                staffLabel.StaffOccupation = vehicleDispatchDetail.StaffOccupation3;
+                                staffLabel.StaffProxyFlag = vehicleDispatchDetail.StaffProxyFlag3;
+                                staffLabel.StaffRollCallFlag = vehicleDispatchDetail.StaffRollCallFlag3;
+                                staffLabel.StaffRollCallYmdHms = vehicleDispatchDetail.StaffRollCallYmdHms3;
+                                staffLabel.StaffMemoFlag = vehicleDispatchDetail.StaffMemoFlag3;
+                                staffLabel.StaffMemo = vehicleDispatchDetail.StaffMemo3;
+                                break;
+                            case 3:
+                                staffLabel.StaffOccupation = vehicleDispatchDetail.StaffOccupation4;
+                                staffLabel.StaffProxyFlag = vehicleDispatchDetail.StaffProxyFlag4;
+                                staffLabel.StaffRollCallFlag = vehicleDispatchDetail.StaffRollCallFlag4;
+                                staffLabel.StaffRollCallYmdHms = vehicleDispatchDetail.StaffRollCallYmdHms4;
+                                staffLabel.StaffMemoFlag = vehicleDispatchDetail.StaffMemoFlag4;
+                                staffLabel.StaffMemo = vehicleDispatchDetail.StaffMemo4;
+                                break;
+                        }
+                        count++;
+                    }
                 }
             }
             /*
@@ -183,17 +306,9 @@ namespace RisControls {
             return new Point(cellNumber % _boardColumnNumber, cellNumber / _boardColumnNumber);
         }
 
-        /*
-         * WM_SETREDRAW で描画そのものを止める
-         * 配置されている全てのControlを解放する
-         * メソッドをClear呼び出してもコントロール ハンドルはメモリから削除されません。 メモリリークを回避するにはメソッドをDispose明示的に呼び出す必要があります。
-         * ※後ろから解放している点が重要らしい。
-         */
-        [System.Runtime.InteropServices.DllImport("user32.dll")]
-        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, bool wParam, int lParam);
-
-        private const int WM_SETREDRAW = 0x000B;
-
+        /// <summary>
+        /// 配置されているControlを全て解放する
+        /// </summary>
         public void RemoveAllControls() {
             // 描画停止
             SendMessage(Handle, WM_SETREDRAW, false, 0);
@@ -209,18 +324,34 @@ namespace RisControls {
             }
         }
 
+        /// <summary>
+        /// 配置されている全てのSetControlを取得する
+        /// </summary>
+        /// <returns></returns>
         public List<SetControl> GetAllSetControls() {
             return Controls.OfType<SetControl>().ToList();
         }
 
+        /// <summary>
+        /// 配置されている全てのSetLabelを取得する
+        /// </summary>
+        /// <returns></returns>
         public List<SetLabel> GetAllSetLabels() {
             return Controls.OfType<SetControl>().SelectMany(x => x.Controls.OfType<SetLabel>()).ToList();
         }
 
+        /// <summary>
+        /// 配置されている全てのCarLabelを取得する
+        /// </summary>
+        /// <returns></returns>
         public List<CarLabel> GetAllCarLabels() {
             return Controls.OfType<SetControl>().SelectMany(x => x.Controls.OfType<CarLabel>()).ToList();
         }
 
+        /// <summary>
+        /// 配置されている全てのStaffLabelを取得する
+        /// </summary>
+        /// <returns></returns>
         public List<StaffLabel> GetAllStaffLabels() {
             return Controls.OfType<SetControl>().SelectMany(x => x.Controls.OfType<StaffLabel>()).ToList();
         }
@@ -390,43 +521,42 @@ namespace RisControls {
         }
 
         /// <summary>
-        /// カスタムイベント
+        /// SetControl/StockBoxFlowLayoutPanel/DetailBoxFlowLayoutPanel からのDrop処理
         /// </summary>
-        /// <param name="sender"></param>
+        /// <param name="sender">Dragを受け入れた親Control</param>
         /// <param name="e"></param>
         private void OnDragDrop(object sender, CustumDragDropEventArgs e) {
             Control dragControl = e.DragControl;
 
             switch(dragControl.Parent) {
                 /*
-                 * SetControl間の移動
+                 * SetControlからの移動
                  */
-                case SetControl dragSetControl:
-                    dragSetControl.DetachLabelEvents(dragControl);                                  // Eventを削除
-                    dragSetControl.Controls.Remove(dragControl);
-                    dragSetControl.MouseEnterFlag = false;
-                    dragSetControl.Invalidate();
+                case SetControl setControl:
+                    setControl.Controls.Remove(dragControl);
+                    //setControl.MouseEnterFlag = false;
+                    setControl.Invalidate();
 
-                    ((SetControl)sender).Controls.Add(dragControl, e.CellPoint!.Value.X, e.CellPoint!.Value.Y);
-                    ((SetControl)sender).MouseEnterFlag = false;
-                    ((SetControl)sender).Invalidate();
-                    ((SetControl)sender).AttachLabelEvents(dragControl);                            // Eventを作成
+                    ((SetControl)sender).Controls.Add(dragControl, e.CellPoint!.Value.X, e.CellPoint!.Value.Y);     // Controlを移動
+                    ((SetControl)sender).VehicleDispatchFlag = ((SetControl)sender).GetSetLabel() is not null;      // True:配車割当あり False:配車割当なし
+                    ((SetControl)sender).Invalidate();                                                              // 再描画
+                    ((SetControl)sender).AttachLabelEvents(dragControl);                                            // Eventを作成
                     /*
                      * Dropされた情報を親Controlに渡す
                      */
-                    Board_DragDrop.Invoke(this, new CustumDragDropEventArgs(dragSetControl, (SetControl)sender, dragControl, e.CellPoint));
+                    Board_DragDrop.Invoke(this, new CustumDragDropEventArgs(setControl, (SetControl)sender, dragControl, e.CellPoint));
                     break;
                 /*
                  * StockBoxからの移動
                  */
                 case StockBoxFlowLayoutPanel stockBoxFlowLayoutPanel:
-                    stockBoxFlowLayoutPanel.DetachLabelEvents(dragControl);                         // Eventを削除
                     stockBoxFlowLayoutPanel.Controls.Remove(dragControl);
-                    stockBoxFlowLayoutPanel.Invalidate();
+                    stockBoxFlowLayoutPanel.Invalidate();                                                           // 再描画
 
-                    ((SetControl)sender).Controls.Add(dragControl, e.CellPoint!.Value.X, e.CellPoint!.Value.Y);
+                    ((SetControl)sender).Controls.Add(dragControl, e.CellPoint!.Value.X, e.CellPoint!.Value.Y);     // Controlを移動
+                    ((SetControl)sender).VehicleDispatchFlag = ((SetControl)sender).GetSetLabel() is not null;      // True:配車割当あり False:配車割当なし
                     ((SetControl)sender).Invalidate();
-                    ((SetControl)sender).AttachLabelEvents(dragControl);                            // Eventを作成
+                    ((SetControl)sender).AttachLabelEvents(dragControl);                                            // Eventを作成
                     /*
                      * DropされたSetControlの情報を親Controlに渡す
                      */
@@ -436,12 +566,13 @@ namespace RisControls {
                  * DetailBoxFlowLayoutPanelからの移動
                  */
                 case DetailBoxFlowLayoutPanel detailBoxFlowLayoutPanel:
-                    detailBoxFlowLayoutPanel.DetachLabelEvents(dragControl);                        // Eventを削除
                     detailBoxFlowLayoutPanel.Controls.Remove(dragControl);
-                    detailBoxFlowLayoutPanel.Invalidate();
-                    ((SetControl)sender).Controls.Add(dragControl, e.CellPoint!.Value.X, e.CellPoint!.Value.Y);
+                    detailBoxFlowLayoutPanel.Invalidate();                                                          // 再描画
+
+                    ((SetControl)sender).Controls.Add(dragControl, e.CellPoint!.Value.X, e.CellPoint!.Value.Y);     // Controlを移動
+                    ((SetControl)sender).VehicleDispatchFlag = ((SetControl)sender).GetSetLabel() is not null;      // True:配車割当あり False:配車割当なし
                     ((SetControl)sender).Invalidate();
-                    ((SetControl)sender).AttachLabelEvents(dragControl);                            // Eventを作成
+                    ((SetControl)sender).AttachLabelEvents(dragControl);                                            // Eventを作成
                     /*
                      * DropされたSetControlの情報を親Controlに渡す
                      */

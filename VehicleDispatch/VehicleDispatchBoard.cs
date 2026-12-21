@@ -288,8 +288,14 @@ namespace VehicleDispatch {
         private void RsButton_Click(object sender, EventArgs e) {
             switch(((RsButton)sender).Name) {
                 case "RsButtonUpdate": {
-                    CreateControlsForVehicleDispatchDetail(RsDateTimeOperationDate.GetDate());
-                    CreateControlsVehicleDispatchDetailBox(RsDateTimeOperationDate.GetDate());
+                    SuspendLayout();                                                            // レイアウト更新を一時停止
+                    try {
+                        DateTime operationDate = RsDateTimeOperationDate.GetDate();
+                        CreateControlsForVehicleDispatchDetail(operationDate);                  // 配車明細の再作成
+                        CreateControlsVehicleDispatchDetailBox(operationDate);                  // 明細ボックスの再作成
+                    } finally {
+                        ResumeLayout(true);                                                     // レイアウト更新を再開
+                    }
                 }
                 break;
             }
@@ -362,14 +368,14 @@ namespace VehicleDispatch {
             /*
              * 曜日を作成する
              */
-            string dayOfWeek = RsDateTimeOperationDate.GetDate().DayOfWeek switch{
-                DayOfWeek.Sunday    => "日",
-                DayOfWeek.Monday    => "月",
-                DayOfWeek.Tuesday   => "火",
+            string dayOfWeek = RsDateTimeOperationDate.GetDate().DayOfWeek switch {
+                DayOfWeek.Sunday => "日",
+                DayOfWeek.Monday => "月",
+                DayOfWeek.Tuesday => "火",
                 DayOfWeek.Wednesday => "水",
-                DayOfWeek.Thursday  => "木",
-                DayOfWeek.Friday    => "金",
-                DayOfWeek.Saturday  => "土",
+                DayOfWeek.Thursday => "木",
+                DayOfWeek.Friday => "金",
+                DayOfWeek.Saturday => "土",
                 _ => throw new NotImplementedException(),
             };
             /*
@@ -418,8 +424,9 @@ namespace VehicleDispatch {
                 /*
                  * Controlを追加する
                  */
-                _board.AddSetControl(null,
+                _board.AddSetControl(null,                                              // 新規登録なのでVehicleDispatchDetailは存在しないからNULL
                                      i,
+                                     RsDateTimeOperationDate.GetDate(),
                                      vehicleDispatchHead.VehicleDispatchFlag,
                                      vehicleDispatchHead.PurposeFlag,
                                      setMaster?.NumberOfPeople ?? 0,
@@ -489,7 +496,7 @@ namespace VehicleDispatch {
                                      vehicleDispatchDetail.StaffCode4];
 
                 List<StaffMaster?> listStaffMaster = staffCodes.Select(code => {
-                    if (code.HasValue && _staffMasterMap.TryGetValue(code.Value, out var staff)){
+                    if(code.HasValue && _staffMasterMap.TryGetValue(code.Value, out var staff)) {
                         return staff;
                     }
                     return null;
@@ -497,8 +504,9 @@ namespace VehicleDispatch {
                 /*
                  * Controlを追加する
                  */
-                _board.AddSetControl(vehicleDispatchDetail,
+                _board.AddSetControl(vehicleDispatchDetail,                             // 修正登録なのでVehicleDispatchDetailは存在する
                                      i,
+                                     vehicleDispatchDetail.OperationDate,
                                      vehicleDispatchDetail.VehicleDispatchFlag,
                                      vehicleDispatchDetail.PurposeFlag,
                                      setMaster?.NumberOfPeople ?? 0,
@@ -531,7 +539,13 @@ namespace VehicleDispatch {
             List<VehicleDispatchDetailBox> listVehicleDispatchDetailBox = db.VehicleDispatchDetailBox.AsNoTracking()
                                                                                                      .Where(x => x.OperationDate == operationDate)
                                                                                                      .ToList();
-            _detailBoxBase.SetDetailBox(_setMasterMap, _carMasterMap, _staffMasterMap, listVehicleDispatchDetailBox);
+            _detailBoxBase.SetDetailBox(_setMasterMap,
+                                        _carMasterMap,
+                                        _staffMasterMap,
+                                        listVehicleDispatchDetailBox);
+            // リサイズ
+            _detailBoxBase.RefreshSize();
+            _detailBoxBase.Refresh();                                                       // RefreshしとかないとControl更新の残骸が残るよ
         }
 
         /// <summary>
@@ -540,12 +554,14 @@ namespace VehicleDispatch {
         /// <param name="cellNumber">取得するSetControlナンバー</param>
         /// <returns>VehicleDispatchDetail</returns>
         private VehicleDispatchDetail CreateVehicleDispatchDetail(int cellNumber) {
-            VehicleDispatchDetail vehicleDispatchDetail = new();
-            // 配車日の変更を禁止
+            /*
+             * 配車日の現在のEnabled状態を保持する
+             */
+            bool previousEnabled = RsDateTimeOperationDate.Enabled;
             RsDateTimeOperationDate.Enabled = false;
 
-            SetControl? setControl = _board.GetAllSetControls().FirstOrDefault(x => x.SetControlIndex == cellNumber);
-            if(setControl is not null) {
+            try {
+                SetControl setControl = _board.GetAllSetControls().First(x => x.SetControlIndex == cellNumber);
                 SetLabel? setLabel = setControl.GetSetLabel();
                 CarLabel? carLabel = setControl.GetCarLabel();
                 StaffLabel? staffLabel1 = setControl.GetStaffLabel(0);
@@ -553,54 +569,66 @@ namespace VehicleDispatch {
                 StaffLabel? staffLabel3 = setControl.GetStaffLabel(2);
                 StaffLabel? staffLabel4 = setControl.GetStaffLabel(3);
 
-                vehicleDispatchDetail = GetEntityVehicleDispatchDetail(initializeFlag: false,
-                                                                       setControl: setControl,
-                                                                       setLabel: setLabel,
-                                                                       carLabel: carLabel,
-                                                                       staffLabel1: staffLabel1,
-                                                                       staffLabel2: staffLabel2,
-                                                                       staffLabel3: staffLabel3,
-                                                                       staffLabel4: staffLabel4);
+                return GetEntityVehicleDispatchDetail(initializeFlag: false,
+                                                      setControl: setControl,
+                                                      setLabel: setLabel,
+                                                      carLabel: carLabel,
+                                                      staffLabel1: staffLabel1,
+                                                      staffLabel2: staffLabel2,
+                                                      staffLabel3: staffLabel3,
+                                                      staffLabel4: staffLabel4);
+            } finally {
+                /*
+                 * 配車日のEnabled状態を元に戻す
+                 */
+                RsDateTimeOperationDate.Enabled = previousEnabled;
             }
-
-            // 配車日の変更を許可
-            RsDateTimeOperationDate.Enabled = true;
-            return vehicleDispatchDetail;
         }
 
         /// <summary>
         /// VehicleDispatchDetailのリストを作成する
         /// </summary>
         /// <returns>List VehicleDispatchDetail</returns>
+        /// <summary>
+        /// VehicleDispatchDetailのリストを作成する
+        /// </summary>
+        /// <returns>List VehicleDispatchDetail</returns>
         private List<VehicleDispatchDetail> CreateVehicleDispatchDetail() {
             List<VehicleDispatchDetail> listVehicleDispatchDetail = new();
-            // 配車日の変更を禁止
+            /*
+             * 配車日の現在のEnabled状態を保持する
+             */
+            bool previousEnabled = RsDateTimeOperationDate.Enabled;
             RsDateTimeOperationDate.Enabled = false;
 
-            foreach(SetControl setControl in _board.GetAllSetControls()) {
-                VehicleDispatchDetail vehicleDispatchDetail = new();
-                SetLabel? setLabel = setControl.GetSetLabel();
-                CarLabel? carLabel = setControl.GetCarLabel();
-                StaffLabel? staffLabel1 = setControl.GetStaffLabel(0);
-                StaffLabel? staffLabel2 = setControl.GetStaffLabel(1);
-                StaffLabel? staffLabel3 = setControl.GetStaffLabel(2);
-                StaffLabel? staffLabel4 = setControl.GetStaffLabel(3);
+            try {
+                foreach(SetControl setControl in _board.GetAllSetControls()) {
+                    SetLabel? setLabel = setControl.GetSetLabel();
+                    CarLabel? carLabel = setControl.GetCarLabel();
+                    StaffLabel? staffLabel1 = setControl.GetStaffLabel(0);
+                    StaffLabel? staffLabel2 = setControl.GetStaffLabel(1);
+                    StaffLabel? staffLabel3 = setControl.GetStaffLabel(2);
+                    StaffLabel? staffLabel4 = setControl.GetStaffLabel(3);
 
-                vehicleDispatchDetail = GetEntityVehicleDispatchDetail(initializeFlag: true,
-                                                                       setControl: setControl,
-                                                                       setLabel: setLabel,
-                                                                       carLabel: carLabel,
-                                                                       staffLabel1: staffLabel1,
-                                                                       staffLabel2: staffLabel2,
-                                                                       staffLabel3: staffLabel3,
-                                                                       staffLabel4: staffLabel4);
-                listVehicleDispatchDetail.Add(vehicleDispatchDetail);
+                    VehicleDispatchDetail vehicleDispatchDetail = GetEntityVehicleDispatchDetail(initializeFlag: true,
+                                                                                                 setControl: setControl,
+                                                                                                 setLabel: setLabel,
+                                                                                                 carLabel: carLabel,
+                                                                                                 staffLabel1: staffLabel1,
+                                                                                                 staffLabel2: staffLabel2,
+                                                                                                 staffLabel3: staffLabel3,
+                                                                                                 staffLabel4: staffLabel4);
+                    listVehicleDispatchDetail.Add(vehicleDispatchDetail);
+                }
+                return listVehicleDispatchDetail;
+            } finally {
+                /*
+                 * 配車日のEnabled状態を元に戻す
+                 */
+                RsDateTimeOperationDate.Enabled = previousEnabled;
             }
-
-            // 配車日の変更を許可
-            RsDateTimeOperationDate.Enabled = true;
-            return listVehicleDispatchDetail;
         }
+
 
         /// <summary>
         /// 対象の稼働日が配車対象日かを返す
@@ -682,36 +710,111 @@ namespace VehicleDispatch {
         /// <param name="e"></param>
         private async void ToolStripMenuItemClick(object sender, EventArgs e) {
             switch(((ToolStripMenuItem)sender).Name) {
-                /*
-                 * ファイル
-                 */
+                //----------------------------------------------------------------------------------
+                //
+                // VehicleDispatchBoard
+                //
+                //----------------------------------------------------------------------------------
                 case "ToolStripMenuItemInitializeVehicleDispatchBoard":
                     DialogResult dialogResult = MessageBox.Show("配車を本番データで初期化します。本当によろしいですか？", "Message", MessageBoxButtons.OKCancel, MessageBoxIcon.Question);
                     switch(dialogResult) {
-                        case DialogResult.OK:
-                            CreateControlsForVehicleDispatchHeadBody();
-                            List<VehicleDispatchDetail> listVehicleDispatchDetail = CreateVehicleDispatchDetail();
-                            await InsertListVehicleDispatchDetail(listVehicleDispatchDetail);
-                            /*
-                             * ここでVehicleDispatchDetailを SetControl.VehicleDispatchDetail に設定する
-                             */
-                            foreach(SetControl setControl in _board.Controls.OfType<SetControl>()) {
-                                setControl.VehicleDispatchDetail = listVehicleDispatchDetail.FirstOrDefault(x => x.CellNumber == setControl.SetControlIndex);
+                        case DialogResult.OK: {
+                            DateTime operationDate = RsDateTimeOperationDate.GetDate(); // 配車日を取得する
+                            try {
+                                CreateControlsForVehicleDispatchHeadBody(); // VehicleDispatchHead/Bodyから画面を作成する
+                                List<VehicleDispatchDetail> listVehicleDispatchDetail = CreateVehicleDispatchDetail(); // VehicleDispatchDetailを作成する
+
+                                if(listVehicleDispatchDetail.Count == 0) { // 登録対象が存在しない場合はエラー
+                                    throw new InvalidOperationException("登録対象の配車データが存在しません。");
+                                }
+
+                                using AppDbContext db = new();
+                                await using var transaction = await db.Database.BeginTransactionAsync();
+
+                                try {
+                                    /*
+                                     * VehicleDispatchDetail DELETE(物理削除)
+                                     * 指定した配車日のレコードを全件削除する
+                                     */
+                                    await StageDeleteVehicleDispatchDetail(db, operationDate);
+                                    /*
+                                     * VehicleDispatchDetailBox DELETE(物理削除)
+                                     * 指定した配車日のレコードを全件削除する
+                                     */
+                                    await StageDeleteVehicleDispatchDetailBox(db, operationDate);
+                                    /*
+                                     * DELETEをDBへ反映する
+                                     */
+                                    await db.SaveChangesAsync();
+
+                                    /*
+                                     * VehicleDispatchDetail INSERT
+                                     * 最新の配車データを一括登録する
+                                     */
+                                    await db.VehicleDispatchDetail.AddRangeAsync(listVehicleDispatchDetail);
+                                    /*
+                                     * INSERTをDBへ反映する
+                                     */
+                                    await db.SaveChangesAsync();
+                                    /*
+                                     * トランザクションを確定する
+                                     */
+                                    await transaction.CommitAsync();
+
+                                } catch {
+                                    /*
+                                     * エラー発生時はすべての変更を取り消す
+                                     */
+                                    await transaction.RollbackAsync();
+                                    throw;
+                                }
+                                /*
+                                 * COMMIT成功後にSetControlへ最新Entityを反映する
+                                 */
+                                foreach(SetControl setControl in _board.Controls.OfType<SetControl>()) {
+                                    setControl.VehicleDispatchDetail = listVehicleDispatchDetail.FirstOrDefault(x => x.CellNumber == setControl.SetControlIndex);
+                                }
+                                /*
+                                 * VehicleDispatchDetailBoxの画面を再作成する
+                                 */
+                                CreateControlsVehicleDispatchDetailBox(operationDate);
+                                /*
+                                 * DetailBoxBaseを強制リサイズする
+                                 */
+                                _detailBoxBase.Refresh();
+
+                            } catch(Exception ex) {
+                                /*
+                                 * エラー発生時はDBの最新状態を再読み込みする
+                                 */
+                                Debug.WriteLine(ex);
+                                MessageBox.Show(ex.ToString(), "配車初期化エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                ReloadVehicleDispatchBoard();
                             }
+
                             break;
+                        }
+
                         case DialogResult.Cancel:
                             break;
                     }
                     break;
+
                 case "ToolStripMenuItemExit":
                     Close();
                     break;
-                /*
-                 * 表示
-                 */
+                //----------------------------------------------------------------------------------
+                //
+                // StockBoxs
+                //
+                //----------------------------------------------------------------------------------
                 case "ToolStripMenuItemStockBoxs":
                     if(_stockBoxs is null || _stockBoxs.IsDisposed) {
-                        _stockBoxs = new(_board, _listSetMaster, _listCarMaster, _listStaffMaster);
+                        _stockBoxs = new(_board,
+                                         _detailBoxBase,
+                                         _listSetMaster,
+                                         _listCarMaster,
+                                         _listStaffMaster);
                         _rsScreenForm.SetPosition(Screen.FromPoint(Cursor.Position), _stockBoxs);
                         /*
                          * Eventを登録する
@@ -734,6 +837,107 @@ namespace VehicleDispatch {
                         MessageBox.Show("このプログラム（Stock-Boxs）は、既に起動しています。多重起動は禁止されています。", "多重起動メッセージ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                     break;
+                //----------------------------------------------------------------------------------
+                //
+                // SetControl
+                //
+                //----------------------------------------------------------------------------------
+                case "ToolStripMenuItemSetControlProperty": {
+                    /*
+                     * クリックされたSetControlを取得する
+                     */
+                    if(((ToolStripMenuItem)sender).Owner is ContextMenuStrip contextMenuStrip && contextMenuStrip.SourceControl is SetControl setControl) {
+                        /*
+                         * SetControlのアクセサーを取得する
+                         */
+                        var properties = typeof(SetControl).GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly);
+                        /*
+                         * SetControlのアクセサーを表示する
+                         */
+                        string message = string.Join("\n", properties.Select(property => {
+                            object? value = property.GetValue(setControl);
+                            return $"{property.Name} : {value?.ToString() ?? "NULL"}";
+                        }));
+                        MessageBox.Show(message, "SetControl プロパティ", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    break;
+                }
+                //----------------------------------------------------------------------------------
+                //
+                // SetLabel
+                //
+                //----------------------------------------------------------------------------------
+                case "ToolStripMenuItemSetProperty": {
+                    /*
+                     * クリックされたSetLabelを取得する
+                     */
+                    if(((ToolStripMenuItem)sender).Owner is ContextMenuStrip contextMenuStrip && contextMenuStrip.SourceControl is SetLabel setLabel) {
+                        /*
+                         * SetLabelのアクセサーを取得する
+                         */
+                        var properties = typeof(SetLabel).GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly);
+                        /*
+                         * SetLabelのアクセサーを表示する
+                         */
+                        string message = string.Join("\n", properties.Select(property => {
+                            object? value = property.GetValue(setLabel);
+                            return $"{property.Name} : {value?.ToString() ?? "NULL"}";
+                        }));
+                        MessageBox.Show(message, "SetLabel プロパティ", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    break;
+                }
+                //----------------------------------------------------------------------------------
+                //
+                // CarLabel
+                //
+                //----------------------------------------------------------------------------------
+                case "ToolStripMenuItemCarProperty": {
+                    /*
+                     * クリックされたCarLabelを取得する
+                     */
+                    if(((ToolStripMenuItem)sender).Owner is ContextMenuStrip contextMenuStrip &&
+                       contextMenuStrip.SourceControl is CarLabel carLabel) {
+                        /*
+                         * CarLabelのアクセサーを取得する
+                         */
+                        var properties = typeof(CarLabel).GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly);
+                        /*
+                         * CarLabelのアクセサーを表示する
+                         */
+                        string message = string.Join("\n", properties.Select(property => {
+                            object? value = property.GetValue(carLabel);
+                            return $"{property.Name} : {value?.ToString() ?? "NULL"}";
+                        }));
+                        MessageBox.Show(message, "CarLabel プロパティ", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    break;
+                }
+                //----------------------------------------------------------------------------------
+                //
+                // StaffLabel
+                //
+                //----------------------------------------------------------------------------------
+                case "ToolStripMenuItemStaffProperty": {
+                    /*
+                     * クリックされたStaffLabelを取得する
+                     */
+                    if(((ToolStripMenuItem)sender).Owner is ContextMenuStrip contextMenuStrip && contextMenuStrip.SourceControl is StaffLabel staffLabel) {
+                        /*
+                         * StaffLabelのアクセサーを取得する
+                         */
+                        var properties = typeof(StaffLabel).GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly);
+                        /*
+                         * StaffLabelのアクセサーを表示する
+                         */
+                        string message = string.Join("\n", properties.Select(property => {
+                            object? value = property.GetValue(staffLabel);
+                            return $"{property.Name} : {value?.ToString() ?? "NULL"}";
+                        }));
+                        MessageBox.Show(message, "StaffLabel プロパティ", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    break;
+                }
             }
         }
 
@@ -882,16 +1086,16 @@ namespace VehicleDispatch {
                              * VehicleDispatchDetail(DragParent) UPDATE
                              * ドラッグ元のSetControlを更新する
                              */
-                            SetControl sourceSetControl = (SetControl)e.SourceControl;
-                            VehicleDispatchDetail sourceEntity = CreateVehicleDispatchDetail(sourceSetControl.SetControlIndex);
+                            SetControl beforeSetControl = (SetControl)e.SourceControl;
+                            VehicleDispatchDetail sourceEntity = CreateVehicleDispatchDetail(beforeSetControl.SetControlIndex);
                             VehicleDispatchDetail sourceDbEntity = await StageVehicleDispatchDetail(db, sourceEntity);
-                            updatedControls.Add((sourceSetControl, sourceEntity, sourceDbEntity));
+                            updatedControls.Add((beforeSetControl, sourceEntity, sourceDbEntity));
                             /*
                              * VehicleDispatchDetail(DropParent) UPDATE
                              * ドロップ先のSetControlを更新する
                              */
                             SetControl targetSetControl = (SetControl)e.TargetControl;
-                            if(!ReferenceEquals(sourceSetControl, targetSetControl)) {                                                          // ReferenceEquals→ 同一インスタンスかどうかを判定する
+                            if(!ReferenceEquals(beforeSetControl, targetSetControl)) {                                                          // ReferenceEquals→ 同一インスタンスかどうかを判定する
                                 VehicleDispatchDetail targetEntity = CreateVehicleDispatchDetail(targetSetControl.SetControlIndex);
                                 VehicleDispatchDetail targetDbEntity = await StageVehicleDispatchDetail(db, targetEntity);
                                 updatedControls.Add((targetSetControl, targetEntity, targetDbEntity));
@@ -904,10 +1108,10 @@ namespace VehicleDispatch {
                              * VehicleDispatchDetail(DragParent) UPDATE
                              * ドラッグ元のSetControlを更新する
                              */
-                            SetControl sourceSetControl = (SetControl)e.SourceControl;
-                            VehicleDispatchDetail sourceEntity = CreateVehicleDispatchDetail(sourceSetControl.SetControlIndex);
+                            SetControl beforeSetControl = (SetControl)e.SourceControl;
+                            VehicleDispatchDetail sourceEntity = CreateVehicleDispatchDetail(beforeSetControl.SetControlIndex);
                             VehicleDispatchDetail sourceDbEntity = await StageVehicleDispatchDetail(db, sourceEntity);
-                            updatedControls.Add((sourceSetControl, sourceEntity, sourceDbEntity));
+                            updatedControls.Add((beforeSetControl, sourceEntity, sourceDbEntity));
                             break;
                         }
 
@@ -916,10 +1120,10 @@ namespace VehicleDispatch {
                              * VehicleDispatchDetail(DragParent) UPDATE
                              * ドラッグ元のSetControlを更新する
                              */
-                            SetControl sourceSetControl = (SetControl)e.SourceControl;
-                            VehicleDispatchDetail sourceEntity = CreateVehicleDispatchDetail(sourceSetControl.SetControlIndex);
+                            SetControl beforeSetControl = (SetControl)e.SourceControl;
+                            VehicleDispatchDetail sourceEntity = CreateVehicleDispatchDetail(beforeSetControl.SetControlIndex);
                             VehicleDispatchDetail sourceDbEntity = await StageVehicleDispatchDetail(db, sourceEntity);
-                            updatedControls.Add((sourceSetControl, sourceEntity, sourceDbEntity));
+                            updatedControls.Add((beforeSetControl, sourceEntity, sourceDbEntity));
                             /*
                              * VehicleDispatchDetailBox INSERT
                              * IDは新規作成する
@@ -933,10 +1137,10 @@ namespace VehicleDispatch {
                              * VehicleDispatchDetail(DropParent) UPDATE
                              * ドロップ先のSetControlを更新する
                              */
-                            SetControl targetSetControl = (SetControl)e.TargetControl;
-                            VehicleDispatchDetail targetEntity = CreateVehicleDispatchDetail(targetSetControl.SetControlIndex);
+                            SetControl afterSetControl = (SetControl)e.TargetControl;
+                            VehicleDispatchDetail targetEntity = CreateVehicleDispatchDetail(afterSetControl.SetControlIndex);
                             VehicleDispatchDetail targetDbEntity = await StageVehicleDispatchDetail(db, targetEntity);
-                            updatedControls.Add((targetSetControl, targetEntity, targetDbEntity));
+                            updatedControls.Add((afterSetControl, targetEntity, targetDbEntity));
                             break;
                         }
 
@@ -963,10 +1167,10 @@ namespace VehicleDispatch {
                              * VehicleDispatchDetail(DropParent) UPDATE
                              * ドロップ先のSetControlを更新する
                              */
-                            SetControl targetSetControl = (SetControl)e.TargetControl;
-                            VehicleDispatchDetail targetEntity = CreateVehicleDispatchDetail(targetSetControl.SetControlIndex);
+                            SetControl afterSetControl = (SetControl)e.TargetControl;
+                            VehicleDispatchDetail targetEntity = CreateVehicleDispatchDetail(afterSetControl.SetControlIndex);
                             VehicleDispatchDetail targetDbEntity = await StageVehicleDispatchDetail(db, targetEntity);
-                            updatedControls.Add((targetSetControl, targetEntity, targetDbEntity));
+                            updatedControls.Add((afterSetControl, targetEntity, targetDbEntity));
                             break;
                         }
 
@@ -1040,19 +1244,9 @@ namespace VehicleDispatch {
         /// <summary>
         /// 
         /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void Panel2_SizeChanged(object sender, EventArgs e) {
-            _detailBoxBase.Size = ((Panel)sender).Size;
-        }
-
-        /// <summary>
-        /// 
-        /// </summary>
         /// <param name="e"></param>
         protected override void OnSizeChanged(EventArgs e) {
             base.OnSizeChanged(e);
-
             AdjustSplitPosition();
         }
 
@@ -1116,7 +1310,7 @@ namespace VehicleDispatch {
                     entity.CellNumber = setControl.SetControlIndex;
                     entity.OperationDate = RsDateTimeOperationDate.GetDate();
                     entity.OperationFlag = CheckOperationFlag(setMaster?.SetCode, RsDateTimeOperationDate.GetDate());
-                    entity.VehicleDispatchFlag = setControl.VehicleDispatchFlag;
+                    entity.VehicleDispatchFlag = setLabel is not null;                                                                          // 2026/12/20 VehicleDispatchFlag → SetLabelが true:存在する false:存在しない
                     entity.PurposeFlag = setControl.PurposeFlag;
                     /*
                      * SetLabel
@@ -1127,8 +1321,8 @@ namespace VehicleDispatch {
                     entity.ClassificationCode = setMaster?.ClassificationCode;
                     entity.LastRollCallFlag = false;
                     entity.LastRollCallYmdHms = new DateTime(1900, 01, 01);
-                    entity.SetMemoFlag = false;
-                    entity.SetMemo = string.Empty;
+                    entity.SetMemoFlag = !string.IsNullOrEmpty(setMaster?.Remarks);
+                    entity.SetMemo = setMaster?.Remarks ?? string.Empty;
                     entity.ShiftCode = 0;
                     entity.StandByFlag = false;
                     entity.AddWorkerFlag = setMaster?.AddWorkerFlag;
@@ -1137,12 +1331,12 @@ namespace VehicleDispatch {
                     /*
                      * CarLabel
                      */
-                    if(carMaster?.CarCode is not null) {
-                        entity.CarCode = carMaster?.CarCode;
-                        entity.CarGarageCode = carMaster?.GarageCode;
+                    if(carMaster is not null) {
+                        entity.CarCode = carMaster.CarCode;
+                        entity.CarGarageCode = carMaster.GarageCode;
                         entity.CarProxyFlag = false;
-                        entity.CarMemoFlag = !string.IsNullOrEmpty(carMaster?.Remarks);                                                         // RemarksがNullまたは空文字の場合はfalseで初期化する
-                        entity.CarMemo = carMaster?.Remarks;
+                        entity.CarMemoFlag = !string.IsNullOrEmpty(carMaster.Remarks);                                                         // RemarksがNullまたは空文字の場合はfalseで初期化する
+                        entity.CarMemo = carMaster.Remarks;
                     } else {
                         entity.CarCode = null;
                         entity.CarGarageCode = null;
@@ -1153,14 +1347,14 @@ namespace VehicleDispatch {
                     /*
                      * StaffLabel1
                      */
-                    if(staffMaster1?.StaffCode is not null) {
-                        entity.StaffCode1 = staffMaster1?.StaffCode;
-                        entity.StaffOccupation1 = staffMaster1?.Occupation;
+                    if(staffLabel1 is not null && staffMaster1 is not null) {
+                        entity.StaffCode1 = staffMaster1.StaffCode;
+                        entity.StaffOccupation1 = staffMaster1.Occupation;
                         entity.StaffProxyFlag1 = false;
                         entity.StaffRollCallFlag1 = false;
                         entity.StaffRollCallYmdHms1 = new DateTime(1900, 01, 01);
-                        entity.StaffMemoFlag1 = !string.IsNullOrEmpty(staffMaster1?.Remarks);                                                   // RemarksがNullまたは空文字の場合はfalseで初期化する
-                        entity.StaffMemo1 = staffMaster1?.Remarks;
+                        entity.StaffMemoFlag1 = !string.IsNullOrEmpty(staffMaster1.Remarks);                                                    // RemarksがNullまたは空文字の場合はfalseで初期化する
+                        entity.StaffMemo1 = staffMaster1.Remarks;
                     } else {
                         entity.StaffCode1 = null;
                         entity.StaffOccupation1 = null;
@@ -1173,14 +1367,14 @@ namespace VehicleDispatch {
                     /*
                      * StaffLabel2
                      */
-                    if(staffMaster2?.StaffCode is not null) {
-                        entity.StaffCode2 = staffMaster2?.StaffCode;
-                        entity.StaffOccupation2 = staffMaster2?.Occupation;
+                    if(staffLabel2 is not null && staffMaster2 is not null) {
+                        entity.StaffCode2 = staffMaster2.StaffCode;
+                        entity.StaffOccupation2 = staffMaster2.Occupation;
                         entity.StaffProxyFlag2 = false;
                         entity.StaffRollCallFlag2 = false;
                         entity.StaffRollCallYmdHms2 = new DateTime(1900, 01, 01);
-                        entity.StaffMemoFlag2 = !string.IsNullOrEmpty(staffMaster2?.Remarks);                                                   // RemarksがNullまたは空文字の場合はfalseで初期化する
-                        entity.StaffMemo2 = staffMaster2?.Remarks;
+                        entity.StaffMemoFlag2 = !string.IsNullOrEmpty(staffMaster2.Remarks);                                                    // RemarksがNullまたは空文字の場合はfalseで初期化する
+                        entity.StaffMemo2 = staffMaster2.Remarks;
                     } else {
                         entity.StaffCode2 = null;
                         entity.StaffOccupation2 = null;
@@ -1193,14 +1387,14 @@ namespace VehicleDispatch {
                     /*
                      * StaffLabel3
                      */
-                    if(staffMaster3?.StaffCode is not null) {
-                        entity.StaffCode3 = staffMaster3?.StaffCode;
-                        entity.StaffOccupation3 = staffMaster3?.Occupation;
+                    if(staffLabel3 is not null && staffMaster3 is not null) {
+                        entity.StaffCode3 = staffMaster3.StaffCode;
+                        entity.StaffOccupation3 = staffMaster3.Occupation;
                         entity.StaffProxyFlag3 = false;
                         entity.StaffRollCallFlag3 = false;
                         entity.StaffRollCallYmdHms3 = new DateTime(1900, 01, 01);
-                        entity.StaffMemoFlag3 = !string.IsNullOrEmpty(staffMaster3?.Remarks);                                                   // RemarksがNullまたは空文字の場合はfalseで初期化する
-                        entity.StaffMemo3 = staffMaster3?.Remarks;
+                        entity.StaffMemoFlag3 = !string.IsNullOrEmpty(staffMaster3.Remarks);                                                    // RemarksがNullまたは空文字の場合はfalseで初期化する
+                        entity.StaffMemo3 = staffMaster3.Remarks;
                     } else {
                         entity.StaffCode3 = null;
                         entity.StaffOccupation3 = null;
@@ -1213,14 +1407,14 @@ namespace VehicleDispatch {
                     /*
                      * StaffLabel4
                      */
-                    if(staffMaster4?.StaffCode is not null) {
-                        entity.StaffCode4 = staffMaster4?.StaffCode;
-                        entity.StaffOccupation4 = staffMaster4?.Occupation;
+                    if(staffLabel4 is not null && staffMaster4 is not null) {
+                        entity.StaffCode4 = staffMaster4.StaffCode;
+                        entity.StaffOccupation4 = staffMaster4.Occupation;
                         entity.StaffProxyFlag4 = false;
                         entity.StaffRollCallFlag4 = false;
                         entity.StaffRollCallYmdHms4 = new DateTime(1900, 01, 01);
-                        entity.StaffMemoFlag4 = !string.IsNullOrEmpty(staffMaster4?.Remarks);                                                   // RemarksがNullまたは空文字の場合はfalseで初期化する
-                        entity.StaffMemo4 = staffMaster4?.Remarks;
+                        entity.StaffMemoFlag4 = !string.IsNullOrEmpty(staffMaster4.Remarks);                                                    // RemarksがNullまたは空文字の場合はfalseで初期化する
+                        entity.StaffMemo4 = staffMaster4.Remarks;
                     } else {
                         entity.StaffCode4 = null;
                         entity.StaffOccupation4 = null;
@@ -1245,67 +1439,135 @@ namespace VehicleDispatch {
                     entity.Id = setControl.VehicleDispatchDetail?.Id;
                     entity.CellNumber = setControl.SetControlIndex;
                     entity.OperationDate = setControl.VehicleDispatchDetail!.OperationDate;
-                    entity.OperationFlag = CheckOperationFlag(setMaster?.SetCode, setControl.VehicleDispatchDetail!.OperationDate);
-                    entity.VehicleDispatchFlag = setControl.VehicleDispatchFlag;
-                    entity.PurposeFlag = setControl.PurposeFlag;
+                    entity.OperationFlag = setControl.VehicleDispatchDetail!.OperationFlag;
+                    entity.VehicleDispatchFlag = setLabel is not null;                                                                          // 2026-12-20 VehicleDispatchFlag → SetLabelが true:存在する false:存在しない
+                    entity.PurposeFlag = setControl.VehicleDispatchDetail!.PurposeFlag;
                     /*
                      * SetLabel
                      */
-                    entity.SetCode = setMaster?.SetCode;
-                    entity.ManagedSpaceCode = setMaster?.ManagedSpaceCode;
-                    entity.ClassificationCode = setMaster?.ClassificationCode;
-                    entity.LastRollCallFlag = setLabel?.LastRollCallFlag;
-                    entity.LastRollCallYmdHms = setLabel?.LastRollCallYmdHms;
-                    entity.SetMemoFlag = setLabel?.SetMemoFlag;
-                    entity.SetMemo = setLabel?.SetMemo;
-                    entity.ShiftCode = setLabel?.ShiftCode;
-                    entity.StandByFlag = setLabel?.StandByFlag;
-                    entity.AddWorkerFlag = setLabel?.AddWorkerFlag;
-                    entity.ContactInfomationFlag = setLabel?.ContactInformationFlag;
-                    entity.FaxTransmissionFlag = setLabel?.FaxTransmissionFlag;
+                    if(setLabel is not null && setMaster is not null) {
+                        entity.SetCode = setMaster.SetCode;
+                        entity.ManagedSpaceCode = setLabel.ManagedSpaceCode;
+                        entity.ClassificationCode = setLabel.ClassificationCode;
+                        entity.LastRollCallFlag = setLabel.LastRollCallFlag;
+                        entity.LastRollCallYmdHms = setLabel.LastRollCallYmdHms;
+                        entity.SetMemoFlag = setLabel.SetMemoFlag;
+                        entity.SetMemo = setLabel.SetMemo;
+                        entity.ShiftCode = setLabel.ShiftCode;
+                        entity.StandByFlag = setLabel.StandByFlag;
+                        entity.AddWorkerFlag = setLabel.AddWorkerFlag;
+                        entity.ContactInfomationFlag = setLabel.ContactInformationFlag;
+                        entity.FaxTransmissionFlag = setLabel.FaxTransmissionFlag;
+                    } else {
+                        entity.SetCode = null;
+                        entity.ManagedSpaceCode = null;
+                        entity.ClassificationCode = null;
+                        entity.LastRollCallFlag = null;
+                        entity.LastRollCallYmdHms = null;
+                        entity.SetMemoFlag = null;
+                        entity.SetMemo = null;
+                        entity.ShiftCode = null;
+                        entity.StandByFlag = null;
+                        entity.AddWorkerFlag = null;
+                        entity.ContactInfomationFlag = null;
+                        entity.FaxTransmissionFlag = null;
+                    }
                     /*
                      * CarLabel
                      */
-                    entity.CarCode = carMaster?.CarCode;
-                    entity.CarGarageCode = carLabel?.CarGarageCode;
-                    entity.CarProxyFlag = carLabel?.CarProxyFlag;
-                    entity.CarMemoFlag = carLabel?.CarMemoFlag;
-                    entity.CarMemo = carLabel?.CarMemo;
+                    if(carLabel is not null && carMaster is not null) {
+                        entity.CarCode = carMaster.CarCode;
+                        entity.CarGarageCode = carLabel.CarGarageCode;
+                        entity.CarProxyFlag = carLabel.CarProxyFlag;
+                        entity.CarMemoFlag = carLabel.CarMemoFlag;
+                        entity.CarMemo = carLabel.CarMemo;
+                    } else {
+                        entity.CarCode = null;
+                        entity.CarGarageCode = null;
+                        entity.CarProxyFlag = null;
+                        entity.CarMemoFlag = null;
+                        entity.CarMemo = null;
+                    }
                     /*
                      * StaffLabel
                      */
-                    entity.StaffCode1 = staffMaster1?.StaffCode;
-                    entity.StaffOccupation1 = staffLabel1?.StaffOccupation;
-                    entity.StaffProxyFlag1 = staffLabel1?.StaffProxyFlag;
-                    entity.StaffRollCallFlag1 = staffLabel1?.StaffRollCallFlag;
-                    entity.StaffRollCallYmdHms1 = staffLabel1?.StaffRollCallYmdHms;
-                    entity.StaffMemoFlag1 = staffLabel1?.StaffMemoFlag;
-                    entity.StaffMemo1 = staffLabel1?.StaffMemo;
-
-                    entity.StaffCode2 = staffMaster2?.StaffCode;
-                    entity.StaffOccupation2 = staffLabel2?.StaffOccupation;
-                    entity.StaffProxyFlag2 = staffLabel2?.StaffProxyFlag;
-                    entity.StaffRollCallFlag2 = staffLabel2?.StaffRollCallFlag;
-                    entity.StaffRollCallYmdHms2 = staffLabel2?.StaffRollCallYmdHms;
-                    entity.StaffMemoFlag2 = staffLabel2?.StaffMemoFlag;
-                    entity.StaffMemo2 = staffLabel2?.StaffMemo;
-
-                    entity.StaffCode3 = staffMaster3?.StaffCode;
-                    entity.StaffOccupation3 = staffLabel3?.StaffOccupation;
-                    entity.StaffProxyFlag3 = staffLabel3?.StaffProxyFlag;
-                    entity.StaffRollCallFlag3 = staffLabel3?.StaffRollCallFlag;
-                    entity.StaffRollCallYmdHms3 = staffLabel3?.StaffRollCallYmdHms;
-                    entity.StaffMemoFlag3 = staffLabel3?.StaffMemoFlag;
-                    entity.StaffMemo3 = staffLabel3?.StaffMemo;
-
-                    entity.StaffCode4 = staffMaster4?.StaffCode;
-                    entity.StaffOccupation4 = staffLabel4?.StaffOccupation;
-                    entity.StaffProxyFlag4 = staffLabel4?.StaffProxyFlag;
-                    entity.StaffRollCallFlag4 = staffLabel4?.StaffRollCallFlag;
-                    entity.StaffRollCallYmdHms4 = staffLabel4?.StaffRollCallYmdHms;
-                    entity.StaffMemoFlag4 = staffLabel4?.StaffMemoFlag;
-                    entity.StaffMemo4 = staffLabel4?.StaffMemo;
-
+                    if(staffLabel1 is not null && staffMaster1 is not null) {
+                        entity.StaffCode1 = staffMaster1.StaffCode;
+                        entity.StaffOccupation1 = staffLabel1.StaffOccupation;
+                        entity.StaffProxyFlag1 = staffLabel1.StaffProxyFlag;
+                        entity.StaffRollCallFlag1 = staffLabel1?.StaffRollCallFlag;
+                        entity.StaffRollCallYmdHms1 = staffLabel1?.StaffRollCallYmdHms;
+                        entity.StaffMemoFlag1 = staffLabel1?.StaffMemoFlag;
+                        entity.StaffMemo1 = staffLabel1?.StaffMemo;
+                    } else {
+                        entity.StaffCode1 = null;
+                        entity.StaffOccupation1 = null;
+                        entity.StaffProxyFlag1 = null;
+                        entity.StaffRollCallFlag1 = null;
+                        entity.StaffRollCallYmdHms1 = null;
+                        entity.StaffMemoFlag1 = null;
+                        entity.StaffMemo1 = null;
+                    }
+                    /*
+                     * StaffLabe2
+                     */
+                    if(staffLabel2 is not null && staffMaster2 is not null) {
+                        entity.StaffCode2 = staffMaster2?.StaffCode;
+                        entity.StaffOccupation2 = staffLabel2?.StaffOccupation;
+                        entity.StaffProxyFlag2 = staffLabel2?.StaffProxyFlag;
+                        entity.StaffRollCallFlag2 = staffLabel2?.StaffRollCallFlag;
+                        entity.StaffRollCallYmdHms2 = staffLabel2?.StaffRollCallYmdHms;
+                        entity.StaffMemoFlag2 = staffLabel2?.StaffMemoFlag;
+                        entity.StaffMemo2 = staffLabel2?.StaffMemo;
+                    } else {
+                        entity.StaffCode2 = null;
+                        entity.StaffOccupation2 = null;
+                        entity.StaffProxyFlag2 = null;
+                        entity.StaffRollCallFlag2 = null;
+                        entity.StaffRollCallYmdHms2 = null;
+                        entity.StaffMemoFlag2 = null;
+                        entity.StaffMemo2 = null;
+                    }
+                    /*
+                     * StaffLabe3
+                     */
+                    if(staffLabel3 is not null && staffMaster3 is not null) {
+                        entity.StaffCode3 = staffMaster3?.StaffCode;
+                        entity.StaffOccupation3 = staffLabel3?.StaffOccupation;
+                        entity.StaffProxyFlag3 = staffLabel3?.StaffProxyFlag;
+                        entity.StaffRollCallFlag3 = staffLabel3?.StaffRollCallFlag;
+                        entity.StaffRollCallYmdHms3 = staffLabel3?.StaffRollCallYmdHms;
+                        entity.StaffMemoFlag3 = staffLabel3?.StaffMemoFlag;
+                        entity.StaffMemo3 = staffLabel3?.StaffMemo;
+                    } else {
+                        entity.StaffCode3 = null;
+                        entity.StaffOccupation3 = null;
+                        entity.StaffProxyFlag3 = null;
+                        entity.StaffRollCallFlag3 = null;
+                        entity.StaffRollCallYmdHms3 = null;
+                        entity.StaffMemoFlag3 = null;
+                        entity.StaffMemo3 = null;
+                    }
+                    /*
+                     * StaffLabe4
+                     */
+                    if(staffLabel4 is not null && staffMaster4 is not null) {
+                        entity.StaffCode4 = staffMaster4?.StaffCode;
+                        entity.StaffOccupation4 = staffLabel4?.StaffOccupation;
+                        entity.StaffProxyFlag4 = staffLabel4?.StaffProxyFlag;
+                        entity.StaffRollCallFlag4 = staffLabel4?.StaffRollCallFlag;
+                        entity.StaffRollCallYmdHms4 = staffLabel4?.StaffRollCallYmdHms;
+                        entity.StaffMemoFlag4 = staffLabel4?.StaffMemoFlag;
+                        entity.StaffMemo4 = staffLabel4?.StaffMemo;
+                    } else {
+                        entity.StaffCode4 = null;
+                        entity.StaffOccupation4 = null;
+                        entity.StaffProxyFlag4 = null;
+                        entity.StaffRollCallFlag4 = null;
+                        entity.StaffRollCallYmdHms4 = null;
+                        entity.StaffMemoFlag4 = null;
+                        entity.StaffMemo4 = null;
+                    }
                     entity.InsertPcName = setControl.VehicleDispatchDetail!.InsertPcName;
                     entity.InsertYmdHms = setControl.VehicleDispatchDetail!.InsertYmdHms;
                     entity.UpdatePcName = Environment.MachineName;
@@ -1391,42 +1653,25 @@ namespace VehicleDispatch {
         //
         //----------------------------------------------------------------------------------
         /// <summary>
-        /// 配車の初期化処理
-        /// 対象の配車日を削除し、最新の配車データを登録する
+        /// VehicleDispatchDetail DELETE(物理削除)
+        /// OperationDateのレコードを全件削除する
+        /// トランザクション用
         /// </summary>
-        /// <param name="listVehicleDispatchDetail"></param>
-        /// <returns></returns>
-        private async Task InsertListVehicleDispatchDetail(List<VehicleDispatchDetail> listVehicleDispatchDetail) {
-            using AppDbContext db = new();
-            await using var transaction = await db.Database.BeginTransactionAsync();
-            try {
-                /*
-                 * 保存対象の稼働日を取得する
-                 */
-                DateTime operationDate = listVehicleDispatchDetail.First().OperationDate;
-                /*
-                 * 対象日の配車データを全件取得する
-                 */
-                var oldData = await db.VehicleDispatchDetail.Where(x => x.OperationDate == operationDate).ToListAsync();
-                /*
-                 * 対象日の配車データを全件削除する
-                 */
-                db.VehicleDispatchDetail.RemoveRange(oldData);
-                /*
-                 * 最新の配車データを一括登録する
-                 */
-                await db.VehicleDispatchDetail.AddRangeAsync(listVehicleDispatchDetail);
-                /*
-                 * 更新内容をDBへ反映する
-                 */
-                await db.SaveChangesAsync();
-                /*
-                 * トランザクションをコミットする
-                 */
-                await transaction.CommitAsync();
-            } catch {
-                await transaction.RollbackAsync();
-                throw;
+        /// <param name="db">共有DbContext</param>
+        /// <param name="operationDate">配車日</param>
+        private async Task StageDeleteVehicleDispatchDetail(AppDbContext db, DateTime operationDate) {
+            /*
+             * 対象データを取得する
+             */
+            List<VehicleDispatchDetail> entities = await db.VehicleDispatchDetail
+                .Where(x => x.OperationDate == operationDate)
+                .ToListAsync();
+
+            /*
+             * データが存在する場合のみ全件削除する
+             */
+            if(entities.Count > 0) {
+                db.VehicleDispatchDetail.RemoveRange(entities);
             }
         }
 
@@ -1483,6 +1728,7 @@ namespace VehicleDispatch {
              * 対象データを取得する
              */
             VehicleDispatchDetailBox? entity = await db.VehicleDispatchDetailBox.FirstOrDefaultAsync(x => x.OperationDate == vehicleDispatchDetailBox.OperationDate &&
+                                                                                                          x.Type == vehicleDispatchDetailBox.Type &&
                                                                                                           x.Code == vehicleDispatchDetailBox.Code);
             if(entity == null) {
                 /*
@@ -1516,12 +1762,33 @@ namespace VehicleDispatch {
              * 対象データを取得する
              */
             VehicleDispatchDetailBox? entity = await db.VehicleDispatchDetailBox.FirstOrDefaultAsync(x => x.OperationDate == vehicleDispatchDetailBox.OperationDate &&
+                                                                                                          x.Type == vehicleDispatchDetailBox.Type &&
                                                                                                           x.Code == vehicleDispatchDetailBox.Code);
             /*
              * データが存在する場合のみ削除する
              */
             if(entity is not null) {
                 db.VehicleDispatchDetailBox.Remove(entity);
+            }
+        }
+
+        /// <summary>
+        /// VehicleDispatchDetailBox DELETE(物理削除)
+        /// OperationDateのレコードを全件削除する
+        /// トランザクション用
+        /// </summary>
+        /// <param name="db">共有DbContext</param>
+        /// <param name="operationDate">配車日</param>
+        private async Task StageDeleteVehicleDispatchDetailBox(AppDbContext db, DateTime operationDate) {
+            /*
+             * 対象データを取得する
+             */
+            List<VehicleDispatchDetailBox> entities = await db.VehicleDispatchDetailBox.Where(x => x.OperationDate == operationDate).ToListAsync();
+            /*
+             * データが存在する場合のみ全件削除する
+             */
+            if(entities.Count > 0) {
+                db.VehicleDispatchDetailBox.RemoveRange(entities);
             }
         }
     }

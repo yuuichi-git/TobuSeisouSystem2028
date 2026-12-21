@@ -29,7 +29,7 @@ namespace RisControls {
          * 共通で使用するフォントと文字列描画の設定
          */
         private static readonly Font _font = new("Yu Gothic UI", 12, FontStyle.Regular, GraphicsUnit.Pixel);
-        private static readonly StringFormat _stringFormat = new(){
+        private static readonly StringFormat _stringFormat = new() {
             Alignment = StringAlignment.Center,
             FormatFlags = StringFormatFlags.FitBlackBox,
             LineAlignment = StringAlignment.Center
@@ -64,13 +64,12 @@ namespace RisControls {
 
         /*
          * アクセサー
-         * 初期値を設定しておくこと。設定しないと、DB操作でnullのままになってしまう。
          */
         private CarMaster? _carMaster = null;
-        private int? _carGarageCode = 0;
-        private bool? _carProxyFlag = false;
-        private bool? _carMemoFlag = false;
-        private string? _carMemo = string.Empty;
+        private int? _carGarageCode;
+        private bool? _carProxyFlag;
+        private bool? _carMemoFlag;
+        private string? _carMemo;
 
 
 
@@ -81,9 +80,13 @@ namespace RisControls {
         /// <param name="carMaster"></param>
         public CarLabel(CarMaster carMaster) {
             /*
-             * Entity
+             * アクセサー　初期化
              */
             _carMaster = carMaster;
+            _carGarageCode = carMaster.GarageCode;
+            _carProxyFlag = false;
+            _carMemoFlag = false;
+            _carMemo = string.Empty;
             /* 
              * ダブルバッファリングを有効にする
              */

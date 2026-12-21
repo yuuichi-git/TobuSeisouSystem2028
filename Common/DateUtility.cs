@@ -230,8 +230,7 @@ namespace Common {
         /// <param name="operationDate"></param>
         /// <param name="time"></param>
         /// <returns></returns>
-        public static DateTime GetStringTimeToDateTime(DateTime operationDate,
-                                                       string time) {
+        public static DateTime GetStringTimeToDateTime(DateTime operationDate, string time) {
             return new DateTime(
                 operationDate.Year,
                 operationDate.Month,

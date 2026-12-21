@@ -29,7 +29,7 @@ namespace RisControls {
          * 共通で使用するフォントと文字列描画の設定
          */
         private static readonly Font _font = new("Yu Gothic UI", 12, FontStyle.Regular, GraphicsUnit.Pixel);
-        private static readonly StringFormat _stringFormat = new(){
+        private static readonly StringFormat _stringFormat = new() {
             Alignment = StringAlignment.Center,
             FormatFlags = StringFormatFlags.FitBlackBox,
             LineAlignment = StringAlignment.Center
@@ -77,20 +77,20 @@ namespace RisControls {
          * アクセサー
          * 初期値を設定しておくこと。設定しないと、DB操作でnullのままになってしまう。
          */
-        private SetMaster? _setMaster = null;
-        private int? _managedSpaceCode = 0;
-        private int? _classificationCode = 0;
-        private bool? _lastRollCallFlag = false;
-        private DateTime? _lastRollCallYmdHms = new(1900, 1, 1);
-        private bool? _setMemoFlag = false;
-        private string? _setMemo = string.Empty;
-        private int? _shiftCode = 0;
-        private bool? _standByFlag = false;
-        private bool? _addWorkerFlag = false;
-        private bool? _contactInformationFlag = false;
-        private bool? _faxTransmissionFlag = false;
-
-
+        private SetMaster? _setMaster;
+        private bool _operationFlag;
+        private bool _VehicleDispatchFlag;
+        private int? _managedSpaceCode;
+        private int? _classificationCode;
+        private bool? _lastRollCallFlag;
+        private DateTime? _lastRollCallYmdHms;
+        private bool? _setMemoFlag;
+        private string? _setMemo;
+        private int? _shiftCode;
+        private bool? _standByFlag;
+        private bool? _addWorkerFlag;
+        private bool? _contactInformationFlag;
+        private bool? _faxTransmissionFlag;
 
         /// <summary>
         /// 
@@ -98,9 +98,22 @@ namespace RisControls {
         /// <param name="setMaster"></param>
         public SetLabel(SetMaster setMaster) {
             /*
-             * Entity
+             * アクセサー　初期化
              */
             SetMaster = setMaster;
+            OperationFlag = false;
+            VehicleDispatchFlag = false;
+            ManagedSpaceCode = 0;
+            ClassificationCode = 0;
+            LastRollCallFlag = false;
+            LastRollCallYmdHms = new(1900, 1, 1);
+            SetMemoFlag = false;
+            SetMemo = string.Empty;
+            ShiftCode = 0;
+            StandByFlag = false;
+            AddWorkerFlag = false;
+            ContactInformationFlag = false;
+            FaxTransmissionFlag = false;
             /* 
              * ダブルバッファリングを有効にする
              */
@@ -161,17 +174,18 @@ namespace RisControls {
             /*
              * Labelを描画
              */
-            using(GraphicsPath path = new()) {                      // Labelのパスを作成
+            using(GraphicsPath path = new()) {
+                // Labelのパスを作成
                 path.AddRoundedRectangle(rect, new Size(8, 8));
-                Pen borderPen = new(_dictionaryClassificationCode[SetMaster.ClassificationCode], 2);
-                SolidBrush fillBrush = _mouseEnterFlag ? new(Color.LightBlue) : _dictionaryManagedSpaceCode[SetMaster.ManagedSpaceCode];
+                using Pen borderPen = new(_dictionaryClassificationCode[SetMaster.ClassificationCode], 2);
+                using SolidBrush fillBrush = new(OperationFlag ? _mouseEnterFlag ? Color.LightBlue : _dictionaryManagedSpaceCode[SetMaster.ManagedSpaceCode].Color : Color.OrangeRed);
                 pe.Graphics.FillPath(fillBrush, path);
                 pe.Graphics.DrawPath(borderPen, path);
             }
             /*
              * 文字(配車先)を描画
              */
-            Rectangle rectangle = new(0, 0, Width -4, Height - 4);
+            Rectangle rectangle = new(0, 0, Width - 4, Height - 4);
             using SolidBrush brush = new(Color.Black);
             string text = $"{SetMaster?.SetName1}\r\n" + $"{SetMaster?.SetName2}\r\n" + $"{SetMaster?.SetCode}";
             pe.Graphics.DrawString(text, _font, brush, rectangle, _stringFormat);
@@ -526,6 +540,29 @@ namespace RisControls {
         public SetMaster? SetMaster {
             get => _setMaster;
             set => _setMaster = value;
+        }
+        /// <summary>
+        /// 稼働フラグ
+        /// true:稼働 false:休車
+        /// </summary>
+        /// [Browsable(false)]                                                          // プロパティウィンドウに表示しない
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
+        public bool OperationFlag {
+            get => _operationFlag;
+            set {
+                _operationFlag = value;
+                Refresh();
+            }
+        }
+        /// <summary>
+        /// 配車の状態を保持する
+        /// true:配車あり false:配車なし
+        /// </summary>
+        [Browsable(false)]                                                              // プロパティウィンドウに表示しない
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
+        public bool VehicleDispatchFlag {
+            get => _VehicleDispatchFlag;
+            set => _VehicleDispatchFlag = value;
         }
         /// <summary>
         /// 管理地コードを保持する

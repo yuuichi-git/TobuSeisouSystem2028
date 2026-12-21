@@ -34,18 +34,26 @@ namespace RisControls {
         /*
          * アクセサー
          */
+        private VehicleDispatchDetail? _vehicleDispatchDetail = null;           // 配車割当詳細情報
         private int _setControlIndex = 0;                                       // SetControlのIndex(0～159) 配置されるSetControlのMaxIndexは159まで
-        private bool _vehicleDispatchFlag =  false;                             // True:配車割当あり False:配車割当なし
+        private bool _vehicleDispatchFlag = false;                              // True:配車割当あり False:配車割当なし
         private bool _purposeFlag = false;                                      // True: Purpose, False:Single
         private int _numberOfPeople = 0;                                        // 配車割当人数
         private bool _mouseEnterFlag = false;                                   // マウスがSetControl上にあるかどうかのフラグ
-        private VehicleDispatchDetail? _vehicleDispatchDetail = null;           // 配車割当詳細情報
 
         /// <summary>
         /// コンストラクター
         /// 最低限のプロパティをセットする
         /// </summary>
         public SetControl() {
+            /*
+             * アクセサー　初期化
+             */
+            SetControlIndex = 0;                                                // SetControlのIndex(0～159) 配置されるSetControlのMaxIndexは159まで
+            VehicleDispatchFlag = false;                                        // True:配車割当あり False:配車割当なし
+            PurposeFlag = false;                                                // True: Purpose, False:Single
+            NumberOfPeople = 0;                                                 // 配車割当人数
+            MouseEnterFlag = false;                                             // マウスがSetControl上にあるかどうかのフラグ
             /* 
              * ダブルバッファリングを有効にする
              */
@@ -121,6 +129,7 @@ namespace RisControls {
         /// <param name="setMaster"></param>
         /// <returns></returns>
         public SetLabel CreateSetLabel(SetMaster setMaster) {
+            VehicleDispatchFlag = true;                             // ここを通貨するってことはSetLabelが存在する。つまりSetLabelがあることが配車ありってこと
             SetLabel setLabel = new(setMaster);
             AttachLabelEvents(setLabel);
             Controls.Add(setLabel, 0, 1);
@@ -139,28 +148,22 @@ namespace RisControls {
             return carLabel;
         }
 
-        ///// <summary>
-        ///// 
-        ///// </summary>
-        ///// <param name="listStaffMaster"></param>
-        ///// <returns></returns>
-        //public List<StaffLabel> CreateStaffLabel(List<StaffMaster?> listStaffMaster) {
-        //    var staffLabels = new List<StaffLabel>();
-        //    int i = 0;                                                                          // iはStaffLabelのIndex(0～3) 配置されるStaffLabelのMaxIndexは3まで
-        //    foreach(StaffMaster? staffMaster in listStaffMaster) {
-        //        if(staffMaster is not null) {
-        //            StaffLabel staffLabel = new(staffMaster);
-        //            staffLabel.StaffOccupation = staffMaster.Occupation;
-        //            AttachLabelEvents(staffLabel);
-        //            Controls.Add(staffLabel, i / 2, (i % 2) + 3);
-        //            staffLabels.Add(staffLabel);
-        //        }
-        //        if(PurposeFlag == false && !(i < 2))
-        //            break;
-        //        i++;
-        //    }
-        //    return staffLabels;
-        //}
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="number">StaffLabelの番号(0～3)</param>
+        /// <param name="staffMaster"></param>
+        /// <returns></returns>
+        public StaffLabel CreateStaffLabel(int number, StaffMaster staffMaster) {
+            /*
+             * PurposeFlagによって最大人数を決定する
+             */
+            int maxCount = PurposeFlag ? 4 : 2;
+            StaffLabel staffLabel = new(staffMaster);
+            AttachLabelEvents(staffLabel);
+            Controls.Add(staffLabel, number / 2, (number % 2) + 3);
+            return staffLabel;
+        }
 
         /// <summary>
         /// StaffLabelを作成する
@@ -192,7 +195,7 @@ namespace RisControls {
         /// </summary>
         /// <returns>SetLabel/Null</returns>
         public SetLabel? GetSetLabel() {
-            return GetControlFromPosition(0, 1) as SetLabel;
+            return Controls.OfType<SetLabel>().FirstOrDefault(x => GetColumn(x) == 0 && GetRow(x) == 1);
         }
 
         /// <summary>
@@ -200,7 +203,7 @@ namespace RisControls {
         /// </summary>
         /// <returns>CarLabel/Null</returns>
         public CarLabel? GetCarLabel() {
-            return GetControlFromPosition(0, 2) as CarLabel;
+            return Controls.OfType<CarLabel>().FirstOrDefault(x => GetColumn(x) == 0 && GetRow(x) == 2);
         }
 
         /// <summary>
@@ -352,23 +355,6 @@ namespace RisControls {
             SetControl_MouseUp.Invoke(sender, e);
         }
 
-        ///// <summary>
-        ///// 
-        ///// </summary>
-        ///// <param name="sender"></param>
-        ///// <param name="e"></param>
-        //private void OnDragEnter(object? sender, DragEventArgs e) {
-        //    Control dragControl = GetDragControl(e)!;
-
-        //    if(e.Data?.GetDataPresent(typeof(SetLabel)) == true || e.Data?.GetDataPresent(typeof(CarLabel)) == true || e.Data?.GetDataPresent(typeof(StaffLabel)) == true) {
-        //        e.Effect = DragDropEffects.Move;
-        //    } else {
-        //        e.Effect = DragDropEffects.None;
-        //    }
-
-        //    SetControl_DragEnter.Invoke(dragControl, e);
-        //}
-
         /// <summary>
         /// DragEnter
         /// </summary>
@@ -418,7 +404,7 @@ namespace RisControls {
             Point clientPoint = PointToClient(new Point(e.X, e.Y));
             Point cellPoint = GetCellPoint(clientPoint);
             bool isEmpty = IsEmptyCell(cellPoint);
-            bool canDrop = dragControl switch{
+            bool canDrop = dragControl switch {
                 SetLabel => cellPoint.X == 0 && cellPoint.Y == 1 && isEmpty,
                 CarLabel => cellPoint.X == 0 && cellPoint.Y == 2 && isEmpty,
                 StaffLabel => (cellPoint.Y == 3 || cellPoint.Y == 4) && cellPoint.X >= 0 && cellPoint.X < ColumnCount && isEmpty,
@@ -444,7 +430,7 @@ namespace RisControls {
             Point clientPoint = PointToClient(new Point(e.X, e.Y));
             Point cellPoint = GetCellPoint(clientPoint);
             bool isEmpty = IsEmptyCell(cellPoint);
-            bool canDrop = dragControl switch{
+            bool canDrop = dragControl switch {
                 SetLabel => cellPoint.X == 0 && cellPoint.Y == 1 && isEmpty,
                 CarLabel => cellPoint.X == 0 && cellPoint.Y == 2 && isEmpty,
                 StaffLabel => (cellPoint.Y == 3 || cellPoint.Y == 4) && cellPoint.X >= 0 && cellPoint.X < ColumnCount && isEmpty,
@@ -452,7 +438,8 @@ namespace RisControls {
             };
             if(!canDrop)
                 return;
-            // DropされたSetControlの情報を親Controlに渡す
+
+            // DropされたSetControlの情報を更新して親Controlに渡す
             SetControl_DragDrop.Invoke(this, new CustumDragDropEventArgs(dragControl.Parent!, (SetControl)sender, dragControl, cellPoint));
         }
 
@@ -524,6 +511,22 @@ namespace RisControls {
         public void AttachLabelEvents(Control control) {
             switch(control) {
                 case SetLabel setLabel:
+                    /*
+                     * 登録されているEventを削除する
+                     * 未登録でも -= はエラーにならない
+                     */
+                    setLabel.SetLabel_ContextMenuStripOpened -= ContextMenuStripOpened!;
+                    setLabel.SetLabel_ToolStripMenuItemClick -= ToolStripMenuItemClick!;
+                    setLabel.SetLabel_MouseDown -= OnMouseDown!;
+                    setLabel.SetLabel_MouseClick -= OnMouseClick!;
+                    setLabel.SetLabel_MouseDoubleClick -= OnMouseDoubleClick!;
+                    setLabel.SetLabel_MouseEnter -= OnMouseEnter!;
+                    setLabel.SetLabel_MouseLeave -= OnMouseLeave!;
+                    setLabel.SetLabel_MouseMove -= OnMouseMove!;
+                    setLabel.SetLabel_MouseUp -= OnMouseUp!;
+                    /*
+                     * 新規でEventを登録する
+                     */
                     setLabel.SetLabel_ContextMenuStripOpened += ContextMenuStripOpened!;
                     setLabel.SetLabel_ToolStripMenuItemClick += ToolStripMenuItemClick!;
                     setLabel.SetLabel_MouseDown += OnMouseDown!;
@@ -536,6 +539,22 @@ namespace RisControls {
                     break;
 
                 case CarLabel carLabel:
+                    /*
+                     * 登録されているEventを削除する
+                     * 未登録でも -= はエラーにならない
+                     */
+                    carLabel.CarLabel_ContextMenuStripOpened -= ContextMenuStripOpened!;
+                    carLabel.CarLabel_ToolStripMenuItemClick -= ToolStripMenuItemClick!;
+                    carLabel.CarLabel_MouseDown -= OnMouseDown!;
+                    carLabel.CarLabel_MouseClick -= OnMouseClick!;
+                    carLabel.CarLabel_MouseDoubleClick -= OnMouseDoubleClick!;
+                    carLabel.CarLabel_MouseEnter -= OnMouseEnter!;
+                    carLabel.CarLabel_MouseLeave -= OnMouseLeave!;
+                    carLabel.CarLabel_MouseMove -= OnMouseMove!;
+                    carLabel.CarLabel_MouseUp -= OnMouseUp!;
+                    /*
+                     * 新規でEventを登録する
+                     */
                     carLabel.CarLabel_ContextMenuStripOpened += ContextMenuStripOpened!;
                     carLabel.CarLabel_ToolStripMenuItemClick += ToolStripMenuItemClick!;
                     carLabel.CarLabel_MouseDown += OnMouseDown!;
@@ -548,50 +567,10 @@ namespace RisControls {
                     break;
 
                 case StaffLabel staffLabel:
-                    staffLabel.StaffLabel_ContextMenuStripOpened += ContextMenuStripOpened!;
-                    staffLabel.StaffLabel_ToolStripMenuItemClick += ToolStripMenuItemClick!;
-                    staffLabel.StaffLabel_MouseDown += OnMouseDown!;
-                    staffLabel.StaffLabel_MouseClick += OnMouseClick!;
-                    staffLabel.StaffLabel_MouseDoubleClick += OnMouseDoubleClick!;
-                    staffLabel.StaffLabel_MouseEnter += OnMouseEnter!;
-                    staffLabel.StaffLabel_MouseLeave += OnMouseLeave!;
-                    staffLabel.StaffLabel_MouseMove += OnMouseMove!;
-                    staffLabel.StaffLabel_MouseUp += OnMouseUp!;
-                    break;
-            }
-        }
-
-        /// <summary>
-        /// SetControlを移動した場合のEventの付け替え処理
-        /// </summary>
-        /// <param name="control">SetLabel CarLabel StaffLabel</param>
-        public void DetachLabelEvents(Control control) {
-            switch(control) {
-                case SetLabel setLabel:
-                    setLabel.SetLabel_ContextMenuStripOpened -= ContextMenuStripOpened!;
-                    setLabel.SetLabel_ToolStripMenuItemClick -= ToolStripMenuItemClick!;
-                    setLabel.SetLabel_MouseDown -= OnMouseDown!;
-                    setLabel.SetLabel_MouseClick -= OnMouseClick!;
-                    setLabel.SetLabel_MouseDoubleClick -= OnMouseDoubleClick!;
-                    setLabel.SetLabel_MouseEnter -= OnMouseEnter!;
-                    setLabel.SetLabel_MouseLeave -= OnMouseLeave!;
-                    setLabel.SetLabel_MouseMove -= OnMouseMove!;
-                    setLabel.SetLabel_MouseUp -= OnMouseUp!;
-                    break;
-
-                case CarLabel carLabel:
-                    carLabel.CarLabel_ContextMenuStripOpened -= ContextMenuStripOpened!;
-                    carLabel.CarLabel_ToolStripMenuItemClick -= ToolStripMenuItemClick!;
-                    carLabel.CarLabel_MouseDown -= OnMouseDown!;
-                    carLabel.CarLabel_MouseClick -= OnMouseClick!;
-                    carLabel.CarLabel_MouseDoubleClick -= OnMouseDoubleClick!;
-                    carLabel.CarLabel_MouseEnter -= OnMouseEnter!;
-                    carLabel.CarLabel_MouseLeave -= OnMouseLeave!;
-                    carLabel.CarLabel_MouseMove -= OnMouseMove!;
-                    carLabel.CarLabel_MouseUp -= OnMouseUp!;
-                    break;
-
-                case StaffLabel staffLabel:
+                    /*
+                     * 登録されているEventを削除する
+                     * 未登録でも -= はエラーにならない
+                     */
                     staffLabel.StaffLabel_ContextMenuStripOpened -= ContextMenuStripOpened!;
                     staffLabel.StaffLabel_ToolStripMenuItemClick -= ToolStripMenuItemClick!;
                     staffLabel.StaffLabel_MouseDown -= OnMouseDown!;
@@ -601,6 +580,18 @@ namespace RisControls {
                     staffLabel.StaffLabel_MouseLeave -= OnMouseLeave!;
                     staffLabel.StaffLabel_MouseMove -= OnMouseMove!;
                     staffLabel.StaffLabel_MouseUp -= OnMouseUp!;
+                    /*
+                     * 新規でEventを登録する
+                     */
+                    staffLabel.StaffLabel_ContextMenuStripOpened += ContextMenuStripOpened!;
+                    staffLabel.StaffLabel_ToolStripMenuItemClick += ToolStripMenuItemClick!;
+                    staffLabel.StaffLabel_MouseDown += OnMouseDown!;
+                    staffLabel.StaffLabel_MouseClick += OnMouseClick!;
+                    staffLabel.StaffLabel_MouseDoubleClick += OnMouseDoubleClick!;
+                    staffLabel.StaffLabel_MouseEnter += OnMouseEnter!;
+                    staffLabel.StaffLabel_MouseLeave += OnMouseLeave!;
+                    staffLabel.StaffLabel_MouseMove += OnMouseMove!;
+                    staffLabel.StaffLabel_MouseUp += OnMouseUp!;
                     break;
             }
         }
@@ -618,23 +609,30 @@ namespace RisControls {
         /// CreateContextMenuStrip
         /// </summary>
         private void CreateContextMenuStrip() {
-            //ContextMenuStrip contextMenuStrip = new();
+            /*
+             * ContextMenuStripを作成
+             */
             contextMenuStrip.Name = "ContextMenuStripSetControl";
-            contextMenuStrip.Opened += this.ContextMenuStripOpened!;
-            this.ContextMenuStrip = contextMenuStrip;
-
-            //ToolStripMenuItem toolStripMenuItem00 = new("SetControlの形状");
+            contextMenuStrip.Opened += ContextMenuStripOpened!;
+            ContextMenuStrip = contextMenuStrip;
+            /*
+             * ToolStripMenuItem(SetControlの形状)を作成
+             */
             toolStripMenuItem00.Name = "ToolStripMenuItemCarVerification";
-            toolStripMenuItem00.Click += this.ToolStripMenuItemClick!;
+            toolStripMenuItem00.Click += ToolStripMenuItemClick!;
             contextMenuStrip.Items.Add(toolStripMenuItem00);
-            //ToolStripMenuItem toolStripMenuItem00_0 = new("Single-SetControl");   // 子アイテム１
+            /*
+             * ToolStripMenuItem(子アイテム Single-SetControl)を作成
+             */
             toolStripMenuItem00_0.Name = "ToolStripMenuItemSetControlSingle";
-            toolStripMenuItem00_0.Click += this.ToolStripMenuItemClick!;
+            toolStripMenuItem00_0.Click += ToolStripMenuItemClick!;
             toolStripMenuItem00.DropDownItems.Add(toolStripMenuItem00_0);
             contextMenuStrip.Items.Add(toolStripMenuItem00);
-            //ToolStripMenuItem toolStripMenuItem00_1 = new("Double-SetControl");   // 子アイテム２
+            /*
+             * ToolStripMenuItem(子アイテム Double-SetControl)を作成
+             */
             toolStripMenuItem00_1.Name = "ToolStripMenuItemSetControlDouble";
-            toolStripMenuItem00_1.Click += this.ToolStripMenuItemClick!;
+            toolStripMenuItem00_1.Click += ToolStripMenuItemClick!;
             toolStripMenuItem00.DropDownItems.Add(toolStripMenuItem00_1);
             contextMenuStrip.Items.Add(toolStripMenuItem00);
             /*
@@ -646,7 +644,7 @@ namespace RisControls {
              */
             ToolStripMenuItem toolStripMenuItem01 = new("プロパティ");
             toolStripMenuItem01.Name = "ToolStripMenuItemSetControlProperty";
-            toolStripMenuItem01.Click += this.ToolStripMenuItemClick!;
+            toolStripMenuItem01.Click += ToolStripMenuItemClick!;
             contextMenuStrip.Items.Add(toolStripMenuItem01);
         }
 

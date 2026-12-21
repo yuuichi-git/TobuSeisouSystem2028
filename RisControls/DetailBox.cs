@@ -24,6 +24,24 @@ namespace RisControls {
         public event DragEventHandler DetailBox_DragEnter = delegate { };
         public event DragEventHandler DetailBox_DragOver = delegate { };
         public event EventHandler<CustumDragDropEventArgs> DetailBox_DragDrop = delegate { };
+        //----------------------------------------------------------------------------------
+        //
+        // 指定された FlowLayoutPanel 内の全コントロールを安全に削除するメソッド。
+        //【重要ポイント】
+        // 1. Controls.Clear() ではコントロールのハンドルが破棄されず、メモリリークの原因になる。
+        //    → 必ず Dispose() を明示的に呼び出す必要がある。
+        // 
+        // 2. FlowLayoutPanel はコントロール削除のたびにレイアウト再計算・再描画が走るため、
+        //    大量のコントロールを削除すると画面が激しくちらつく。
+        //    → SuspendLayout() と WM_SETREDRAW で描画を一時停止し、最後にまとめて再描画する。
+        // 
+        // 3. コントロールは「後ろから」Dispose することが重要。
+        //    → インデックスがずれず、安全に削除できる。
+        //----------------------------------------------------------------------------------
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, bool wParam, int lParam);
+        private const int WM_SETREDRAW = 0x000B;
+
         /*
          * プロパティ
          */
@@ -119,25 +137,15 @@ namespace RisControls {
         /// <summary>
         /// DetailBoxFlowLayoutPanelに配置されているControlを取得する
         /// </summary>
-        public Control[] GetArrayControls() {
-            int i = 0;
-            Control[] controls = new Control[DetailBoxFlowLayoutPanel1.Controls.Count];
+        /// <returns>SetLabel/CarLabel/StaffLabel</returns>
+        public List<Control> GetControls() {
+            List<Control> listControl = new();
             foreach(Control control in DetailBoxFlowLayoutPanel1.Controls) {
-                controls[i] = control;
-                i++;
+                listControl.Add(control);
             }
-            return controls;
+            return listControl;
         }
 
-        /*
-         * WM_SETREDRAW で描画そのものを止める
-         * 配置されている全てのControlを解放する
-         * メソッドをClear呼び出してもコントロール ハンドルはメモリから削除されません。 メモリリークを回避するにはメソッドをDispose明示的に呼び出す必要があります。
-         * ※後ろから解放している点が重要らしい。
-         */
-        [System.Runtime.InteropServices.DllImport("user32.dll")]
-        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, bool wParam, int lParam);
-        private const int WM_SETREDRAW = 0x000B;
         /// <summary>
         /// DetailBoxFlowLayoutPanel1に配置されているControlを全て解放する
         /// </summary>
@@ -250,7 +258,6 @@ namespace RisControls {
                  * SetControlからの移動
                  */
                 case SetControl dragSetControl:
-                    dragSetControl.DetachLabelEvents(dragControl);                                  // Eventを削除
                     dragSetControl.Controls.Remove(dragControl);
                     dragSetControl.MouseEnterFlag = false;
 
@@ -265,7 +272,6 @@ namespace RisControls {
                  * StockBoxからの移動
                  */
                 case StockBoxFlowLayoutPanel dragStockBoxFlowLayoutPanel:
-                    dragStockBoxFlowLayoutPanel.DetachLabelEvents(dragControl);                     // Eventを削除
                     dragStockBoxFlowLayoutPanel.Controls.Remove(dragControl);
                     dragStockBoxFlowLayoutPanel.Invalidate();
 
@@ -280,7 +286,6 @@ namespace RisControls {
                  * DetailBoxFlowLayoutPanelからの移動
                  */
                 case DetailBoxFlowLayoutPanel dragDetailBoxFlowLayoutPanel:
-                    dragDetailBoxFlowLayoutPanel.DetachLabelEvents(dragControl);                    // Eventを削除
                     dragDetailBoxFlowLayoutPanel.Controls.Remove(dragControl);
                     dragDetailBoxFlowLayoutPanel.Invalidate();
 
@@ -298,6 +303,13 @@ namespace RisControls {
             }
         }
 
+        /// <summary>
+        /// DetailBoxのサイズ変更
+        /// </summary>
+        /// <param name="e"></param>
+        protected override void OnSizeChanged(EventArgs e) {
+            base.OnSizeChanged(e);
+        }
         //----------------------------------------------------------------------------------
         //
         // アクセサー

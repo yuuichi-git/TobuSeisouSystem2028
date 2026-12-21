@@ -30,7 +30,7 @@ namespace RisControls {
          */
         private static readonly Font _fontDisplayName = new("メイリオ", 14, FontStyle.Regular, GraphicsUnit.Pixel);
         private static readonly Font _fontOccupation = new("メイリオ", 8, FontStyle.Regular, GraphicsUnit.Point);
-        private static readonly StringFormat _stringFormat = new(){
+        private static readonly StringFormat _stringFormat = new() {
             Alignment = StringAlignment.Center,
             LineAlignment = StringAlignment.Center,
             FormatFlags = StringFormatFlags.DirectionVertical
@@ -78,13 +78,13 @@ namespace RisControls {
          * アクセサー
          * 初期値を設定しておくこと。設定しないと、DB操作でnullのままになってしまう。
          */
-        private StaffMaster? _staffMaster = null;
-        private int? _staffOccupation = 0;
-        private bool? _staffProxyFlag = false;
-        private bool? _staffRollCallFlag = false;
-        private DateTime? _staffRollCallYmdHms = new(1900, 1, 1);
-        private bool? _staffMemoFlag = false;
-        private string? _staffMemo = string.Empty;
+        private StaffMaster? _staffMaster;
+        private int? _staffOccupation;
+        private bool? _staffProxyFlag;
+        private bool? _staffRollCallFlag;
+        private DateTime? _staffRollCallYmdHms;
+        private bool? _staffMemoFlag;
+        private string? _staffMemo;
 
         /// <summary>
         /// 
@@ -92,9 +92,15 @@ namespace RisControls {
         /// <param name="staffMaster"></param>
         public StaffLabel(StaffMaster staffMaster) {
             /*
-             * Entity
+             * アクセサー　初期化
              */
-            _staffMaster = staffMaster;
+            StaffMaster = staffMaster;
+            StaffOccupation = staffMaster.Occupation;
+            StaffProxyFlag = false;
+            StaffRollCallFlag = false;
+            StaffRollCallYmdHms = new(1900, 1, 1);
+            StaffMemoFlag = false;
+            StaffMemo = string.Empty;
             /* 
              * ダブルバッファリングを有効にする
              */

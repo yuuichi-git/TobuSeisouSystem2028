@@ -32,8 +32,8 @@
             RsButtonLongTime = new RisControls.RsButton();
             RsButtonPartTime = new RisControls.RsButton();
             RsButtonFullTime = new RisControls.RsButton();
-            RsButton2 = new RisControls.RsButton();
-            RsButton1 = new RisControls.RsButton();
+            RsButtonCar = new RisControls.RsButton();
+            RsButtonSet = new RisControls.RsButton();
             RsTableLayoutPanelBase.SuspendLayout();
             RsPanel1.SuspendLayout();
             SuspendLayout();
@@ -79,8 +79,8 @@
             RsPanel1.Controls.Add(RsButtonLongTime);
             RsPanel1.Controls.Add(RsButtonPartTime);
             RsPanel1.Controls.Add(RsButtonFullTime);
-            RsPanel1.Controls.Add(RsButton2);
-            RsPanel1.Controls.Add(RsButton1);
+            RsPanel1.Controls.Add(RsButtonCar);
+            RsPanel1.Controls.Add(RsButtonSet);
             RsPanel1.Dock = DockStyle.Fill;
             RsPanel1.Location = new Point(3, 27);
             RsPanel1.Name = "RsPanel1";
@@ -137,25 +137,25 @@
             RsButtonFullTime.UseVisualStyleBackColor = true;
             RsButtonFullTime.Click += RsButton_Click;
             // 
-            // RsButton2
+            // RsButtonCar
             // 
-            RsButton2.Location = new Point(108, 4);
-            RsButton2.Name = "RsButton2";
-            RsButton2.Size = new Size(92, 32);
-            RsButton2.TabIndex = 1;
-            RsButton2.Text = "車両";
-            RsButton2.UseVisualStyleBackColor = true;
-            RsButton2.Click += RsButton_Click;
+            RsButtonCar.Location = new Point(108, 4);
+            RsButtonCar.Name = "RsButtonCar";
+            RsButtonCar.Size = new Size(92, 32);
+            RsButtonCar.TabIndex = 1;
+            RsButtonCar.Text = "車両";
+            RsButtonCar.UseVisualStyleBackColor = true;
+            RsButtonCar.Click += RsButton_Click;
             // 
-            // RsButton1
+            // RsButtonSet
             // 
-            RsButton1.Location = new Point(12, 4);
-            RsButton1.Name = "RsButton1";
-            RsButton1.Size = new Size(92, 32);
-            RsButton1.TabIndex = 0;
-            RsButton1.Text = "配車先";
-            RsButton1.UseVisualStyleBackColor = true;
-            RsButton1.Click += RsButton_Click;
+            RsButtonSet.Location = new Point(12, 4);
+            RsButtonSet.Name = "RsButtonSet";
+            RsButtonSet.Size = new Size(92, 32);
+            RsButtonSet.TabIndex = 0;
+            RsButtonSet.Text = "配車先";
+            RsButtonSet.UseVisualStyleBackColor = true;
+            RsButtonSet.Click += RsButton_Click;
             // 
             // StockBox
             // 
@@ -164,6 +164,7 @@
             ClientSize = new Size(700, 561);
             Controls.Add(RsTableLayoutPanelBase);
             MainMenuStrip = RsMenuStrip1;
+            MaximizeBox = false;
             MinimumSize = new Size(716, 600);
             Name = "StockBox";
             Text = "StockBoxs";
@@ -185,7 +186,7 @@
         private RisControls.RsButton RsButtonLongTime;
         private RisControls.RsButton RsButtonPartTime;
         private RisControls.RsButton RsButtonFullTime;
-        private RisControls.RsButton RsButton2;
-        private RisControls.RsButton RsButton1;
+        private RisControls.RsButton RsButtonCar;
+        private RisControls.RsButton RsButtonSet;
     }
 }
