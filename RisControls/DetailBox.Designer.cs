@@ -24,57 +24,52 @@
         /// </summary>
         private void InitializeComponent() {
             LabelName = new Label();
-            DetailBoxFlowLayoutPanel1 = new DetailBoxFlowLayoutPanel();
+            TableLayoutPanelBase = new TableLayoutPanel();
+            TableLayoutPanelBase.SuspendLayout();
             SuspendLayout();
             // 
             // LabelName
             // 
-            LabelName.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            LabelName.AutoSize = true;
             LabelName.BackColor = SystemColors.Control;
+            LabelName.Dock = DockStyle.Fill;
             LabelName.Font = new Font("Yu Gothic UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 128);
-            LabelName.Location = new Point(2, 2);
-            LabelName.Margin = new Padding(0);
+            LabelName.Location = new Point(3, 0);
             LabelName.Name = "LabelName";
-            LabelName.Size = new Size(530, 20);
+            LabelName.Size = new Size(342, 30);
             LabelName.TabIndex = 0;
             LabelName.Text = "label1";
             LabelName.TextAlign = ContentAlignment.MiddleLeft;
             LabelName.MouseEnter += OnMouseEnter;
             LabelName.MouseLeave += OnMouseLeave;
             // 
-            // DetailBoxFlowLayoutPanel1
+            // TableLayoutPanelBase
             // 
-            DetailBoxFlowLayoutPanel1.AllowDrop = true;
-            DetailBoxFlowLayoutPanel1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            DetailBoxFlowLayoutPanel1.BackColor = Color.White;
-            DetailBoxFlowLayoutPanel1.BorderStyle = BorderStyle.Fixed3D;
-            DetailBoxFlowLayoutPanel1.Location = new Point(2, 28);
-            DetailBoxFlowLayoutPanel1.Name = "DetailBoxFlowLayoutPanel1";
-            DetailBoxFlowLayoutPanel1.Padding = new Padding(5);
-            DetailBoxFlowLayoutPanel1.Size = new Size(528, 124);
-            DetailBoxFlowLayoutPanel1.TabIndex = 1;
-            DetailBoxFlowLayoutPanel1.DetailBoxFlowLayoutPanel_MouseClick += OnMouseClick;
-            DetailBoxFlowLayoutPanel1.DetailBoxFlowLayoutPanel_MouseDoubleClick += OnMouseDoubleClick;
-            DetailBoxFlowLayoutPanel1.DetailBoxFlowLayoutPanel_MouseDown += OnMouseDown;
-            DetailBoxFlowLayoutPanel1.DetailBoxFlowLayoutPanel_MouseEnter += OnMouseEnter;
-            DetailBoxFlowLayoutPanel1.DetailBoxFlowLayoutPanel_MouseLeave += OnMouseLeave;
-            DetailBoxFlowLayoutPanel1.DetailBoxFlowLayoutPanel_MouseMove += OnMouseMove;
-            DetailBoxFlowLayoutPanel1.DetailBoxFlowLayoutPanel_MouseUp += OnMouseUp;
-            DetailBoxFlowLayoutPanel1.DetailBoxFlowLayoutPanel_DragEnter += OnDragEnter;
-            DetailBoxFlowLayoutPanel1.DetailBoxFlowLayoutPanel_DragOver += OnDragOver;
-            DetailBoxFlowLayoutPanel1.DetailBoxFlowLayoutPanel_DragDrop += OnDragDrop;
+            TableLayoutPanelBase.ColumnCount = 1;
+            TableLayoutPanelBase.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            TableLayoutPanelBase.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 20F));
+            TableLayoutPanelBase.Controls.Add(LabelName, 0, 0);
+            TableLayoutPanelBase.Dock = DockStyle.Fill;
+            TableLayoutPanelBase.Location = new Point(0, 0);
+            TableLayoutPanelBase.Name = "TableLayoutPanelBase";
+            TableLayoutPanelBase.RowCount = 2;
+            TableLayoutPanelBase.RowStyles.Add(new RowStyle(SizeType.Absolute, 30F));
+            TableLayoutPanelBase.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            TableLayoutPanelBase.Size = new Size(348, 262);
+            TableLayoutPanelBase.TabIndex = 2;
             // 
             // DetailBox
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            Controls.Add(DetailBoxFlowLayoutPanel1);
-            Controls.Add(LabelName);
+            Controls.Add(TableLayoutPanelBase);
             Margin = new Padding(0);
             Name = "DetailBox";
-            Size = new Size(536, 156);
+            Size = new Size(348, 262);
             MouseEnter += OnMouseEnter;
             MouseLeave += OnMouseLeave;
+            TableLayoutPanelBase.ResumeLayout(false);
+            TableLayoutPanelBase.PerformLayout();
             ResumeLayout(false);
         }
 
@@ -82,5 +77,6 @@
 
         private Label LabelName;
         private DetailBoxFlowLayoutPanel DetailBoxFlowLayoutPanel1;
+        private TableLayoutPanel TableLayoutPanelBase;
     }
 }

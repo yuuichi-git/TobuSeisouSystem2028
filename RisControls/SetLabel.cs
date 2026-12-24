@@ -28,7 +28,12 @@ namespace RisControls {
         /*
          * 共通で使用するフォントと文字列描画の設定
          */
-        private static readonly Font _font = new("Yu Gothic UI", 12, FontStyle.Regular, GraphicsUnit.Pixel);
+        private static readonly Font _font1 = new("Yu Gothic UI", 12, FontStyle.Regular, GraphicsUnit.Pixel);
+        private static readonly Font _font2 = new("Yu Gothic UI", 11, FontStyle.Regular, GraphicsUnit.Pixel);
+        private static readonly Font _font3 = new("Yu Gothic UI", 10, FontStyle.Regular, GraphicsUnit.Pixel);
+        private SolidBrush brushBlack = new(Color.Black);
+        private SolidBrush brushRed = new(Color.Red);
+
         private static readonly StringFormat _stringFormat = new() {
             Alignment = StringAlignment.Center,
             FormatFlags = StringFormatFlags.FitBlackBox,
@@ -160,13 +165,14 @@ namespace RisControls {
             /*
              * Labelサイズ
              */
-            Rectangle rect = new(2, 2, Width - 8, Height - 8);      // Labelの描画領域を取得し、影を考慮して少し小さくする
+            Rectangle rect = new(2, 2, Width - 8, Height - 8); // Labelの描画領域を取得し、影を考慮して少し小さくする
             /*
              * 影を描画
              */
-            Rectangle shadowRect = rect;                            // 影の位置をずらす
+            Rectangle shadowRect = rect; // 影の位置をずらす
             shadowRect.Offset(3, 3);
-            using(GraphicsPath shadowPath = new()) {                // 影のパスを作成
+            using(GraphicsPath shadowPath = new()) {
+                // 影のパスを作成
                 shadowPath.AddRoundedRectangle(shadowRect, new Size(4, 4));
                 using SolidBrush shadowBrush = new(Color.FromArgb(80, 0, 0, 0));
                 pe.Graphics.FillPath(shadowBrush, shadowPath);
@@ -177,8 +183,10 @@ namespace RisControls {
             using(GraphicsPath path = new()) {
                 // Labelのパスを作成
                 path.AddRoundedRectangle(rect, new Size(8, 8));
-                using Pen borderPen = new(_dictionaryClassificationCode[SetMaster.ClassificationCode], 2);
-                using SolidBrush fillBrush = new(OperationFlag ? _mouseEnterFlag ? Color.LightBlue : _dictionaryManagedSpaceCode[SetMaster.ManagedSpaceCode].Color : Color.OrangeRed);
+
+                using Pen borderPen = new(_dictionaryClassificationCode[ClassificationCode ?? 99], 2);
+                using SolidBrush fillBrush = new(OperationFlag ? _mouseEnterFlag ? Color.LightBlue : _dictionaryManagedSpaceCode[ManagedSpaceCode ?? 0].Color : Color.OrangeRed);
+
                 pe.Graphics.FillPath(fillBrush, path);
                 pe.Graphics.DrawPath(borderPen, path);
             }
@@ -186,9 +194,117 @@ namespace RisControls {
              * 文字(配車先)を描画
              */
             Rectangle rectangle = new(0, 0, Width - 4, Height - 4);
-            using SolidBrush brush = new(Color.Black);
-            string text = $"{SetMaster?.SetName1}\r\n" + $"{SetMaster?.SetName2}\r\n" + $"{SetMaster?.SetCode}";
-            pe.Graphics.DrawString(text, _font, brush, rectangle, _stringFormat);
+            string setText = $"{SetMaster.SetName1}\r\n" + $"{SetMaster.SetName2}\r\n" + $"{SetMaster.SetCode}";
+            pe.Graphics.DrawString(setText, _font1, brushBlack, rectangle, _stringFormat);
+
+            using StringFormat format = new() {
+                Alignment = StringAlignment.Center,
+                LineAlignment = StringAlignment.Center
+            };
+            /*
+             * 作業員付きの場合は「(作付)」を描画
+             */
+            if(AddWorkerFlag == true) {
+                Rectangle addWorkerRect = new(0, Height - 27, Width - 4, 18);
+                pe.Graphics.DrawString("(作付)", _font3, brushBlack, addWorkerRect, format);
+            }
+            /*
+             * 勤務区分(早/遅)を描画
+             */
+            string shiftText = ShiftCode switch {
+                1 => "早",
+                2 => "遅",
+                _ => ""
+            };
+            if(!string.IsNullOrEmpty(shiftText)) {
+                Rectangle shiftRect = new(6, Height - 26, 16, 18);
+                pe.Graphics.DrawString(shiftText, _font2, brushRed, shiftRect, format);
+            }
+            /*
+             * 待機を描画
+             */
+            if(StandByFlag == true) {
+                Rectangle standByRect = new(20, Height - 27, Width - 4, 18);
+                pe.Graphics.DrawString("待", _font2, brushRed, standByRect, format);
+            }
+            /*
+             * 連絡事項がある場合、上部に赤い角丸の線を描画する
+             */
+            if(ContactInformationFlag == true) {
+                using(Pen pen = new(Color.Red, 6)) {
+                    // 線の両端を丸くする
+                    pen.StartCap = LineCap.Round;
+                    pen.EndCap = LineCap.Round;
+                    // アンチエイリアスを有効にする
+                    pe.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                    // 線の長さ
+                    int lineWidth = 30;
+                    // 中央位置を計算
+                    int startX = (ClientSize.Width - 3 - lineWidth) / 2;
+                    // 赤い横線を描画する
+                    pe.Graphics.DrawLine(pen, startX, 8, startX + lineWidth, 8);
+                }
+            }
+            /*
+             * メモがある場合、左上に青い球を描画する
+             */
+            if(SetMemoFlag == true) {
+                /*
+                 * 球の位置とサイズ
+                 * 左からの位置/上からの位置/球の幅/球の高さ
+                 */
+                Rectangle setMemoFlagRect = new(1, 1, 12, 12);
+                // アンチエイリアスを有効にする
+                pe.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                // 球のグラデーションを作成
+                using(GraphicsPath path = new()) {
+                    path.AddEllipse(setMemoFlagRect);
+                    using(PathGradientBrush brush = new(path)) {
+                        // 中央を明るい青色にする
+                        brush.CenterColor = Color.DeepSkyBlue;
+                        // 外周を濃い青色にする
+                        brush.SurroundColors = [Color.Blue];
+                        // 光の位置を左上にずらす
+                        brush.CenterPoint = new PointF(setMemoFlagRect.X + (setMemoFlagRect.Width * 0.3f), setMemoFlagRect.Y + (setMemoFlagRect.Height * 0.3f));
+                        // 球を描画
+                        pe.Graphics.FillEllipse(brush, setMemoFlagRect);
+                    }
+                }
+                // 球の外枠を描画
+                using(Pen pen = new(Color.DarkBlue, 1)) {
+                    pe.Graphics.DrawEllipse(pen, setMemoFlagRect);
+                }
+            }
+            /*
+             * 帰庫点呼
+             */
+            if(LastRollCallFlag == true) {
+                /*
+                 * 球の位置とサイズ
+                 * 左からの位置/上からの位置/球の幅/球の高さ
+                 */
+                Rectangle setMemoFlagRect = new(53, 1, 12, 12);
+                // アンチエイリアスを有効にする
+                pe.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                // 球のグラデーションを作成
+                using(GraphicsPath path = new()) {
+                    path.AddEllipse(setMemoFlagRect);
+                    using(PathGradientBrush brush = new(path)) {
+                        // 中央を明るい青色にする
+                        brush.CenterColor = Color.DarkGray;
+                        // 外周を濃い青色にする
+                        brush.SurroundColors = [Color.Black];
+                        // 光の位置を左上にずらす
+                        brush.CenterPoint = new PointF(setMemoFlagRect.X + (setMemoFlagRect.Width * 0.3f), setMemoFlagRect.Y + (setMemoFlagRect.Height * 0.3f));
+                        // 球を描画
+                        pe.Graphics.FillEllipse(brush, setMemoFlagRect);
+                    }
+                }
+                // 球の外枠を描画
+                using(Pen pen = new(Color.DarkBlue, 1)) {
+                    pe.Graphics.DrawEllipse(pen, setMemoFlagRect);
+                }
+            }
         }
 
         /// <summary>
@@ -614,30 +730,6 @@ namespace RisControls {
             }
         }
         /// <summary>
-        /// メモフラグを保持する
-        /// </summary>
-        [Browsable(false)]                                                              // プロパティウィンドウに表示しない
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
-        public bool? SetMemoFlag {
-            get => _setMemoFlag;
-            set {
-                _setMemoFlag = value;
-                Refresh();
-            }
-        }
-        /// <summary>
-        /// メモを保持する
-        /// </summary>
-        [Browsable(false)]                                                              // プロパティウィンドウに表示しない
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
-        public string? SetMemo {
-            get => _setMemo;
-            set {
-                _setMemo = value;
-                Refresh();
-            }
-        }
-        /// <summary>
         /// 番手コードを保持する
         /// 0:該当なし、1:早番、2:遅番
         /// </summary>
@@ -699,6 +791,30 @@ namespace RisControls {
             get => _faxTransmissionFlag;
             set {
                 _faxTransmissionFlag = value;
+                Refresh();
+            }
+        }
+        /// <summary>
+        /// メモフラグを保持する
+        /// </summary>
+        [Browsable(false)]                                                              // プロパティウィンドウに表示しない
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
+        public bool? SetMemoFlag {
+            get => _setMemoFlag;
+            set {
+                _setMemoFlag = value;
+                Refresh();
+            }
+        }
+        /// <summary>
+        /// メモを保持する
+        /// </summary>
+        [Browsable(false)]                                                              // プロパティウィンドウに表示しない
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
+        public string? SetMemo {
+            get => _setMemo;
+            set {
+                _setMemo = value;
                 Refresh();
             }
         }

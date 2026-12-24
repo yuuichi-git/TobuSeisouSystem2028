@@ -173,6 +173,25 @@ namespace RisControls {
                 pe.Graphics.DrawPath(borderPen, path);
             }
             /*
+             * 代番フラグ
+             * true:代番 false:代番解除
+             */
+            if(StaffProxyFlag == true) {
+                using(Pen pen = new(Color.LightGreen, 6)) {
+                    // 線の両端を丸くする
+                    pen.StartCap = LineCap.Round;
+                    pen.EndCap = LineCap.Round;
+                    // アンチエイリアスを有効にする
+                    pe.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                    // 線の長さ
+                    int lineWidth = 30;
+                    // 中央位置を計算
+                    int startX = (ClientSize.Width - 3 - lineWidth) / 2;
+                    // 赤い横線を描画する
+                    pe.Graphics.DrawLine(pen, startX, 8, startX + lineWidth, 8);
+                }
+            }
+            /*
              * 文字(DisplayName)を描画
              */
             Rectangle rectangle = new(0, 0, Width - 5, Height);
@@ -186,6 +205,36 @@ namespace RisControls {
                 SizeF markSize = pe.Graphics.MeasureString(mark, _fontOccupation);
                 using SolidBrush brushOccupation = new(Color.Blue);
                 pe.Graphics.DrawString(mark, _fontOccupation, brushOccupation, 6, Height - markSize.Height - 6);
+            }
+            /*
+             * 帰庫点呼
+             */
+            if(StaffRollCallFlag == false) {
+                /*
+                 * 球の位置とサイズ
+                 * 左からの位置/上からの位置/球の幅/球の高さ
+                 */
+                Rectangle setMemoFlagRect = new(53, 96, 12, 12);
+                // アンチエイリアスを有効にする
+                pe.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                // 球のグラデーションを作成
+                using(GraphicsPath path = new()) {
+                    path.AddEllipse(setMemoFlagRect);
+                    using(PathGradientBrush brush = new(path)) {
+                        // 中央を明るい青色にする
+                        brush.CenterColor = Color.LightPink;
+                        // 外周を濃い青色にする
+                        brush.SurroundColors = [Color.Red];
+                        // 光の位置を左上にずらす
+                        brush.CenterPoint = new PointF(setMemoFlagRect.X + (setMemoFlagRect.Width * 0.3f), setMemoFlagRect.Y + (setMemoFlagRect.Height * 0.3f));
+                        // 球を描画
+                        pe.Graphics.FillEllipse(brush, setMemoFlagRect);
+                    }
+                }
+                // 球の外枠を描画
+                using(Pen pen = new(Color.DarkBlue, 1)) {
+                    pe.Graphics.DrawEllipse(pen, setMemoFlagRect);
+                }
             }
         }
 
@@ -399,7 +448,7 @@ namespace RisControls {
              * 電話連絡・出勤確認
              */
             toolStripMenuItem04.Name = "ToolStripMenuItemStaffTelephoneMark";
-            toolStripMenuItem04_0.Name = "ToolStripMenuItemTelephoneMarkTrue";
+            toolStripMenuItem04_0.Name = "ToolStripMenuItemStaffTelephoneMarkTrue";
             toolStripMenuItem04_0.Click += this.ToolStripMenuItemClick!;
             toolStripMenuItem04.DropDownItems.Add(toolStripMenuItem04_0);
             contextMenuStrip.Items.Add(toolStripMenuItem04);
@@ -482,6 +531,11 @@ namespace RisControls {
             get => _staffRollCallFlag;
             set {
                 _staffRollCallFlag = value;
+                if(_staffRollCallFlag == true) {
+                    StaffRollCallYmdHms = DateTime.Now;                                 // 出勤点呼日時を退避
+                } else {
+                    StaffRollCallYmdHms = new(1900, 1, 1);                              // 初期化
+                }
                 Refresh();
             }
         }

@@ -41,10 +41,10 @@ namespace RisControls {
         [System.Runtime.InteropServices.DllImport("user32.dll")]
         private static extern IntPtr SendMessage(IntPtr hWnd, int msg, bool wParam, int lParam);
         private const int WM_SETREDRAW = 0x000B;
-
         /*
-         * プロパティ
+         * アクセサー
          */
+        private DetailBoxFlowLayoutPanel _detailBoxFlowLayoutPanel;
         private bool _mouseEnterFlag = false;           // マウスがSetControl上にあるかどうかのフラグ
         private string _detailBoxName;
 
@@ -78,9 +78,37 @@ namespace RisControls {
              */
             MouseEnter += OnMouseEnter!;
             MouseLeave += OnMouseLeave!;
-
             /*
-             * プロパティの設定
+             * DetailBoxFlowLayoutPanelを新規で配置する
+             */
+            _detailBoxFlowLayoutPanel = new();
+            _detailBoxFlowLayoutPanel.DetailBoxFlowLayoutPanel_ContextMenuStripOpened += ContextMenuStripOpened;
+            _detailBoxFlowLayoutPanel.DetailBoxFlowLayoutPanel_ToolStripMenuItemClick += ToolStripMenuItemClick;
+            _detailBoxFlowLayoutPanel.DetailBoxFlowLayoutPanel_MouseDown += OnMouseDown;
+            _detailBoxFlowLayoutPanel.DetailBoxFlowLayoutPanel_MouseClick += OnMouseClick;
+            _detailBoxFlowLayoutPanel.DetailBoxFlowLayoutPanel_MouseDoubleClick += OnMouseDoubleClick;
+            _detailBoxFlowLayoutPanel.DetailBoxFlowLayoutPanel_MouseEnter += OnMouseEnter;
+            _detailBoxFlowLayoutPanel.DetailBoxFlowLayoutPanel_MouseLeave += OnMouseLeave;
+            _detailBoxFlowLayoutPanel.DetailBoxFlowLayoutPanel_MouseMove += OnMouseMove;
+            _detailBoxFlowLayoutPanel.DetailBoxFlowLayoutPanel_MouseUp += OnMouseUp;
+            _detailBoxFlowLayoutPanel.DetailBoxFlowLayoutPanel_DragEnter += OnDragEnter;
+            _detailBoxFlowLayoutPanel.DetailBoxFlowLayoutPanel_DragOver += OnDragOver;
+            _detailBoxFlowLayoutPanel.DetailBoxFlowLayoutPanel_DragDrop += OnDragDrop;
+
+            _detailBoxFlowLayoutPanel.BackColor = Color.White;
+            _detailBoxFlowLayoutPanel.BorderStyle = BorderStyle.Fixed3D;
+            _detailBoxFlowLayoutPanel.Dock = DockStyle.Fill;
+            /*
+             * TableLayoutPanelの行の高さを設定する
+             * 0行目：ヘッダー（固定30px）
+             * 1行目：Label配置領域（UpdateHeightで変更）
+             */
+            TableLayoutPanelBase.RowStyles[0] = new RowStyle(SizeType.Absolute, 30F);
+            TableLayoutPanelBase.RowStyles[1] = new RowStyle(SizeType.Absolute, 30F);
+
+            TableLayoutPanelBase.Controls.Add(_detailBoxFlowLayoutPanel, 0, 1);
+            /*
+             * アクセサー
              */
             ClassificationCode = code;
             DetailBoxName = labelName;
@@ -92,7 +120,7 @@ namespace RisControls {
         /// </summary>
         /// <param name="control"></param>
         public void AddControl(Control control) {
-            DetailBoxFlowLayoutPanel1.Controls.Add(control);
+            DetailBoxFlowLayoutPanel.Controls.Add(control);
         }
 
         /// <summary>
@@ -102,7 +130,7 @@ namespace RisControls {
         /// <param name="listControl"></param>
         public void AddControl(List<Control> listControl) {
             foreach(Control control in listControl) {
-                DetailBoxFlowLayoutPanel1.Controls.Add(control);
+                DetailBoxFlowLayoutPanel.Controls.Add(control);
             }
         }
 
@@ -117,20 +145,104 @@ namespace RisControls {
                 ?? e.Data?.GetData(typeof(StaffLabel)) as Control;
         }
 
+        /*
+ * 高さ変更処理の再帰呼び出しを防止する
+ */
+        private bool _updateHeightFlag = false;
+
         /// <summary>
-        /// Label数によってHeightを変更する
+        /// Labelの折り返し後の配置位置からDetailBoxの高さを再計算する
         /// </summary>
         public void UpdateHeight() {
-            // DetailBoxFlowLayoutPanel1の再描画を行う
-            DetailBoxFlowLayoutPanel1.PerformLayout();
+            /*
+             * 高さ変更処理が再帰的に呼び出されることを防止する
+             */
+            if(_updateHeightFlag)
+                return;
 
-            int maxBottom = 0;
-            foreach(Control control in DetailBoxFlowLayoutPanel1.Controls) {
-                maxBottom = Math.Max(maxBottom, control.Bottom);
-            }
-            int newHeight = DetailBoxFlowLayoutPanel1.Top + maxBottom + 20;
-            if(Height != newHeight) {
-                Height = newHeight;
+            _updateHeightFlag = true;
+
+            try {
+                /*
+                 * Labelの配置を確定させる
+                 */
+                DetailBoxFlowLayoutPanel.PerformLayout();
+
+                /*
+                 * Drop用の最低高さ
+                 */
+                const int minimumDropHeight = 30;
+
+                /*
+                 * Labelの下余白
+                 */
+                const int bottomMargin = 5;
+
+                /*
+                 * 折り返し後のLabelの最下部を取得する
+                 */
+                int maxBottom = 0;
+
+                foreach(Control control in DetailBoxFlowLayoutPanel.Controls) {
+                    if(control.Visible) {
+                        maxBottom = Math.Max(maxBottom, control.Bottom);
+                    }
+                }
+
+                /*
+                 * Label配置領域に必要な高さを計算する
+                 */
+                int contentHeight = Math.Max(
+                    minimumDropHeight,
+                    maxBottom + bottomMargin
+                );
+
+                /*
+                 * ヘッダー行の高さ
+                 */
+                const int headerHeight = 30;
+
+                /*
+                 * TableLayoutPanelのレイアウトを一時停止する
+                 */
+                TableLayoutPanelBase.SuspendLayout();
+
+                try {
+                    /*
+                     * Label配置行の高さを更新する
+                     */
+                    RowStyle contentRow = TableLayoutPanelBase.RowStyles[1];
+
+                    if(contentRow.SizeType != SizeType.Absolute ||
+                       contentRow.Height != contentHeight) {
+                        contentRow.SizeType = SizeType.Absolute;
+                        contentRow.Height = contentHeight;
+                    }
+
+                    /*
+                     * DetailBox全体の高さを更新する
+                     */
+                    int newHeight = headerHeight
+                                  + contentHeight
+                                  + Padding.Vertical;
+
+                    if(Height != newHeight) {
+                        Height = newHeight;
+                    }
+                } finally {
+                    /*
+                     * TableLayoutPanelのレイアウトを再開する
+                     */
+                    TableLayoutPanelBase.ResumeLayout(true);
+                }
+
+                /*
+                 * DetailBox全体のレイアウトを更新する
+                 */
+                PerformLayout();
+
+            } finally {
+                _updateHeightFlag = false;
             }
         }
 
@@ -140,28 +252,29 @@ namespace RisControls {
         /// <returns>SetLabel/CarLabel/StaffLabel</returns>
         public List<Control> GetControls() {
             List<Control> listControl = new();
-            foreach(Control control in DetailBoxFlowLayoutPanel1.Controls) {
+            foreach(Control control in DetailBoxFlowLayoutPanel.Controls) {
                 listControl.Add(control);
             }
             return listControl;
         }
 
         /// <summary>
-        /// DetailBoxFlowLayoutPanel1に配置されているControlを全て解放する
+        /// DetailBoxFlowLayoutPanelに配置されているControlを全て解放する
         /// </summary>
         public void RemoveAllLabels() {
             // 描画停止
             SendMessage(Handle, WM_SETREDRAW, false, 0);
 
             try {
-                for(int i = DetailBoxFlowLayoutPanel1.Controls.Count - 1; 0 <= i; i--) {
-                    DetailBoxFlowLayoutPanel1.Controls[i].Dispose();
+                for(int i = DetailBoxFlowLayoutPanel.Controls.Count - 1; 0 <= i; i--) {
+                    DetailBoxFlowLayoutPanel.Controls[i].Dispose();
                 }
             } finally {
                 // 描画再開
                 SendMessage(Handle, WM_SETREDRAW, true, 0);
-                Invalidate();
-                Update();
+                //Invalidate();
+                //Update();
+                Refresh();
             }
         }
 
@@ -257,44 +370,20 @@ namespace RisControls {
                 /*
                  * SetControlからの移動
                  */
-                case SetControl dragSetControl:
-                    dragSetControl.Controls.Remove(dragControl);
-                    dragSetControl.MouseEnterFlag = false;
-
-                    AddControl(dragControl);
-                    DetailBoxFlowLayoutPanel1.AttachLabelEvents(dragControl);                       // Eventを作成
-                    /*
-                     * Dropされた情報を親Controlに渡す
-                     */
-                    DetailBox_DragDrop.Invoke(this, new CustumDragDropEventArgs(dragSetControl, (DetailBoxFlowLayoutPanel)sender, dragControl, null));
+                case SetControl setControl:
+                    DetailBox_DragDrop.Invoke(this, new CustumDragDropEventArgs(setControl, (DetailBoxFlowLayoutPanel)sender, dragControl, null));
                     break;
                 /*
                  * StockBoxからの移動
                  */
-                case StockBoxFlowLayoutPanel dragStockBoxFlowLayoutPanel:
-                    dragStockBoxFlowLayoutPanel.Controls.Remove(dragControl);
-                    dragStockBoxFlowLayoutPanel.Invalidate();
-
-                    AddControl(dragControl);
-                    DetailBoxFlowLayoutPanel1.AttachLabelEvents(dragControl);                       // Eventを作成
-                    /*
-                     * Dropされた情報を親Controlに渡す
-                     */
-                    DetailBox_DragDrop.Invoke(this, new CustumDragDropEventArgs(dragStockBoxFlowLayoutPanel, (DetailBoxFlowLayoutPanel)sender, dragControl, null));
+                case StockBoxFlowLayoutPanel stockBoxFlowLayoutPanel:
+                    DetailBox_DragDrop.Invoke(this, new CustumDragDropEventArgs(stockBoxFlowLayoutPanel, (DetailBoxFlowLayoutPanel)sender, dragControl, null));
                     break;
                 /*
                  * DetailBoxFlowLayoutPanelからの移動
                  */
-                case DetailBoxFlowLayoutPanel dragDetailBoxFlowLayoutPanel:
-                    dragDetailBoxFlowLayoutPanel.Controls.Remove(dragControl);
-                    dragDetailBoxFlowLayoutPanel.Invalidate();
-
-                    AddControl(dragControl);
-                    DetailBoxFlowLayoutPanel1.AttachLabelEvents(dragControl);                       // Eventを作成
-                    /*
-                     * Dropされた情報を親Controlに渡す
-                     */
-                    DetailBox_DragDrop.Invoke(this, new CustumDragDropEventArgs(dragDetailBoxFlowLayoutPanel, (DetailBoxFlowLayoutPanel)sender, dragControl, null));
+                case DetailBoxFlowLayoutPanel detailBoxFlowLayoutPanel:
+                    DetailBox_DragDrop.Invoke(this, new CustumDragDropEventArgs(detailBoxFlowLayoutPanel, (DetailBoxFlowLayoutPanel)sender, dragControl, null));
                     break;
 
                 default:
@@ -316,6 +405,12 @@ namespace RisControls {
         //
         //----------------------------------------------------------------------------------
 
+        [Browsable(false)]                                                              // プロパティウィンドウに表示しない
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
+        public DetailBoxFlowLayoutPanel DetailBoxFlowLayoutPanel {
+            get => _detailBoxFlowLayoutPanel;
+            set => _detailBoxFlowLayoutPanel = value;
+        }
         /// <summary>
         /// 
         /// </summary>
@@ -335,10 +430,10 @@ namespace RisControls {
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]       // デザイナーでのシリアル化を無効にする
         public int ClassificationCode {
             get {
-                return DetailBoxFlowLayoutPanel1.ClassificationCode;
+                return DetailBoxFlowLayoutPanel.ClassificationCode;
             }
             set {
-                DetailBoxFlowLayoutPanel1.ClassificationCode = value;
+                DetailBoxFlowLayoutPanel.ClassificationCode = value;
             }
         }
         /// <summary>

@@ -150,7 +150,7 @@ namespace RisControls {
             using(GraphicsPath path = new()) {                      // Labelのパスを作成
                 path.AddRoundedRectangle(rect, new Size(8, 8));
                 Pen borderPen = new(_dictionaryOtherCode[CarMaster.OtherCode], 2);
-                SolidBrush fillBrush = _mouseEnterFlag ? new(Color.LightBlue) : _dictionaryManagedSpaceCode[CarMaster.GarageCode];
+                SolidBrush fillBrush = _mouseEnterFlag ? new(Color.LightBlue) : _dictionaryManagedSpaceCode[CarGarageCode ?? 0];
                 pe.Graphics.FillPath(fillBrush, path);
                 pe.Graphics.DrawPath(borderPen, path);
             }
@@ -163,6 +163,55 @@ namespace RisControls {
                           $"{CarMaster.RegistrationNumber3}{CarMaster.RegistrationNumber4}\r\n" +
                           $"{CarMaster.DisguiseKind1}{(CarMaster.DoorNumber != 0 ? CarMaster.DoorNumber : " ")}\r\n ";
             pe.Graphics.DrawString(text, _font, brush, rectangle, _stringFormat);
+            /*
+             * 代車フラグ
+             * true:代車 false:本番車
+             */
+            if(CarProxyFlag == true) {
+                using(Pen pen = new(Color.LightGreen, 6)) {
+                    // 線の両端を丸くする
+                    pen.StartCap = LineCap.Round;
+                    pen.EndCap = LineCap.Round;
+                    // アンチエイリアスを有効にする
+                    pe.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                    // 線の長さ
+                    int lineWidth = 30;
+                    // 中央位置を計算
+                    int startX = (ClientSize.Width - 3 - lineWidth) / 2;
+                    // 赤い横線を描画する
+                    pe.Graphics.DrawLine(pen, startX, 8, startX + lineWidth, 8);
+                }
+            }
+            /*
+             * メモがある場合、左上に青い球を描画する
+             */
+            if(CarMemoFlag == true) {
+                /*
+                 * 球の位置とサイズ
+                 * 左からの位置/上からの位置/球の幅/球の高さ
+                 */
+                Rectangle carMemoFlagRect = new(1, 1, 12, 12);
+                // アンチエイリアスを有効にする
+                pe.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                // 球のグラデーションを作成
+                using(GraphicsPath path = new()) {
+                    path.AddEllipse(carMemoFlagRect);
+                    using(PathGradientBrush carBrush = new(path)) {
+                        // 中央を明るい青色にする
+                        carBrush.CenterColor = Color.DeepSkyBlue;
+                        // 外周を濃い青色にする
+                        carBrush.SurroundColors = [Color.Blue];
+                        // 光の位置を左上にずらす
+                        carBrush.CenterPoint = new PointF(carMemoFlagRect.X + (carMemoFlagRect.Width * 0.3f), carMemoFlagRect.Y + (carMemoFlagRect.Height * 0.3f));
+                        // 球を描画
+                        pe.Graphics.FillEllipse(carBrush, carMemoFlagRect);
+                    }
+                }
+                // 球の外枠を描画
+                using(Pen pen = new(Color.DarkBlue, 1)) {
+                    pe.Graphics.DrawEllipse(pen, carMemoFlagRect);
+                }
+            }
         }
 
         /// <summary>
@@ -349,7 +398,7 @@ namespace RisControls {
             toolStripMenuItem01.DropDownItems.Add(toolStripMenuItem01_1);
             contextMenuStrip.Items.Add(toolStripMenuItem01);
             /*
-             * 代番処理
+             * 代車処理
              */
             toolStripMenuItem02.Name = "ToolStripMenuItemCarProxy";
             toolStripMenuItem02_0.Name = "ToolStripMenuItemCarProxyTrue";

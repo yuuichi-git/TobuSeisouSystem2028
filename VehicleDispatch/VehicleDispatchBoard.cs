@@ -24,7 +24,7 @@ namespace VehicleDispatch {
          */
         private Form _parentForm;
         private RsScreenForm _rsScreenForm = new();
-        private DetailBoxBase _detailBoxBase = new();
+        private DetailBoxBase _detailBoxBase;
         private StockBox? _stockBoxs = null;
         /*
          * Entity
@@ -318,6 +318,7 @@ namespace VehicleDispatch {
             /*
              * DetailBoxBaseをPanel2に配置する
              */
+            _detailBoxBase = new();
             _detailBoxBase.DetailBoxBase_ContextMenuStripOpened += ContextMenuStripOpened!;
             _detailBoxBase.DetailBoxBase_ToolStripMenuItemClick += ToolStripMenuItemClick!;
             _detailBoxBase.DetailBoxBase_MouseClick += OnMouseClick!;
@@ -589,10 +590,6 @@ namespace VehicleDispatch {
         /// VehicleDispatchDetailのリストを作成する
         /// </summary>
         /// <returns>List VehicleDispatchDetail</returns>
-        /// <summary>
-        /// VehicleDispatchDetailのリストを作成する
-        /// </summary>
-        /// <returns>List VehicleDispatchDetail</returns>
         private List<VehicleDispatchDetail> CreateVehicleDispatchDetail() {
             List<VehicleDispatchDetail> listVehicleDispatchDetail = new();
             /*
@@ -799,7 +796,6 @@ namespace VehicleDispatch {
                             break;
                     }
                     break;
-
                 case "ToolStripMenuItemExit":
                     Close();
                     break;
@@ -846,7 +842,7 @@ namespace VehicleDispatch {
                     /*
                      * クリックされたSetControlを取得する
                      */
-                    if(((ToolStripMenuItem)sender).Owner is ContextMenuStrip contextMenuStrip && contextMenuStrip.SourceControl is SetControl setControl) {
+                    if(GetSourceControl<SetControl>(sender) is SetControl setControl) {
                         /*
                          * SetControlのアクセサーを取得する
                          */
@@ -867,11 +863,125 @@ namespace VehicleDispatch {
                 // SetLabel
                 //
                 //----------------------------------------------------------------------------------
+                case "ToolStripMenuItemSetOperationTrue": {
+                    /*
+                     * OperationFlagをTrueに変更する
+                     */
+                    await UpdateLabelProperty<SetLabel>(sender, setLabel => setLabel.OperationFlag = true);
+                    break;
+                }
+                case "ToolStripMenuItemSetOperationFalse": {
+                    /*
+                     * OperationFlagをFalseに変更する
+                     */
+                    await UpdateLabelProperty<SetLabel>(sender, setLabel => setLabel.OperationFlag = false);
+                    break;
+                }
+                case "ToolStripMenuItemSetWarehouseAdachi": {
+                    /*
+                     * 管理地を足立本社へ変更する
+                     */
+                    await UpdateLabelProperty<SetLabel>(sender, setLabel => setLabel.ManagedSpaceCode = 1);
+                    break;
+                }
+                case "ToolStripMenuItemSetWarehouseMisato": {
+                    /*
+                     * 管理地を三郷車庫へ変更する
+                     */
+                    await UpdateLabelProperty<SetLabel>(sender, setLabel => setLabel.ManagedSpaceCode = 2);
+                    break;
+                }
+                case "ToolStripMenuItemClassificationYOUJYOU": {
+                    /*
+                     * 雇上契約へ変更する
+                     */
+                    await UpdateLabelProperty<SetLabel>(sender, setLabel => setLabel.ClassificationCode = 10);
+                    break;
+                }
+                case "ToolStripMenuItemClassificationKUKEI": {
+                    /*
+                     * 区契約へ変更する
+                     */
+                    await UpdateLabelProperty<SetLabel>(sender, setLabel => setLabel.ClassificationCode = 11);
+                    break;
+                }
+                case "ToolStripMenuItemAddWorkerTrue": {
+                    /*
+                     * 作業員付き
+                     */
+                    await UpdateLabelProperty<SetLabel>(sender, setLabel => setLabel.AddWorkerFlag = true);
+                    break;
+                }
+                case "ToolStripMenuItemAddWorkerFalse": {
+                    /*
+                     * 作業員なし
+                     */
+                    await UpdateLabelProperty<SetLabel>(sender, setLabel => setLabel.AddWorkerFlag = false);
+                    break;
+                }
+                case "ToolStripMenuItemShiftFirst": {
+                    /*
+                     * 早番
+                     */
+                    await UpdateLabelProperty<SetLabel>(sender, setLabel => setLabel.ShiftCode = 1);
+                    break;
+                }
+                case "ToolStripMenuItemShiftLater": {
+                    /*
+                     * 遅番
+                     */
+                    await UpdateLabelProperty<SetLabel>(sender, setLabel => setLabel.ShiftCode = 2);
+                    break;
+                }
+                case "ToolStripMenuItemShiftNone": {
+                    /*
+                     * 番手なし
+                     */
+                    await UpdateLabelProperty<SetLabel>(sender, setLabel => setLabel.ShiftCode = 0);
+                    break;
+                }
+                case "ToolStripMenuItemStandByTrue": {
+                    /*
+                     * 待機あり
+                     */
+                    await UpdateLabelProperty<SetLabel>(sender, setLabel => setLabel.StandByFlag = true);
+                    break;
+                }
+                case "ToolStripMenuItemStandByFalse": {
+                    /*
+                     * 待機なし
+                     */
+                    await UpdateLabelProperty<SetLabel>(sender, setLabel => setLabel.StandByFlag = false);
+                    break;
+                }
+                case "ToolStripMenuItemContactInformationTrue": {
+                    /*
+                     * 注意事項あり
+                     */
+                    await UpdateLabelProperty<SetLabel>(sender, setLabel => setLabel.ContactInformationFlag = true);
+                    break;
+                }
+                case "ToolStripMenuItemContactInformationFalse": {
+                    /*
+                     * 注意事項なし
+                     */
+                    await UpdateLabelProperty<SetLabel>(sender, setLabel => setLabel.ContactInformationFlag = false);
+                    break;
+                }
+                case "ToolStripMenuItemSetMemo": {
+                    /*
+                     * メモを作成・編集する
+                     * Memo編集Formを開く
+                     */
+
+
+                    break;
+                }
                 case "ToolStripMenuItemSetProperty": {
                     /*
                      * クリックされたSetLabelを取得する
                      */
-                    if(((ToolStripMenuItem)sender).Owner is ContextMenuStrip contextMenuStrip && contextMenuStrip.SourceControl is SetLabel setLabel) {
+                    if(GetSourceControl<SetLabel>(sender) is SetLabel setLabel) {
                         /*
                          * SetLabelのアクセサーを取得する
                          */
@@ -892,12 +1002,48 @@ namespace VehicleDispatch {
                 // CarLabel
                 //
                 //----------------------------------------------------------------------------------
+                case "ToolStripMenuItemCarWarehouseAdachi": {
+                    /*
+                     * 管理地を足立本社へ変更する
+                     */
+                    await UpdateLabelProperty<CarLabel>(sender, carLabel => carLabel.CarGarageCode = 1);
+                    break;
+                }
+                case "ToolStripMenuItemCarWarehouseMisato": {
+                    /*
+                     * 管理地を三郷車庫へ変更する
+                     */
+                    await UpdateLabelProperty<CarLabel>(sender, carLabel => carLabel.CarGarageCode = 2);
+                    break;
+                }
+                case "ToolStripMenuItemCarProxyTrue": {
+                    /*
+                     * 代車に変更する
+                     */
+                    await UpdateLabelProperty<CarLabel>(sender, carLabel => carLabel.CarProxyFlag = true);
+                    break;
+                }
+                case "ToolStripMenuItemCarProxyFalse": {
+                    /*
+                     * 代車を解除する
+                     */
+                    await UpdateLabelProperty<CarLabel>(sender, carLabel => carLabel.CarProxyFlag = false);
+                    break;
+                }
+                case "ToolStripMenuItemCarMemo": {
+                    /*
+                     * メモを作成・編集する
+                     * Memo編集Formを開く
+                     */
+
+
+                    break;
+                }
                 case "ToolStripMenuItemCarProperty": {
                     /*
                      * クリックされたCarLabelを取得する
                      */
-                    if(((ToolStripMenuItem)sender).Owner is ContextMenuStrip contextMenuStrip &&
-                       contextMenuStrip.SourceControl is CarLabel carLabel) {
+                    if(GetSourceControl<CarLabel>(sender) is CarLabel carLabel) {
                         /*
                          * CarLabelのアクセサーを取得する
                          */
@@ -918,11 +1064,62 @@ namespace VehicleDispatch {
                 // StaffLabel
                 //
                 //----------------------------------------------------------------------------------
+                case "ToolStripMenuItemStaffProxyTrue": {
+                    /*
+                     * 代番に変更する
+                     */
+                    await UpdateLabelProperty<StaffLabel>(sender, staffLabel => staffLabel.StaffProxyFlag = true);
+                    break;
+                }
+                case "ToolStripMenuItemStaffProxyFalse": {
+                    /*
+                     * 代番を解除する
+                     */
+                    await UpdateLabelProperty<StaffLabel>(sender, staffLabel => staffLabel.StaffProxyFlag = false);
+                    break;
+                }
+                case "ToolStripMenuItemStaffOccupation10": {
+                    /*
+                     * 運転手(運転手料金)に変更する
+                     */
+                    await UpdateLabelProperty<StaffLabel>(sender, staffLabel => staffLabel.StaffOccupation = 10);
+                    break;
+                }
+                case "ToolStripMenuItemStaffOccupation11": {
+                    /*
+                     * 作業員(作業員料金)に変更する
+                     */
+                    await UpdateLabelProperty<StaffLabel>(sender, staffLabel => staffLabel.StaffOccupation = 11);
+                    break;
+                }
+                case "ToolStripMenuItemStaffTelephoneMarkTrue": {
+                    /*
+                     * 電話連絡・出勤確認 処理済
+                     */
+                    await UpdateLabelProperty<StaffLabel>(sender, staffLabel => staffLabel.StaffRollCallFlag = true);
+                    break;
+                }
+                case "ToolStripMenuItemStaffTelephoneMarkFalse": {
+                    /*
+                     * 電話連絡・出勤確認　未処理
+                     */
+                    await UpdateLabelProperty<StaffLabel>(sender, staffLabel => staffLabel.StaffRollCallFlag = false);
+                    break;
+                }
+                case "ToolStripMenuItemStaffMemo": {
+                    /*
+                     * メモを作成・編集する
+                     * Memo編集Formを開く
+                     */
+
+
+                    break;
+                }
                 case "ToolStripMenuItemStaffProperty": {
                     /*
                      * クリックされたStaffLabelを取得する
                      */
-                    if(((ToolStripMenuItem)sender).Owner is ContextMenuStrip contextMenuStrip && contextMenuStrip.SourceControl is StaffLabel staffLabel) {
+                    if(GetSourceControl<StaffLabel>(sender) is StaffLabel staffLabel) {
                         /*
                          * StaffLabelのアクセサーを取得する
                          */
@@ -942,11 +1139,11 @@ namespace VehicleDispatch {
         }
 
         /// <summary>
-        /// 
+        /// マウスクリック処理
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMouseClick(object sender, MouseEventArgs e) {
+        private async void OnMouseClick(object sender, MouseEventArgs e) {
             switch(sender) {
                 case SetControl setControl:
                     MessageBox.Show("SetControl-OnMouseClick");
@@ -958,7 +1155,34 @@ namespace VehicleDispatch {
                     MessageBox.Show("CarLabel-OnMouseClick");
                     break;
                 case StaffLabel staffLabel:
-                    MessageBox.Show("StaffLabel-OnMouseClick");
+                    /*
+                     * 出勤時の点呼処理
+                     * Ctrl＋左クリックされた場合
+                     */
+                    if(e.Button == MouseButtons.Left && Control.ModifierKeys == Keys.Control) {
+                        /*
+                         * StaffRollCallFlagがTrueの場合は確認する
+                         */
+                        if(staffLabel.StaffRollCallFlag == true) {
+                            switch(MessageBox.Show("出勤時の点呼を取り消しますか？", "点呼取消確認", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2)) {
+                                case DialogResult.Yes:
+                                    /*
+                                     * StaffRollCallFlagをFalseに変更してDB保存する
+                                     */
+                                    await UpdateLabelProperty<StaffLabel>(sender, staffLabel => staffLabel.StaffRollCallFlag = false);
+                                    break;
+
+                                case DialogResult.No:
+                                    //「いいえ」の場合は変更しない
+                                    break;
+                            }
+                        } else {
+                            /*
+                             * StaffRollCallFlagをTrueに変更してDB保存する
+                             */
+                            await UpdateLabelProperty<StaffLabel>(sender, staffLabel => staffLabel.StaffRollCallFlag = true);
+                        }
+                    }
                     break;
             }
         }
@@ -1439,7 +1663,7 @@ namespace VehicleDispatch {
                     entity.Id = setControl.VehicleDispatchDetail?.Id;
                     entity.CellNumber = setControl.SetControlIndex;
                     entity.OperationDate = setControl.VehicleDispatchDetail!.OperationDate;
-                    entity.OperationFlag = setControl.VehicleDispatchDetail!.OperationFlag;
+                    entity.OperationFlag = setLabel?.OperationFlag ?? false;
                     entity.VehicleDispatchFlag = setLabel is not null;                                                                          // 2026-12-20 VehicleDispatchFlag → SetLabelが true:存在する false:存在しない
                     entity.PurposeFlag = setControl.VehicleDispatchDetail!.PurposeFlag;
                     /*
@@ -1652,6 +1876,40 @@ namespace VehicleDispatch {
         // DB
         //
         //----------------------------------------------------------------------------------
+
+        /// <summary>
+        /// SetControlのVehicleDispatchDetailを更新する
+        /// </summary>
+        /// <param name="setControl">更新対象SetControl</param>
+        private async Task SaveSetControlVehicleDispatchDetail(SetControl setControl) {
+            /*
+             * 画面上の最新状態からVehicleDispatchDetailを作成する
+             */
+            VehicleDispatchDetail displayEntity = CreateVehicleDispatchDetail(setControl.SetControlIndex);
+
+            /*
+             * DB更新
+             */
+            using AppDbContext db = new();
+
+            VehicleDispatchDetail dbEntity = await StageVehicleDispatchDetail(db, displayEntity);
+
+            /*
+             * DBへ反映する
+             */
+            await db.SaveChangesAsync();
+
+            /*
+             * DBで生成された最新のRowVersionを取得する
+             */
+            displayEntity.RowVersion = dbEntity.RowVersion!.ToArray();
+
+            /*
+             * 最新のEntityをSetControlに保持する
+             */
+            setControl.VehicleDispatchDetail = displayEntity;
+        }
+
         /// <summary>
         /// VehicleDispatchDetail DELETE(物理削除)
         /// OperationDateのレコードを全件削除する
@@ -1789,6 +2047,128 @@ namespace VehicleDispatch {
              */
             if(entities.Count > 0) {
                 db.VehicleDispatchDetailBox.RemoveRange(entities);
+            }
+        }
+
+        /// <summary>
+        /// ContextMenuStripから対象Controlを取得する
+        /// </summary>
+        /// <typeparam name="T">取得するControlの型</typeparam>
+        /// <param name="sender">ToolStripMenuItem</param>
+        /// <returns>対象Control/Null</returns>
+        private static T? GetSourceControl<T>(object? sender) where T : Control {
+            /*
+             * ToolStripMenuItemを取得する
+             */
+            if(sender is not ToolStripMenuItem menuItem) {
+                return null;
+            }
+            /*
+             * 所属するToolStripを取得する
+             */
+            ToolStrip? toolStrip = menuItem.GetCurrentParent();
+            /*
+             * サブメニューを含めてContextMenuStripを検索する
+             */
+            while(toolStrip is ToolStripDropDown dropDown) {
+                /*
+                 * ContextMenuStripが見つかった場合
+                 */
+                if(dropDown is ContextMenuStrip contextMenuStrip) {
+                    return contextMenuStrip.SourceControl as T;
+                }
+                /*
+                 * 親のToolStripMenuItemを取得する
+                 */
+                toolStrip = dropDown.OwnerItem?.GetCurrentParent();
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// 親Controlから指定した型のControlを取得する
+        /// </summary>
+        /// <typeparam name="T">取得するControlの型</typeparam>
+        /// <param name="control">検索元Control</param>
+        /// <returns>対象Control/Null</returns>
+        private static T? GetParentControl<T>(Control control) where T : Control {
+            /*
+             * 親Controlを取得する
+             */
+            Control? parent = control.Parent;
+            /*
+             * 親Controlを順番に検索する
+             */
+            while(parent is not null) {
+                /*
+                 * 指定した型のControlが見つかった場合
+                 */
+                if(parent is T target) {
+                    return target;
+                }
+                /*
+                 * さらに上位の親Controlを取得する
+                 */
+                parent = parent.Parent;
+            }
+            /*
+             * 対象Controlが見つからなかった場合
+             */
+            return null;
+        }
+
+        /// <summary>
+        /// Labelのプロパティを変更し、VehicleDispatchDetailを更新する
+        /// </summary>
+        /// <typeparam name="T">対象Labelの型</typeparam>
+        /// <param name="sender">ToolStripMenuItem</param>
+        /// <param name="updateAction">プロパティ変更処理</param>
+        private async Task UpdateLabelProperty<T>(object sender, Action<T> updateAction) where T : Control {
+            /*
+             * ContextMenuStripまたは直接クリックされたLabelを取得する
+             */
+            T? label = sender switch {
+                T control => control,
+                ToolStripMenuItem => GetSourceControl<T>(sender),
+                _ => null
+            };
+
+            if(label is null)
+                return;
+
+            try {
+                /*
+                 * 親SetControlを取得する
+                 */
+                SetControl setControl = GetParentControl<SetControl>(label) ?? throw new InvalidOperationException("SetControlが取得できません。");
+                /*
+                 * Labelのプロパティを変更する
+                 */
+                updateAction(label);
+                /*
+                 * VehicleDispatchDetail UPDATE
+                 */
+                await SaveSetControlVehicleDispatchDetail(setControl);
+                /*
+                 * Labelを再描画する
+                 */
+                label.Invalidate();
+
+            } catch(DbUpdateConcurrencyException ex) {
+                /*
+                 * RowVersion競合
+                 */
+                Debug.WriteLine(ex);
+                MessageBox.Show("他のユーザーによって配車データが更新されています。\r\n最新の配車データを再読み込みします。", "同時更新エラー", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ReloadVehicleDispatchBoard();
+
+            } catch(Exception ex) {
+                /*
+                 * その他のエラー
+                 */
+                Debug.WriteLine(ex);
+                MessageBox.Show(ex.ToString(), "DB更新エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                ReloadVehicleDispatchBoard();
             }
         }
     }

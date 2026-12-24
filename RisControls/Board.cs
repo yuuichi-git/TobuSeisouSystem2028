@@ -536,11 +536,13 @@ namespace RisControls {
                     setControl.Controls.Remove(dragControl);
                     //setControl.MouseEnterFlag = false;
                     setControl.Invalidate();
+                    setControl.DetachLabelEvents(dragControl);                                                      // Eventを削除
 
+                    ((SetControl)sender).AttachLabelEvents(dragControl);                                            // Eventを作成
                     ((SetControl)sender).Controls.Add(dragControl, e.CellPoint!.Value.X, e.CellPoint!.Value.Y);     // Controlを移動
                     ((SetControl)sender).VehicleDispatchFlag = ((SetControl)sender).GetSetLabel() is not null;      // True:配車割当あり False:配車割当なし
                     ((SetControl)sender).Invalidate();                                                              // 再描画
-                    ((SetControl)sender).AttachLabelEvents(dragControl);                                            // Eventを作成
+
                     /*
                      * Dropされた情報を親Controlに渡す
                      */
@@ -552,11 +554,12 @@ namespace RisControls {
                 case StockBoxFlowLayoutPanel stockBoxFlowLayoutPanel:
                     stockBoxFlowLayoutPanel.Controls.Remove(dragControl);
                     stockBoxFlowLayoutPanel.Invalidate();                                                           // 再描画
+                    stockBoxFlowLayoutPanel.DetachLabelEvents(dragControl);                                         // Eventを削除
 
+                    ((SetControl)sender).AttachLabelEvents(dragControl);                                            // Eventを削除
                     ((SetControl)sender).Controls.Add(dragControl, e.CellPoint!.Value.X, e.CellPoint!.Value.Y);     // Controlを移動
                     ((SetControl)sender).VehicleDispatchFlag = ((SetControl)sender).GetSetLabel() is not null;      // True:配車割当あり False:配車割当なし
                     ((SetControl)sender).Invalidate();
-                    ((SetControl)sender).AttachLabelEvents(dragControl);                                            // Eventを作成
                     /*
                      * DropされたSetControlの情報を親Controlに渡す
                      */
@@ -566,13 +569,35 @@ namespace RisControls {
                  * DetailBoxFlowLayoutPanelからの移動
                  */
                 case DetailBoxFlowLayoutPanel detailBoxFlowLayoutPanel:
+                    /*
+                     * 移動元からControlを削除する
+                     */
                     detailBoxFlowLayoutPanel.Controls.Remove(dragControl);
-                    detailBoxFlowLayoutPanel.Invalidate();                                                          // 再描画
-
-                    ((SetControl)sender).Controls.Add(dragControl, e.CellPoint!.Value.X, e.CellPoint!.Value.Y);     // Controlを移動
-                    ((SetControl)sender).VehicleDispatchFlag = ((SetControl)sender).GetSetLabel() is not null;      // True:配車割当あり False:配車割当なし
-                    ((SetControl)sender).Invalidate();
-                    ((SetControl)sender).AttachLabelEvents(dragControl);                                            // Eventを作成
+                    detailBoxFlowLayoutPanel.Invalidate(); // 再描画
+                    /*
+                     * DetailBoxBaseに登録されているEventを解除する
+                     *
+                     */
+                    Control? parent = detailBoxFlowLayoutPanel.Parent;
+                    while(parent is not null && parent is not DetailBoxBase) {
+                        parent = parent.Parent;
+                    }
+                    if(parent is DetailBoxBase detailBoxBase) {
+                        detailBoxBase.DetachLabelEvents(dragControl);
+                    }
+                    /*
+                     * 移動先のSetControlにEventを登録する
+                     */
+                    ((SetControl)sender).AttachLabelEvents(dragControl); // Eventを作成
+                    /*
+                     * Controlを移動する
+                     */
+                    ((SetControl)sender).Controls.Add(dragControl, e.CellPoint!.Value.X, e.CellPoint!.Value.Y);
+                    /*
+                     * 配車状態を更新する
+                     */
+                    ((SetControl)sender).VehicleDispatchFlag = ((SetControl)sender).GetSetLabel() is not null;
+                    ((SetControl)sender).Invalidate(); // 再描画
                     /*
                      * DropされたSetControlの情報を親Controlに渡す
                      */
