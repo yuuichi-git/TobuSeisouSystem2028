@@ -21,9 +21,9 @@ namespace Entity {
         private DateTime _expirationDate;
         private string _licenseCondition;
         private string _licenseNumber;
-        private DateTime _getDate1;
-        private DateTime _getDate2;
-        private DateTime _getDate3;
+        private DateTime? _getDate1;
+        private DateTime? _getDate2;
+        private DateTime? _getDate3;
         private byte[] _pictureHead;
         private byte[] _pictureTail;
         private bool _large;
@@ -42,14 +42,11 @@ namespace Entity {
         private bool _traction;
         private string _insertPcName;
         private DateTime _insertYmdHms;
-        private string _updatePcName;
-        private DateTime _updateYmdHms;
-        private string _deletePcName;
-        private DateTime _deleteYmdHms;
+        private string? _updatePcName;
+        private DateTime? _updateYmdHms;
+        private string? _deletePcName;
+        private DateTime? _deleteYmdHms;
         private bool _deleteFlag;
-
-        private int _unionCode;                 // 2026-01-04追加
-        private bool _retirementFlag;           // 2026-01-04追加
 
         /// <summary>
         /// コンストラクター
@@ -90,9 +87,6 @@ namespace Entity {
             _deletePcName = string.Empty;
             _deleteYmdHms = _defaultDateTime;
             _deleteFlag = false;
-
-            _unionCode = 0;
-            _retirementFlag = false;
         }
 
         /// <summary>
@@ -161,21 +155,21 @@ namespace Entity {
         /// <summary>
         /// 二小原取得日
         /// </summary>
-        public DateTime GetDate1 {
+        public DateTime? GetDate1 {
             get => _getDate1;
             set => _getDate1 = value;
         }
         /// <summary>
         /// 他取得日
         /// </summary>
-        public DateTime GetDate2 {
+        public DateTime? GetDate2 {
             get => _getDate2;
             set => _getDate2 = value;
         }
         /// <summary>
         /// 二種取得日
         /// </summary>
-        public DateTime GetDate3 {
+        public DateTime? GetDate3 {
             get => _getDate3;
             set => _getDate3 = value;
         }
@@ -299,39 +293,25 @@ namespace Entity {
             get => _insertYmdHms;
             set => _insertYmdHms = value;
         }
-        public string UpdatePcName {
+        public string? UpdatePcName {
             get => _updatePcName;
             set => _updatePcName = value;
         }
-        public DateTime UpdateYmdHms {
+        public DateTime? UpdateYmdHms {
             get => _updateYmdHms;
             set => _updateYmdHms = value;
         }
-        public string DeletePcName {
+        public string? DeletePcName {
             get => _deletePcName;
             set => _deletePcName = value;
         }
-        public DateTime DeleteYmdHms {
+        public DateTime? DeleteYmdHms {
             get => _deleteYmdHms;
             set => _deleteYmdHms = value;
         }
         public bool DeleteFlag {
             get => _deleteFlag;
             set => _deleteFlag = value;
-        }
-        /// <summary>
-        /// 組合コード
-        /// </summary>
-        public int UnionCode {
-            get => this._unionCode;
-            set => this._unionCode = value;
-        }
-        /// <summary>
-        /// 退職フラグ
-        /// </summary>
-        public bool RetirementFlag {
-            get => this._retirementFlag;
-            set => this._retirementFlag = value;
         }
     }
 }

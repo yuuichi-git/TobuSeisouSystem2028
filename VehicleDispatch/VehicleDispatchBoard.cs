@@ -9,9 +9,13 @@ using Dao;
 
 using Entity;
 
+using License;
+
 using Microsoft.EntityFrameworkCore;
 
 using RisControls;
+
+using RollCall;
 
 using StockBoxs;
 
@@ -23,9 +27,9 @@ namespace VehicleDispatch {
          * 参照
          */
         private Form _parentForm;
-        private RsScreenForm _rsScreenForm = new();
+        private RsScreenForm _rsScreenForm;
         private DetailBoxBase _detailBoxBase;
-        private StockBox? _stockBoxs = null;
+        private StockBox? _stockBoxs;
         /*
          * Entity
          */
@@ -64,6 +68,9 @@ namespace VehicleDispatch {
              * 参照
              */
             _parentForm = parentForm;
+            _rsScreenForm = new();
+            _detailBoxBase = new();
+            _stockBoxs = null;
             /*
              * Event
              * 配下のSetControlのイベントをBoardで受け取るため、Boardのイベントを登録する
@@ -318,7 +325,6 @@ namespace VehicleDispatch {
             /*
              * DetailBoxBaseをPanel2に配置する
              */
-            _detailBoxBase = new();
             _detailBoxBase.DetailBoxBase_ContextMenuStripOpened += ContextMenuStripOpened!;
             _detailBoxBase.DetailBoxBase_ToolStripMenuItemClick += ToolStripMenuItemClick!;
             _detailBoxBase.DetailBoxBase_MouseClick += OnMouseClick!;
@@ -970,11 +976,23 @@ namespace VehicleDispatch {
                 }
                 case "ToolStripMenuItemSetMemo": {
                     /*
-                     * メモを作成・編集する
-                     * Memo編集Formを開く
+                     * クリックされたSetLabelを取得する
                      */
-
-
+                    if(GetSourceControl<SetLabel>(sender) is SetLabel setLabel) {
+                        /*
+                         * Memoフォームを開く
+                         */
+                        using Memo memoForm = new(setLabel.SetMemo);
+                        if(memoForm.ShowDialog(this) == DialogResult.OK) {
+                            /*
+                             * メモをDBへ更新する
+                             */
+                            await UpdateLabelProperty<SetLabel>(setLabel, label => {
+                                label.SetMemoFlag = !string.IsNullOrEmpty(memoForm.MemoText);
+                                label.SetMemo = memoForm.MemoText;
+                            });
+                        }
+                    }
                     break;
                 }
                 case "ToolStripMenuItemSetProperty": {
@@ -1032,11 +1050,23 @@ namespace VehicleDispatch {
                 }
                 case "ToolStripMenuItemCarMemo": {
                     /*
-                     * メモを作成・編集する
-                     * Memo編集Formを開く
+                     * クリックされたCarLabelを取得する
                      */
-
-
+                    if(GetSourceControl<CarLabel>(sender) is CarLabel carLabel) {
+                        /*
+                         * Memoフォームを開く
+                         */
+                        using Memo memoForm = new(carLabel.CarMemo);
+                        if(memoForm.ShowDialog(this) == DialogResult.OK) {
+                            /*
+                             * メモをDBへ更新する
+                             */
+                            await UpdateLabelProperty<CarLabel>(carLabel, label => {
+                                label.CarMemoFlag = !string.IsNullOrEmpty(memoForm.MemoText);
+                                label.CarMemo = memoForm.MemoText;
+                            });
+                        }
+                    }
                     break;
                 }
                 case "ToolStripMenuItemCarProperty": {
@@ -1064,6 +1094,21 @@ namespace VehicleDispatch {
                 // StaffLabel
                 //
                 //----------------------------------------------------------------------------------
+                case "ToolStripMenuItemStaffLicense": {
+                    /*
+                     * クリックされたStaffLabelを取得する
+                     */
+                    if(GetSourceControl<StaffLabel>(sender) is StaffLabel staffLabel) {
+                        /*
+                         * Memoフォームを開く
+                         */
+                        using LicenseCardView licenseCardView = new(false, staffLabel.StaffMaster!.StaffCode);
+                        if(licenseCardView.ShowDialog(this) == DialogResult.OK) {
+
+                        }
+                    }
+                    break;
+                }
                 case "ToolStripMenuItemStaffProxyTrue": {
                     /*
                      * 代番に変更する
@@ -1108,11 +1153,23 @@ namespace VehicleDispatch {
                 }
                 case "ToolStripMenuItemStaffMemo": {
                     /*
-                     * メモを作成・編集する
-                     * Memo編集Formを開く
+                     * クリックされたStaffLabelを取得する
                      */
-
-
+                    if(GetSourceControl<StaffLabel>(sender) is StaffLabel staffLabel) {
+                        /*
+                         * Memoフォームを開く
+                         */
+                        using Memo memoForm = new(staffLabel.StaffMemo);
+                        if(memoForm.ShowDialog(this) == DialogResult.OK) {
+                            /*
+                             * メモをDBへ更新する
+                             */
+                            await UpdateLabelProperty<StaffLabel>(staffLabel, label => {
+                                label.StaffMemoFlag = !string.IsNullOrEmpty(memoForm.MemoText);
+                                label.StaffMemo = memoForm.MemoText;
+                            });
+                        }
+                    }
                     break;
                 }
                 case "ToolStripMenuItemStaffProperty": {
@@ -1144,10 +1201,16 @@ namespace VehicleDispatch {
         /// <param name="sender"></param>
         /// <param name="e"></param>
         private async void OnMouseClick(object sender, MouseEventArgs e) {
+            /*
+             * SetControl上のClick以外は受け付けない
+             */
+            if(sender is not Control control ||
+               (GetParentControl<SetControl>(control) is null && control is not SetControl)) {
+                MessageBox.Show($"ここではClick操作は禁止されています \n Parent: {(sender as Control)?.Parent?.GetType().Name ?? "Null"}", "Message", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
             switch(sender) {
-                case SetControl setControl:
-                    MessageBox.Show("SetControl-OnMouseClick");
-                    break;
                 case SetLabel setLabel:
                     MessageBox.Show("SetLabel-OnMouseClick");
                     break;
@@ -1157,9 +1220,9 @@ namespace VehicleDispatch {
                 case StaffLabel staffLabel:
                     /*
                      * 出勤時の点呼処理
-                     * Ctrl＋左クリックされた場合
+                     * Shift＋左クリックされた場合
                      */
-                    if(e.Button == MouseButtons.Left && Control.ModifierKeys == Keys.Control) {
+                    if(e.Button == MouseButtons.Left && Control.ModifierKeys == Keys.Shift) {
                         /*
                          * StaffRollCallFlagがTrueの場合は確認する
                          */
@@ -1171,7 +1234,6 @@ namespace VehicleDispatch {
                                      */
                                     await UpdateLabelProperty<StaffLabel>(sender, staffLabel => staffLabel.StaffRollCallFlag = false);
                                     break;
-
                                 case DialogResult.No:
                                     //「いいえ」の場合は変更しない
                                     break;
@@ -1192,20 +1254,47 @@ namespace VehicleDispatch {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMouseDoubleClick(object sender, MouseEventArgs e) {
+        private async void OnMouseDoubleClick(object sender, MouseEventArgs e) {
+            /*
+             * SetControl上のClick以外は受け付けない
+             */
+            if(sender is not Control control ||
+               (GetParentControl<SetControl>(control) is null && control is not SetControl)) {
+                MessageBox.Show($"ここではDoubleClick操作は禁止されています \n Parent: {(sender as Control)?.Parent?.GetType().Name ?? "Null"}", "Message", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
             switch(sender) {
-                case SetControl setControl:
-                    MessageBox.Show("SetControl-OnMouseDoubleClick");
+                case SetLabel setLabel: {
+                    if(setLabel.OperationFlag == false) {
+                        MessageBox.Show("休車中です。点呼を実施できません。", "Message", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+                    /*
+                     * LastRollCallフォームを開く
+                     */
+                    using LastRollCall lastRollCall = new();
+                    if(lastRollCall.ShowDialog(this) == DialogResult.OK) {
+                        /*
+                         * LastRollCallMasterを更新する
+                         */
+
+
+                    }
+
                     break;
-                case SetLabel setLabel:
-                    MessageBox.Show("SetLabel-OnMouseDoubleClick");
-                    break;
-                case CarLabel carLabel:
+
+                }
+
+                case CarLabel carLabel: {
                     MessageBox.Show("CarLabel-OnMouseDoubleClick");
                     break;
-                case StaffLabel staffLabel:
+                }
+
+                case StaffLabel staffLabel: {
                     MessageBox.Show("StaffLabel-OnMouseDoubleClick");
                     break;
+                }
             }
         }
 

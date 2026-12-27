@@ -2,7 +2,9 @@
   <Project Path="Common/Common.csproj" />
   <Project Path="Dao/Dao.csproj" />
   <Project Path="Entity/Entity.csproj" />
+  <Project Path="License/License.csproj" Id="f9e82d3f-dcb4-4c71-9e6e-ed180b661cbc" />
   <Project Path="RisControls/RisControls.csproj" />
+  <Project Path="RollCall/RollCall.csproj" Id="a452e0c7-1822-472a-aa22-b9642fb3159c" />
   <Project Path="StartForm/StartForm.csproj" />
   <Project Path="StockBoxs/StockBoxs.csproj" Id="a3db2080-8da2-41aa-9121-01c11a515419" />
   <Project Path="TobuSeisouSystem2028/TobuSeisouSystem2028.csproj" />

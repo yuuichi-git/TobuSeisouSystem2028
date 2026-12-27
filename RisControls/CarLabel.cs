@@ -26,6 +26,10 @@ namespace RisControls {
         public event MouseEventHandler CarLabel_MouseMove = delegate { };
         public event MouseEventHandler CarLabel_MouseUp = delegate { };
         /*
+         * ToolTip
+         */
+        private readonly ToolTip _memoToolTip = new();
+        /*
          * 共通で使用するフォントと文字列描画の設定
          */
         private static readonly Font _font = new("Yu Gothic UI", 12, FontStyle.Regular, GraphicsUnit.Pixel);
@@ -220,6 +224,38 @@ namespace RisControls {
         /// <param name="sender"></param>
         /// <param name="e"></param>
         private void ContextMenuStripOpened(object sender, EventArgs e) {
+            /*
+             * ContextMenuStripを取得する
+             */
+            if(sender is ContextMenuStrip contextMenuStrip && contextMenuStrip.SourceControl is CarLabel carLabel) {
+
+                /*
+                 * 親Controlの種類によってItemのEnabledを設定する
+                 */
+                switch(carLabel.Parent) {
+                    case SetControl:
+                        contextMenuStrip.Items["ToolStripMenuItemCarVerification"]!.Enabled = true;                     // 車両台帳を表示する
+                        contextMenuStrip.Items["ToolStripMenuItemCarWarehouse"]!.Enabled = true;                        // 車庫地コード
+                        contextMenuStrip.Items["ToolStripMenuItemCarProxy"]!.Enabled = true;                            // 代車処理
+                        contextMenuStrip.Items["ToolStripMenuItemCarMemo"]!.Enabled = true;                             // メモを作成・編集する
+                        contextMenuStrip.Items["ToolStripMenuItemCarProperty"]!.Enabled = true;                         // プロパティ
+                        break;
+                    case DetailBoxFlowLayoutPanel:
+                        contextMenuStrip.Items["ToolStripMenuItemCarVerification"]!.Enabled = true;                     // 車両台帳を表示する
+                        contextMenuStrip.Items["ToolStripMenuItemCarWarehouse"]!.Enabled = false;                       // 車庫地コード
+                        contextMenuStrip.Items["ToolStripMenuItemCarProxy"]!.Enabled = false;                           // 代車処理
+                        contextMenuStrip.Items["ToolStripMenuItemCarMemo"]!.Enabled = false;                            // メモを作成・編集する
+                        contextMenuStrip.Items["ToolStripMenuItemCarProperty"]!.Enabled = false;                        // プロパティ
+                        break;
+                    case StockBoxFlowLayoutPanel:
+                        contextMenuStrip.Items["ToolStripMenuItemCarVerification"]!.Enabled = true;                     // 車両台帳を表示する
+                        contextMenuStrip.Items["ToolStripMenuItemCarWarehouse"]!.Enabled = false;                       // 車庫地コード
+                        contextMenuStrip.Items["ToolStripMenuItemCarProxy"]!.Enabled = false;                           // 代車処理
+                        contextMenuStrip.Items["ToolStripMenuItemCarMemo"]!.Enabled = false;                            // メモを作成・編集する
+                        contextMenuStrip.Items["ToolStripMenuItemCarProperty"]!.Enabled = false;                        // プロパティ
+                        break;
+                }
+            }
             CarLabel_ContextMenuStripOpened.Invoke(sender, e);
         }
 
@@ -253,6 +289,19 @@ namespace RisControls {
         /// </summary>
         /// <param name="e"></param>
         protected override void OnMouseClick(MouseEventArgs e) {
+            /*
+             * 左クリック以外は処理しない
+             */
+            if(e.Button != MouseButtons.Left)
+                return;
+            /*
+             * ドラッグ中はClick処理を行わない
+             */
+            if(_dragStarted)
+                return;
+            /*
+             * Click情報を保存してTimerを開始する
+             */
             _clickArgs = e;
             _clickTimer.Stop();
             _clickTimer.Start();
@@ -263,8 +312,19 @@ namespace RisControls {
         /// </summary>
         /// <param name="e"></param>
         protected override void OnMouseDoubleClick(MouseEventArgs e) {
+            /*
+             * 左ダブルクリック以外は処理しない
+             */
+            if(e.Button != MouseButtons.Left)
+                return;
+            /*
+             * Click用Timerを停止する
+             */
             _clickTimer.Stop();
-
+            _clickArgs = null;
+            /*
+             * DoubleClickイベントを発行する
+             */
             CarLabel_MouseDoubleClick.Invoke(this, e);
         }
 
@@ -274,9 +334,15 @@ namespace RisControls {
         /// <param name="sender"></param>
         /// <param name="e"></param>
         protected override void OnMouseEnter(EventArgs e) {
-            _mouseEnterFlag = true;                                     // マウスカーソルがLabel上にある
-            Invalidate();                                               // 再描画
-            CarLabel_MouseEnter.Invoke(this, e);                        // デリゲートを呼び出す
+            base.OnMouseEnter(e);
+
+            _mouseEnterFlag = true; // マウスカーソルがLabel上にある
+            Invalidate(); // 再描画
+            /* メモが存在する場合は表示 */
+            if(!string.IsNullOrEmpty(CarMemo))
+                _memoToolTip.Show(CarMemo, this, Width / 2, Height, 10000);
+
+            CarLabel_MouseEnter.Invoke(this, e); // デリゲートを呼び出す
         }
 
         /// <summary>
@@ -285,9 +351,13 @@ namespace RisControls {
         /// <param name="sender"></param>
         /// <param name="e"></param>
         protected override void OnMouseLeave(EventArgs e) {
-            _mouseEnterFlag = false;                                    // マウスカーソルがLabel上にない
-            Invalidate();                                               // 再描画
-            CarLabel_MouseLeave.Invoke(this, e);                        // デリゲートを呼び出す
+            base.OnMouseLeave(e);
+
+            _mouseEnterFlag = false; // マウスカーソルがLabel上にない
+            Invalidate(); // 再描画
+            _memoToolTip.Hide(this); // メモを非表示
+
+            CarLabel_MouseLeave.Invoke(this, e); // デリゲートを呼び出す
         }
 
         /// <summary>
@@ -349,9 +419,16 @@ namespace RisControls {
         /// <param name="sender"></param>
         /// <param name="e"></param>
         private void ClickTimer_Tick(object? sender, EventArgs e) {
+            /*
+             * Timerを停止する
+             */
             _clickTimer.Stop();
-            if(_clickArgs != null) {
-                CarLabel_MouseClick.Invoke(this, _clickArgs);
+            /*
+             * Click情報が存在する場合のみイベントを発行する
+             */
+            if(_clickArgs is MouseEventArgs args) {
+                _clickArgs = null;
+                CarLabel_MouseClick?.Invoke(this, args);
             }
         }
 

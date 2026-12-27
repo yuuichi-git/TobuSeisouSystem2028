@@ -26,6 +26,10 @@ namespace RisControls {
         public event MouseEventHandler SetLabel_MouseMove = delegate { };
         public event MouseEventHandler SetLabel_MouseUp = delegate { };
         /*
+         * ToolTip
+         */
+        private readonly ToolTip _memoToolTip = new();
+        /*
          * 共通で使用するフォントと文字列描画の設定
          */
         private static readonly Font _font1 = new("Yu Gothic UI", 12, FontStyle.Regular, GraphicsUnit.Pixel);
@@ -283,26 +287,26 @@ namespace RisControls {
                  * 球の位置とサイズ
                  * 左からの位置/上からの位置/球の幅/球の高さ
                  */
-                Rectangle setMemoFlagRect = new(53, 1, 12, 12);
+                Rectangle lastRollCallRect = new(53, 1, 12, 12);
                 // アンチエイリアスを有効にする
                 pe.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 // 球のグラデーションを作成
                 using(GraphicsPath path = new()) {
-                    path.AddEllipse(setMemoFlagRect);
+                    path.AddEllipse(lastRollCallRect);
                     using(PathGradientBrush brush = new(path)) {
                         // 中央を明るい青色にする
                         brush.CenterColor = Color.DarkGray;
                         // 外周を濃い青色にする
                         brush.SurroundColors = [Color.Black];
                         // 光の位置を左上にずらす
-                        brush.CenterPoint = new PointF(setMemoFlagRect.X + (setMemoFlagRect.Width * 0.3f), setMemoFlagRect.Y + (setMemoFlagRect.Height * 0.3f));
+                        brush.CenterPoint = new PointF(lastRollCallRect.X + (lastRollCallRect.Width * 0.3f), lastRollCallRect.Y + (lastRollCallRect.Height * 0.3f));
                         // 球を描画
-                        pe.Graphics.FillEllipse(brush, setMemoFlagRect);
+                        pe.Graphics.FillEllipse(brush, lastRollCallRect);
                     }
                 }
                 // 球の外枠を描画
                 using(Pen pen = new(Color.DarkBlue, 1)) {
-                    pe.Graphics.DrawEllipse(pen, setMemoFlagRect);
+                    pe.Graphics.DrawEllipse(pen, lastRollCallRect);
                 }
             }
         }
@@ -313,6 +317,65 @@ namespace RisControls {
         /// <param name="sender"></param>
         /// <param name="e"></param>
         private void ContextMenuStripOpened(object sender, EventArgs e) {
+            /*
+             * ContextMenuStripを取得する
+             */
+            if(sender is ContextMenuStrip contextMenuStrip && contextMenuStrip.SourceControl is SetLabel setLabel) {
+
+                /*
+                 * 親Controlの種類によってItemのEnabledを設定する
+                 */
+                switch(setLabel.Parent) {
+                    case SetControl:
+                        contextMenuStrip.Items["ToolStripMenuItemSetDetail"]!.Enabled = true;                           // 配車先の情報を表示する
+                        contextMenuStrip.Items["ToolStripMenuItemDriversReport"]!.Enabled = true;                       // 日報を作成する
+                        contextMenuStrip.Items["ToolStripMenuItemSetOperation"]!.Enabled = true;                        // 配車の状態
+                        contextMenuStrip.Items["ToolStripMenuItemSetWarehouse"]!.Enabled = true;                        // 管理地
+                        contextMenuStrip.Items["ToolStripMenuItemClassification"]!.Enabled = true;                      // 雇上・区契
+                        contextMenuStrip.Items["ToolStripMenuItemAddWorker"]!.Enabled = true;                           // 作業員付きの配置
+                        contextMenuStrip.Items["ToolStripMenuItemShift"]!.Enabled = true;                               // 早番・遅番
+                        contextMenuStrip.Items["ToolStripMenuItemStandBy"]!.Enabled = true;                             // 待機
+                        contextMenuStrip.Items["ToolStripMenuItemContactInformation"]!.Enabled = true;                  // 連絡事項
+                        contextMenuStrip.Items["ToolStripMenuItemSetMemo"]!.Enabled = true;                             // メモを作成・編集する
+                        contextMenuStrip.Items["ToolStripMenuItemFaxInformation"]!.Enabled = true;                      // 代車・代番Fax作成確認
+                        contextMenuStrip.Items["ToolStripMenuItemCreateFax"]!.Enabled = true;                           // 代車・代番Faxを作成する
+                        contextMenuStrip.Items["ToolStripMenuItemSetDelete"]!.Enabled = true;                           //削除する
+                        contextMenuStrip.Items["ToolStripMenuItemSetProperty"]!.Enabled = true;                         //プロパティ
+                        break;
+                    case DetailBoxFlowLayoutPanel:
+                        contextMenuStrip.Items["ToolStripMenuItemSetDetail"]!.Enabled = false;                          // 配車先の情報を表示する
+                        contextMenuStrip.Items["ToolStripMenuItemDriversReport"]!.Enabled = false;                      // 日報を作成する
+                        contextMenuStrip.Items["ToolStripMenuItemSetOperation"]!.Enabled = false;                       // 配車の状態
+                        contextMenuStrip.Items["ToolStripMenuItemSetWarehouse"]!.Enabled = false;                       // 管理地
+                        contextMenuStrip.Items["ToolStripMenuItemClassification"]!.Enabled = false;                     // 雇上・区契
+                        contextMenuStrip.Items["ToolStripMenuItemAddWorker"]!.Enabled = false;                          // 作業員付きの配置
+                        contextMenuStrip.Items["ToolStripMenuItemShift"]!.Enabled = false;                              // 早番・遅番
+                        contextMenuStrip.Items["ToolStripMenuItemStandBy"]!.Enabled = false;                            // 待機
+                        contextMenuStrip.Items["ToolStripMenuItemContactInformation"]!.Enabled = false;                 // 連絡事項
+                        contextMenuStrip.Items["ToolStripMenuItemSetMemo"]!.Enabled = false;                            // メモを作成・編集する
+                        contextMenuStrip.Items["ToolStripMenuItemFaxInformation"]!.Enabled = false;                     // 代車・代番Fax作成確認
+                        contextMenuStrip.Items["ToolStripMenuItemCreateFax"]!.Enabled = false;                          // 代車・代番Fax作成確認
+                        contextMenuStrip.Items["ToolStripMenuItemSetDelete"]!.Enabled = false;                          //削除する
+                        contextMenuStrip.Items["ToolStripMenuItemSetProperty"]!.Enabled = true;                         //プロパティ
+                        break;
+                    case StockBoxFlowLayoutPanel:
+                        contextMenuStrip.Items["ToolStripMenuItemSetDetail"]!.Enabled = false;                          // 配車先の情報を表示する
+                        contextMenuStrip.Items["ToolStripMenuItemDriversReport"]!.Enabled = false;                      // 日報を作成する
+                        contextMenuStrip.Items["ToolStripMenuItemSetOperation"]!.Enabled = false;                       // 配車の状態
+                        contextMenuStrip.Items["ToolStripMenuItemSetWarehouse"]!.Enabled = false;                       // 管理地
+                        contextMenuStrip.Items["ToolStripMenuItemClassification"]!.Enabled = false;                     // 雇上・区契
+                        contextMenuStrip.Items["ToolStripMenuItemAddWorker"]!.Enabled = false;                          // 作業員付きの配置
+                        contextMenuStrip.Items["ToolStripMenuItemShift"]!.Enabled = false;                              // 早番・遅番
+                        contextMenuStrip.Items["ToolStripMenuItemStandBy"]!.Enabled = false;                            // 待機
+                        contextMenuStrip.Items["ToolStripMenuItemContactInformation"]!.Enabled = false;                 // 連絡事項
+                        contextMenuStrip.Items["ToolStripMenuItemSetMemo"]!.Enabled = false;                            // メモを作成・編集する
+                        contextMenuStrip.Items["ToolStripMenuItemFaxInformation"]!.Enabled = false;                     // 代車・代番Fax作成確認
+                        contextMenuStrip.Items["ToolStripMenuItemCreateFax"]!.Enabled = false;                          // 代車・代番Fax作成確認
+                        contextMenuStrip.Items["ToolStripMenuItemSetDelete"]!.Enabled = false;                          //削除する
+                        contextMenuStrip.Items["ToolStripMenuItemSetProperty"]!.Enabled = true;                         //プロパティ
+                        break;
+                }
+            }
             SetLabel_ContextMenuStripOpened.Invoke(sender, e);
         }
 
@@ -346,6 +409,19 @@ namespace RisControls {
         /// </summary>
         /// <param name="e"></param>
         protected override void OnMouseClick(MouseEventArgs e) {
+            /*
+             * 左クリック以外は処理しない
+             */
+            if(e.Button != MouseButtons.Left)
+                return;
+            /*
+             * ドラッグ中はClick処理を行わない
+             */
+            if(_dragStarted)
+                return;
+            /*
+             * Click情報を保存してTimerを開始する
+             */
             _clickArgs = e;
             _clickTimer.Stop();
             _clickTimer.Start();
@@ -356,8 +432,19 @@ namespace RisControls {
         /// </summary>
         /// <param name="e"></param>
         protected override void OnMouseDoubleClick(MouseEventArgs e) {
+            /*
+             * 左ダブルクリック以外は処理しない
+             */
+            if(e.Button != MouseButtons.Left)
+                return;
+            /*
+             * Click用Timerを停止する
+             */
             _clickTimer.Stop();
-
+            _clickArgs = null;
+            /*
+             * DoubleClickイベントを発行する
+             */
             SetLabel_MouseDoubleClick.Invoke(this, e);
         }
 
@@ -367,10 +454,15 @@ namespace RisControls {
         /// <param name="sender"></param>
         /// <param name="e"></param>
         protected override void OnMouseEnter(EventArgs e) {
-            _mouseEnterFlag = true;                                      // マウスカーソルがLabel上にある
-            Invalidate();                                                // 再描画
+            base.OnMouseEnter(e);
 
-            SetLabel_MouseEnter.Invoke(this, e);                         // デリゲートを呼び出す
+            _mouseEnterFlag = true; // マウスカーソルがLabel上にある
+            Invalidate(); // 再描画
+            /* メモが存在する場合は表示 */
+            if(!string.IsNullOrEmpty(SetMemo))
+                _memoToolTip.Show(SetMemo, this, Width / 2, Height, 10000);
+
+            SetLabel_MouseEnter.Invoke(this, e); // デリゲートを呼び出す
         }
 
         /// <summary>
@@ -379,10 +471,13 @@ namespace RisControls {
         /// <param name="sender"></param>
         /// <param name="e"></param>
         protected override void OnMouseLeave(EventArgs e) {
-            _mouseEnterFlag = false;                                     // マウスカーソルがLabel上にない
-            Invalidate();                                                // 再描画
+            base.OnMouseLeave(e);
 
-            SetLabel_MouseLeave.Invoke(this, e);                         // デリゲートを呼び出す
+            _mouseEnterFlag = false; // マウスカーソルがLabel上にない
+            Invalidate(); // 再描画
+            _memoToolTip.Hide(this); // メモを非表示
+
+            SetLabel_MouseLeave.Invoke(this, e); // デリゲートを呼び出す
         }
 
         /// <summary>
@@ -444,9 +539,16 @@ namespace RisControls {
         /// <param name="sender"></param>
         /// <param name="e"></param>
         private void ClickTimer_Tick(object? sender, EventArgs e) {
+            /*
+             * Timerを停止する
+             */
             _clickTimer.Stop();
-            if(_clickArgs != null) {
-                SetLabel_MouseClick.Invoke(this, _clickArgs);
+            /*
+             * Click情報が存在する場合のみイベントを発行する
+             */
+            if(_clickArgs is MouseEventArgs args) {
+                _clickArgs = null;
+                SetLabel_MouseClick?.Invoke(this, args);
             }
         }
 

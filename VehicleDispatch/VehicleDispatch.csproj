@@ -2,16 +2,19 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net11.0-windows10.0.26100.0</TargetFramework>
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
+    <SupportedOSPlatformVersion>10.0.26100.0</SupportedOSPlatformVersion>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Common\Common.csproj" />
     <ProjectReference Include="..\Dao\Dao.csproj" />
+    <ProjectReference Include="..\License\License.csproj" />
     <ProjectReference Include="..\RisControls\RisControls.csproj" />
+    <ProjectReference Include="..\RollCall\RollCall.csproj" />
     <ProjectReference Include="..\StockBoxs\StockBoxs.csproj" />
     <ProjectReference Include="..\Vo\Vo.csproj" />
   </ItemGroup>

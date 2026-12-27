@@ -7,6 +7,13 @@ namespace RisControls {
             InitializeComponent();
         }
 
+        /// <summary>
+        /// ]Emptyをセットする
+        /// </summary>
+        public void SetEmpty() {
+            Text = string.Empty;
+        }
+
         protected override void OnPaint(PaintEventArgs pe) {
             base.OnPaint(pe);
         }

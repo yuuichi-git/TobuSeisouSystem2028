@@ -680,7 +680,6 @@ namespace RisControls {
                     staffLabel.StaffLabel_MouseUp += OnMouseUp!;
                     break;
             }
-            Debug.WriteLine("SetControlでEventを追加しました");
         }
         public void DetachLabelEvents(Control control) {
             switch(control) {
@@ -732,7 +731,6 @@ namespace RisControls {
                     staffLabel.StaffLabel_MouseUp -= OnMouseUp!;
                     break;
             }
-            Debug.WriteLine("SetControlでEventを削除しました");
         }
     }
 }

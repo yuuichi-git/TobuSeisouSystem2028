@@ -70,6 +70,7 @@ namespace Entity {
         private string? _deletePcName = null;
         private DateTime? _deleteYmdHms = null;
         private bool _deleteFlag = false;
+        private byte[] _rowVersion = [];
 
         /// <summary>
         /// 一意に識別する文字列を取得または設定します。
@@ -489,12 +490,12 @@ namespace Entity {
             set => _deleteFlag = value;
         }
         /// <summary>
-        /// 2026-12-17
-        /// 同時更新検出用RowVersion
+        /// 楽観的同時実行制御用のRowVersion
         /// </summary>
         [Timestamp]
-        public byte[]? RowVersion {
-            get; set;
+        public byte[] RowVersion {
+            get => _rowVersion;
+            set => _rowVersion = value;
         }
     }
 }

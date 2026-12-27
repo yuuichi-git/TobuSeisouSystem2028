@@ -26,6 +26,10 @@ namespace RisControls {
         public event MouseEventHandler StaffLabel_MouseMove = delegate { };
         public event MouseEventHandler StaffLabel_MouseUp = delegate { };
         /*
+         * ToolTip
+         */
+        private readonly ToolTip _memoToolTip = new();
+        /*
          * 共通で使用するフォントと文字列描画の設定
          */
         private static readonly Font _fontDisplayName = new("メイリオ", 14, FontStyle.Regular, GraphicsUnit.Pixel);
@@ -207,6 +211,36 @@ namespace RisControls {
                 pe.Graphics.DrawString(mark, _fontOccupation, brushOccupation, 6, Height - markSize.Height - 6);
             }
             /*
+             * メモがある場合、左上に青い球を描画する
+             */
+            if(StaffMemoFlag == true) {
+                /*
+                 * 球の位置とサイズ
+                 * 左からの位置/上からの位置/球の幅/球の高さ
+                 */
+                Rectangle staffMemoFlagRect = new(1, 1, 12, 12);
+                // アンチエイリアスを有効にする
+                pe.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                // 球のグラデーションを作成
+                using(GraphicsPath path = new()) {
+                    path.AddEllipse(staffMemoFlagRect);
+                    using(PathGradientBrush staffBrush = new(path)) {
+                        // 中央を明るい青色にする
+                        staffBrush.CenterColor = Color.DeepSkyBlue;
+                        // 外周を濃い青色にする
+                        staffBrush.SurroundColors = [Color.Blue];
+                        // 光の位置を左上にずらす
+                        staffBrush.CenterPoint = new PointF(staffMemoFlagRect.X + (staffMemoFlagRect.Width * 0.3f), staffMemoFlagRect.Y + (staffMemoFlagRect.Height * 0.3f));
+                        // 球を描画
+                        pe.Graphics.FillEllipse(staffBrush, staffMemoFlagRect);
+                    }
+                }
+                // 球の外枠を描画
+                using(Pen pen = new(Color.DarkBlue, 1)) {
+                    pe.Graphics.DrawEllipse(pen, staffMemoFlagRect);
+                }
+            }
+            /*
              * 帰庫点呼
              */
             if(StaffRollCallFlag == false) {
@@ -214,37 +248,79 @@ namespace RisControls {
                  * 球の位置とサイズ
                  * 左からの位置/上からの位置/球の幅/球の高さ
                  */
-                Rectangle setMemoFlagRect = new(53, 96, 12, 12);
+                Rectangle staffRollCallFlagRect = new(53, 96, 12, 12);
                 // アンチエイリアスを有効にする
                 pe.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 // 球のグラデーションを作成
                 using(GraphicsPath path = new()) {
-                    path.AddEllipse(setMemoFlagRect);
+                    path.AddEllipse(staffRollCallFlagRect);
                     using(PathGradientBrush brush = new(path)) {
                         // 中央を明るい青色にする
                         brush.CenterColor = Color.LightPink;
                         // 外周を濃い青色にする
                         brush.SurroundColors = [Color.Red];
                         // 光の位置を左上にずらす
-                        brush.CenterPoint = new PointF(setMemoFlagRect.X + (setMemoFlagRect.Width * 0.3f), setMemoFlagRect.Y + (setMemoFlagRect.Height * 0.3f));
+                        brush.CenterPoint = new PointF(staffRollCallFlagRect.X + (staffRollCallFlagRect.Width * 0.3f), staffRollCallFlagRect.Y + (staffRollCallFlagRect.Height * 0.3f));
                         // 球を描画
-                        pe.Graphics.FillEllipse(brush, setMemoFlagRect);
+                        pe.Graphics.FillEllipse(brush, staffRollCallFlagRect);
                     }
                 }
                 // 球の外枠を描画
                 using(Pen pen = new(Color.DarkBlue, 1)) {
-                    pe.Graphics.DrawEllipse(pen, setMemoFlagRect);
+                    pe.Graphics.DrawEllipse(pen, staffRollCallFlagRect);
                 }
             }
         }
 
         /// <summary>
-        /// 
+        /// ContextMenuStripが開かれた時の処理
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
         private void ContextMenuStripOpened(object sender, EventArgs e) {
-            StaffLabel_ContextMenuStripOpened.Invoke(sender, e);
+            /*
+             * ContextMenuStripを取得する
+             */
+            if(sender is ContextMenuStrip contextMenuStrip && contextMenuStrip.SourceControl is StaffLabel staffLabel) {
+
+                /*
+                 * 親Controlの種類によってItemのEnabledを設定する
+                 */
+                switch(staffLabel.Parent) {
+                    case SetControl:
+                        contextMenuStrip.Items["ToolStripMenuItemStaffPaper"]!.Enabled = true;                          // 従事者台帳を表示する
+                        contextMenuStrip.Items["ToolStripMenuItemStaffLicense"]!.Enabled = true;                        // 従事者免許証を表示する
+                        contextMenuStrip.Items["ToolStripMenuItemStaffProxy"]!.Enabled = true;                          // 代番処理
+                        contextMenuStrip.Items["ToolStripMenuItemStaffOccupation"]!.Enabled = true;                     // 料金設定
+                        contextMenuStrip.Items["ToolStripMenuItemStaffTelephoneMark"]!.Enabled = true;                  // 電話連絡・出勤確認
+                        contextMenuStrip.Items["ToolStripMenuItemStaffMemo"]!.Enabled = true;                           // メモを作成・編集する("Ctrl + Click")
+                        contextMenuStrip.Items["ToolStripMenuItemPaidLeaveDetail"]!.Enabled = true;                     // 有給詳細情報を表示
+                        contextMenuStrip.Items["ToolStripMenuItemStaffProperty"]!.Enabled = true;                       // プロパティ
+                        break;
+                    case DetailBoxFlowLayoutPanel:
+                        contextMenuStrip.Items["ToolStripMenuItemStaffPaper"]!.Enabled = true;                          // 従事者台帳を表示する
+                        contextMenuStrip.Items["ToolStripMenuItemStaffLicense"]!.Enabled = true;                        // 従事者免許証を表示する
+                        contextMenuStrip.Items["ToolStripMenuItemStaffProxy"]!.Enabled = false;                         // 代番処理
+                        contextMenuStrip.Items["ToolStripMenuItemStaffOccupation"]!.Enabled = false;                    // 料金設定
+                        contextMenuStrip.Items["ToolStripMenuItemStaffTelephoneMark"]!.Enabled = false;                 // 電話連絡・出勤確認
+                        contextMenuStrip.Items["ToolStripMenuItemStaffMemo"]!.Enabled = false;                          // メモを作成・編集する("Ctrl + Click")
+                        contextMenuStrip.Items["ToolStripMenuItemPaidLeaveDetail"]!.Enabled = false;                    // 有給詳細情報を表示
+                        contextMenuStrip.Items["ToolStripMenuItemStaffProperty"]!.Enabled = true;                       // プロパティ
+                        break;
+                    case StockBoxFlowLayoutPanel:
+                        contextMenuStrip.Items["ToolStripMenuItemStaffPaper"]!.Enabled = true;                          // 従事者台帳を表示する
+                        contextMenuStrip.Items["ToolStripMenuItemStaffLicense"]!.Enabled = true;                        // 従事者免許証を表示する
+                        contextMenuStrip.Items["ToolStripMenuItemStaffProxy"]!.Enabled = false;                         // 代番処理
+                        contextMenuStrip.Items["ToolStripMenuItemStaffOccupation"]!.Enabled = false;                    // 料金設定
+                        contextMenuStrip.Items["ToolStripMenuItemStaffTelephoneMark"]!.Enabled = false;                 // 電話連絡・出勤確認
+                        contextMenuStrip.Items["ToolStripMenuItemStaffMemo"]!.Enabled = false;                          // メモを作成・編集する("Ctrl + Click")
+                        contextMenuStrip.Items["ToolStripMenuItemPaidLeaveDetail"]!.Enabled = false;                    // 有給詳細情報を表示
+                        contextMenuStrip.Items["ToolStripMenuItemStaffProperty"]!.Enabled = true;                       // プロパティ
+                        break;
+                }
+            }
+
+            StaffLabel_ContextMenuStripOpened?.Invoke(sender, e);
         }
 
         /// <summary>
@@ -277,6 +353,19 @@ namespace RisControls {
         /// </summary>
         /// <param name="e"></param>
         protected override void OnMouseClick(MouseEventArgs e) {
+            /*
+             * 左クリック以外は処理しない
+             */
+            if(e.Button != MouseButtons.Left)
+                return;
+            /*
+             * ドラッグ中はClick処理を行わない
+             */
+            if(_dragStarted)
+                return;
+            /*
+             * Click情報を保存してTimerを開始する
+             */
             _clickArgs = e;
             _clickTimer.Stop();
             _clickTimer.Start();
@@ -287,8 +376,19 @@ namespace RisControls {
         /// </summary>
         /// <param name="e"></param>
         protected override void OnMouseDoubleClick(MouseEventArgs e) {
+            /*
+             * 左ダブルクリック以外は処理しない
+             */
+            if(e.Button != MouseButtons.Left)
+                return;
+            /*
+             * Click用Timerを停止する
+             */
             _clickTimer.Stop();
-
+            _clickArgs = null;
+            /*
+             * DoubleClickイベントを発行する
+             */
             StaffLabel_MouseDoubleClick.Invoke(this, e);
         }
 
@@ -298,9 +398,15 @@ namespace RisControls {
         /// <param name="sender"></param>
         /// <param name="e"></param>
         protected override void OnMouseEnter(EventArgs e) {
-            _mouseEnterFlag = true;                                     // マウスカーソルがLabel上にある
-            Invalidate();                                               // 再描画
-            StaffLabel_MouseEnter.Invoke(this, e);                      // デリゲートを呼び出す
+            base.OnMouseEnter(e);
+
+            _mouseEnterFlag = true; // マウスカーソルがLabel上にある
+            Invalidate(); // 再描画
+            /* メモが存在する場合は表示 */
+            if(!string.IsNullOrEmpty(StaffMemo))
+                _memoToolTip.Show(StaffMemo, this, Width / 2, Height, 10000);
+
+            StaffLabel_MouseEnter.Invoke(this, e); // デリゲートを呼び出す
         }
 
         /// <summary>
@@ -309,9 +415,13 @@ namespace RisControls {
         /// <param name="sender"></param>
         /// <param name="e"></param>
         protected override void OnMouseLeave(EventArgs e) {
-            _mouseEnterFlag = false;                                    // マウスカーソルがLabel上にない
-            Invalidate();                                               // 再描画
-            StaffLabel_MouseLeave.Invoke(this, e);                      // デリゲートを呼び出す
+            base.OnMouseLeave(e);
+
+            _mouseEnterFlag = false; // マウスカーソルがLabel上にない
+            Invalidate(); // 再描画
+            _memoToolTip.Hide(this); // メモを非表示
+
+            StaffLabel_MouseLeave.Invoke(this, e); // デリゲートを呼び出す
         }
 
         /// <summary>
@@ -373,9 +483,16 @@ namespace RisControls {
         /// <param name="sender"></param>
         /// <param name="e"></param>
         private void ClickTimer_Tick(object? sender, EventArgs e) {
+            /*
+             * Timerを停止する
+             */
             _clickTimer.Stop();
-            if(_clickArgs != null) {
-                StaffLabel_MouseClick.Invoke(this, _clickArgs);
+            /*
+             * Click情報が存在する場合のみイベントを発行する
+             */
+            if(_clickArgs is MouseEventArgs args) {
+                _clickArgs = null;
+                StaffLabel_MouseClick?.Invoke(this, args);
             }
         }
 

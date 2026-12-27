@@ -114,9 +114,6 @@
             RsSplitContainer1.Location = new Point(4, 66);
             RsSplitContainer1.Margin = new Padding(2);
             RsSplitContainer1.Name = "RsSplitContainer1";
-            // 
-            // RsSplitContainer1.Panel2
-            // 
             RsSplitContainer1.Size = new Size(1896, 947);
             RsSplitContainer1.SplitterDistance = 1600;
             RsSplitContainer1.TabIndex = 3;
