@@ -130,30 +130,35 @@ namespace License {
         }
 
         /// <summary>
-        /// 免許証の表面・裏面をA4縦に実寸印刷する
+        /// 免許証の表面・裏面をA4縦に印刷する
         /// </summary>
         private void PrintA4() {
             try {
                 /*
-                 * RsPdfViewから表面のBitmapを取得する
+                 * 表面のBitmapを取得
                  */
                 using Bitmap? bitmapFront = _rsPdfViewFront.GetPageImage(0, 300);
                 /*
-                 * RsPdfViewから裏面のBitmapを取得する
+                 * 裏面のBitmapを取得
                  */
                 using Bitmap? bitmapBack = _rsPdfViewBack.GetPageImage(0, 300);
                 /*
                  * 画像の存在確認
                  */
                 if(bitmapFront is null || bitmapBack is null) {
-                    MessageBox.Show("免許証画像を取得できません。", "印刷エラー", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(
+                        "免許証画像を取得できません。",
+                        "印刷エラー",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning
+                    );
                     return;
                 }
                 /*
-                 * 画像の余白を除去する
+                 * 画像の余白を除去
                  */
-                using Bitmap trimmedFront = TrimWhiteMargin(bitmapFront);
-                using Bitmap trimmedBack = TrimWhiteMargin(bitmapBack);
+                using Bitmap trimmedFront = RsPdfView.TrimWhiteMargin(bitmapFront);
+                using Bitmap trimmedBack = RsPdfView.TrimWhiteMargin(bitmapBack);
                 /*
                  * 免許証の実寸(mm)
                  */
@@ -162,14 +167,13 @@ namespace License {
                 /*
                  * 印刷位置(mm)
                  */
-                const float marginMm = 10.0f;
                 const float gapMm = 5.0f;
                 /*
                  * 印刷ドキュメント
                  */
                 using PrintDocument printDocument = new();
                 /*
-                 * A4用紙を設定する
+                 * A4用紙
                  */
                 printDocument.DefaultPageSettings.PaperSize = new PaperSize("A4", 827, 1169);
                 /*
@@ -177,17 +181,16 @@ namespace License {
                  */
                 printDocument.DefaultPageSettings.Landscape = false;
                 /*
-                 * 印刷余白
-                 * 1/100インチ単位に変換する
+                 * 余白10mm
                  */
-                int margin = (int)Math.Round(marginMm / 25.4f * 100f);
+                int margin = (int)Math.Round(10.0 / 25.4 * 100.0);
                 printDocument.DefaultPageSettings.Margins = new Margins(margin, margin, margin, margin);
                 /*
                  * 用紙余白を原点にする
                  */
                 printDocument.OriginAtMargins = true;
                 /*
-                 * 印刷内容
+                 * 印刷処理
                  */
                 printDocument.PrintPage += (sender, e) => {
                     if(e.Graphics is null) {
@@ -195,7 +198,7 @@ namespace License {
                         return;
                     }
                     /*
-                     * 描画単位をmmに設定する
+                     * 描画単位をmmに設定
                      */
                     e.Graphics.PageUnit = GraphicsUnit.Millimeter;
                     /*
@@ -204,26 +207,27 @@ namespace License {
                     e.Graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
                     e.Graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
                     /*
-                     * 表面の印刷位置
+                     * 表面の印刷領域
                      */
                     RectangleF frontBounds = new(0, 0, cardWidthMm, cardHeightMm);
                     /*
-                     * 裏面の印刷位置
+                     * 裏面の印刷領域
                      */
                     RectangleF backBounds = new(0, cardHeightMm + gapMm, cardWidthMm, cardHeightMm);
                     /*
-                     * 表面を実寸大で印刷する
+                     * 表面を印刷
                      */
-                    e.Graphics.DrawImage(trimmedFront, frontBounds);
+                    DrawImageFit(e.Graphics, trimmedFront, frontBounds);
                     /*
-                     * 裏面を実寸大で印刷する
+                     * 裏面を印刷
                      */
-                    e.Graphics.DrawImage(trimmedBack, backBounds);
+                    DrawImageFit(e.Graphics, trimmedBack, backBounds);
                     /*
                      * 1ページで終了
                      */
                     e.HasMorePages = false;
                 };
+
                 /*
                  * 印刷ダイアログ
                  */
@@ -234,67 +238,63 @@ namespace License {
                 /*
                  * キャンセルされた場合
                  */
-                if(printDialog.ShowDialog(this) != DialogResult.OK) {
+                if(printDialog.ShowDialog(this) != DialogResult.OK)
                     return;
-                }
                 /*
                  * 印刷実行
                  */
                 printDocument.Print();
 
             } catch(Exception ex) {
-                MessageBox.Show($"印刷中にエラーが発生しました。\n{ex.Message}", "印刷エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"印刷中にエラーが発生しました。\r\n{ex.Message}", "印刷エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
         /// <summary>
-        /// Bitmapの周囲にある白い余白を除去する
+        /// 画像の縦横比を維持して指定領域内に描画する
         /// </summary>
-        /// <param name="source">元画像</param>
-        /// <returns>余白を除去したBitmap</returns>
-        private static Bitmap TrimWhiteMargin(Bitmap source) {
+        /// <param name="graphics">描画先</param>
+        /// <param name="image">描画画像</param>
+        /// <param name="bounds">描画領域(mm)</param>
+        private static void DrawImageFit(
+            Graphics graphics,
+            Image image,
+            RectangleF bounds
+        ) {
+
             /*
-             * 白色判定のしきい値
+             * 縦横比を計算
              */
-            const int threshold = 245;
+            float imageRatio = (float)image.Width / image.Height;
+            float boundsRatio = bounds.Width / bounds.Height;
+
+            float width;
+            float height;
+
             /*
-             * 検出範囲
+             * 描画サイズを決定
              */
-            int left = source.Width;
-            int top = source.Height;
-            int right = -1;
-            int bottom = -1;
-            /*
-             * 白以外のピクセルを検索する
-             */
-            for(int y = 0; y < source.Height; y++) {
-                for(int x = 0; x < source.Width; x++) {
-                    Color color = source.GetPixel(x, y);
-                    /*
-                     * 白色以外の場合
-                     */
-                    if(color.R < threshold || color.G < threshold || color.B < threshold) {
-                        left = Math.Min(left, x);
-                        top = Math.Min(top, y);
-                        right = Math.Max(right, x);
-                        bottom = Math.Max(bottom, y);
-                    }
-                }
+            if(imageRatio > boundsRatio) {
+                width = bounds.Width;
+                height = width / imageRatio;
+            } else {
+                height = bounds.Height;
+                width = height * imageRatio;
             }
+
             /*
-             * 白以外のピクセルが存在しない場合
+             * 中央配置
              */
-            if(right < left || bottom < top) {
-                return (Bitmap)source.Clone();
-            }
+            float x = bounds.X + ((bounds.Width - width) / 2);
+            float y = bounds.Y + ((bounds.Height - height) / 2);
+
             /*
-             * 切り抜き範囲
+             * 描画
              */
-            Rectangle cropRectangle = new(left, top, right - left + 1, bottom - top + 1);
-            /*
-             * 余白を除去したBitmapを返す
-             */
-            return source.Clone(cropRectangle, source.PixelFormat);
+            graphics.DrawImage(
+                image,
+                new RectangleF(x, y, width, height)
+            );
         }
 
         //----------------------------------------------------------------------------------

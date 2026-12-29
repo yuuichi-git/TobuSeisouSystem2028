@@ -19,6 +19,8 @@ using RollCall;
 
 using StockBoxs;
 
+using Vo;
+
 namespace VehicleDispatch {
 
     public partial class VehicleDispatchBoard : Form {
@@ -27,6 +29,7 @@ namespace VehicleDispatch {
          * 参照
          */
         private Form _parentForm;
+        private LoginSession? _loginSession;
         private RsScreenForm _rsScreenForm;
         private DetailBoxBase _detailBoxBase;
         private StockBox? _stockBoxs;
@@ -63,11 +66,12 @@ namespace VehicleDispatch {
         /// </summary>
         /// <param name="initializeVo"></param>
         /// <param name="parentForm"></param>
-        public VehicleDispatchBoard(Form parentForm) {
+        public VehicleDispatchBoard(Form parentForm, LoginSession? loginSession) {
             /*
              * 参照
              */
             _parentForm = parentForm;
+            _loginSession = loginSession;
             _rsScreenForm = new();
             _detailBoxBase = new();
             _stockBoxs = null;

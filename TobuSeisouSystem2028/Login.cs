@@ -6,6 +6,8 @@ using RisControls;
 
 using StartForm;
 
+using Vo;
+
 namespace TobuSeisouSystem {
     public partial class Login : Form {
         public Login() {
@@ -27,7 +29,9 @@ namespace TobuSeisouSystem {
 
                     // 認証成功
                     this.Hide();
-                    StartFormUnkouKanri startFormUnkouKanri = new(this);
+
+                    LoginSession loginSession = new(loginUser);
+                    StartFormUnkouKanri startFormUnkouKanri = new(this, loginSession);
 
                     startFormUnkouKanri.Show();
                     break;

@@ -40,7 +40,7 @@ namespace TobuSeisouSystem {
                 RsComboBoxRole.Items.Add(roleMaster);
             }
             if(RsComboBoxRole.Items.Count > 0) {
-                RsComboBoxRole.SelectedIndex = 1;
+                RsComboBoxRole.SelectedIndex = 0;
             }
         }
 
@@ -54,10 +54,16 @@ namespace TobuSeisouSystem {
             string password = RsTextBoxPassword.Text.Trim();
             string passwordConfirm = RsTextBoxPasswordConfirm.Text.Trim();
             string displayName = RsTextBoxDisplayName.Text.Trim();
-            int roleCode = ((RoleMaster)RsComboBoxRole.SelectedItem).Code;
 
             switch(((RsLabel)sender).Name) {
                 case "RsLabelLoginNew":
+                    if(RsComboBoxRole.SelectedItem is not RoleMaster selectedRole) {
+                        MessageBox.Show("ロールを選択してください。", "入力確認", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+
+                    int roleCode = selectedRole.Code;
+
                     try {
                         if(password != passwordConfirm) {
                             MessageBox.Show("パスワードと確認用パスワードが一致しません。", "登録失敗", MessageBoxButtons.OK, MessageBoxIcon.Warning);

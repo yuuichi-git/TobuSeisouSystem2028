@@ -7,6 +7,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Text;
 
 using PdfiumViewer;
@@ -353,62 +354,86 @@ namespace RisControls {
         }
 
         /// <summary>
-        /// 表示中の PDF を Image(Bitmap) として返す
+        /// 表示中のPDFをBitmapとして返す
         /// </summary>
         /// <param name="page">ページ番号（0から）</param>
-        /// <param name="dpi">出力DPI（72～600、印刷用途なら300推奨）</param>
-        /// <returns>Bitmap (Image)</returns>
+        /// <param name="dpi">出力DPI（72～600）</param>
+        /// <returns>Bitmap。取得できない場合はnull</returns>
         public Bitmap? GetPageImage(int page = 0, int dpi = 200) {
+
             /*
              * PDFが存在しない場合
              */
-            if(this.PdfDocument is null) {
+            if(PdfDocument is null)
                 return null;
-            }
+
             /*
              * ページ番号の確認
              */
-            if(page < 0 || page >= this.PdfDocument.PageCount) {
+            if(page < 0 || page >= PdfDocument.PageCount)
                 return null;
-            }
+
             /*
              * DPIの確認
              */
-            if(dpi < 72 || dpi > 600) {
-                Debug.WriteLine($"GetPageImage: DPIが範囲外です。DPI={dpi}");
+            if(dpi < 72 || dpi > 600)
                 return null;
-            }
+
             try {
                 /*
                  * ページサイズを取得
                  */
-                var size = this.PdfDocument.PageSizes[page];
+                var size = PdfDocument.PageSizes[page];
+
                 /*
-                 * 実寸に合わせたピクセル数を計算
+                 * Bitmapサイズを計算
                  */
                 double widthValue = size.Width * dpi / 72.0;
                 double heightValue = size.Height * dpi / 72.0;
+
                 /*
-                 * Bitmapサイズの確認
+                 * サイズの確認
                  */
-                if(!double.IsFinite(widthValue) || !double.IsFinite(heightValue) || widthValue < 1 || heightValue < 1 || widthValue > int.MaxValue || heightValue > int.MaxValue) {
-                    Debug.WriteLine($"GetPageImage: Bitmapサイズが不正です。Width={widthValue}, Height={heightValue}");
+                if(!double.IsFinite(widthValue) ||
+                   !double.IsFinite(heightValue) ||
+                   widthValue < 1 ||
+                   heightValue < 1 ||
+                   widthValue > 12000 ||
+                   heightValue > 12000)
                     return null;
-                }
+
                 /*
-                 * Bitmapサイズを整数に変換
+                 * 整数に変換
                  */
                 int width = (int)Math.Round(widthValue);
                 int height = (int)Math.Round(heightValue);
+
                 /*
-                 * PdfiumViewerのRenderを使用してBitmapを生成
+                 * メモリ使用量の確認
+                 * 40メガピクセルを上限とする
                  */
-                Bitmap bitmap = (Bitmap)this.PdfDocument.Render(page, width, height, dpi, dpi, PdfRenderFlags.Annotations);
-                return bitmap;
+                if((long)width * height > 40_000_000)
+                    return null;
+
+                /*
+                 * PDFをBitmapに変換
+                 */
+                using Image rendered = PdfDocument.Render(
+                    page,
+                    width,
+                    height,
+                    dpi,
+                    dpi,
+                    PdfRenderFlags.Annotations
+                );
+
+                /*
+                 * 呼び出し側で独立して使用できるBitmapを返す
+                 */
+                return new Bitmap(rendered);
 
             } catch(Exception ex) {
-                Debug.WriteLine(ex);
-                MessageBox.Show($"PDFページの描画に失敗しました。\r\n{ex.Message}", "PDF描画エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Debug.WriteLine($"GetPageImage: {ex}");
                 return null;
             }
         }
@@ -442,6 +467,7 @@ namespace RisControls {
         /// </summary>
         /// <param name="bytes">PDFまたは画像データ</param>
         public void SetPdfViewToBytes(byte[]? bytes) {
+
             /*
              * データが存在しない場合
              */
@@ -449,46 +475,70 @@ namespace RisControls {
                 Clear();
                 return;
             }
+
             try {
                 /*
                  * PDF以外の場合は画像として処理
                  */
                 if(!IsPdf(bytes)) {
+
                     using MemoryStream stream = new(bytes, false);
-                    using Bitmap bitmap = new(stream);
+                    using Image image = Image.FromStream(stream);
+
                     /*
                      * 画像をPDFに変換
                      */
-                    bytes = ConvertImageToPdfBytes(bitmap);
+                    bytes = ConvertImageToPdfBytes(image);
                 }
+
                 /*
-                 * 以前のPDFを破棄
+                 * 新しいPDFを読み込む
                  */
-                Clear();
-                /*
-                 * PDFデータをMemoryStreamに読み込む
-                 */
-                MemoryStream = new MemoryStream(bytes, false);
-                MemoryStream.Position = 0;
-                /*
-                 * PDFドキュメントを生成
-                 */
-                PdfDocument = PdfDocument.Load(MemoryStream);
-                /*
-                 * PDFを表示
-                 */
-                Document = PdfDocument;
-                /*
-                 * 横幅に合わせる
-                 */
-                ZoomMode = PdfViewerZoomMode.FitBest;
+                MemoryStream newStream = new(bytes, false);
+                PdfDocument? newDocument = null;
+
+                try {
+                    newDocument = PdfDocument.Load(newStream);
+
+                    /*
+                     * 正常に読み込めた場合のみ既存PDFを破棄
+                     */
+                    Clear();
+
+                    MemoryStream = newStream;
+                    PdfDocument = newDocument;
+
+                    newStream = null!;
+                    newDocument = null;
+
+                    /*
+                     * PDFを表示
+                     */
+                    Document = PdfDocument;
+
+                    /*
+                     * 表示倍率
+                     */
+                    ZoomMode = PdfViewerZoomMode.FitBest;
+
+                } finally {
+                    /*
+                     * 読み込みに失敗した場合の後始末
+                     */
+                    newDocument?.Dispose();
+                    newStream?.Dispose();
+                }
 
             } catch(Exception ex) {
-                /*
-                 * 読み込みに失敗したPDFを破棄
-                 */
-                Clear();
-                MessageBox.Show($"PDFまたは画像の読み込みに失敗しました。\r\n{ex.Message}", "PDF読み込みエラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
+
+                Debug.WriteLine($"SetPdfViewToBytes: {ex}");
+
+                MessageBox.Show(
+                    $"PDFまたは画像の読み込みに失敗しました。\r\n{ex.Message}",
+                    "PDF読み込みエラー",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
             }
         }
 
@@ -511,27 +561,122 @@ namespace RisControls {
         /// 表示中のPDFを破棄する
         /// </summary>
         public void Clear() {
+
             /*
              * PDF表示を解除
              */
             Document = null;
+
             /*
              * PDFドキュメントを破棄
              */
-            PdfDocument?.Dispose();
+            PdfDocument? document = PdfDocument;
             PdfDocument = null;
+
+            try {
+                document?.Dispose();
+            } finally {
+
+                /*
+                 * MemoryStreamを破棄
+                 */
+                MemoryStream? stream = MemoryStream;
+                MemoryStream = null;
+
+                stream?.Dispose();
+            }
+
             /*
-             * MemoryStreamを破棄
-             */
-            MemoryStream?.Dispose();
-            MemoryStream = null;
-            /*
-             * 再描画して確実に消す
+             * 再描画
              */
             if(!IsDisposed && !Disposing) {
                 Invalidate();
                 Refresh();
             }
+        }
+
+        /// <summary>
+        /// Bitmapの周囲にある白い余白を除去する
+        /// </summary>
+        /// <param name="source">元画像</param>
+        /// <returns>余白を除去したBitmap</returns>
+        public static Bitmap TrimWhiteMargin(Bitmap source) {
+            /*
+             * source に Bitmap が渡された場合 → そのまま処理を続ける。
+             * source が null の場合 → ArgumentNullException を発生させる。
+             */
+            ArgumentNullException.ThrowIfNull(source);
+            /*
+             * 白色判定のしきい値
+             */
+            const int threshold = 245;
+            /*
+             * 画像を32bit形式に統一
+             */
+            using Bitmap normalized = new(
+                source.Width,
+                source.Height,
+                System.Drawing.Imaging.PixelFormat.Format32bppArgb
+            );
+            using(Graphics graphics = Graphics.FromImage(normalized)) {
+                graphics.Clear(Color.White);
+                graphics.DrawImage(source, 0, 0, source.Width, source.Height);
+            }
+            /*
+             * 検出範囲
+             */
+            int left = normalized.Width;
+            int top = normalized.Height;
+            int right = -1;
+            int bottom = -1;
+            /*
+             * LockBitsで画像データを取得
+             */
+            Rectangle bounds = new(0, 0, normalized.Width, normalized.Height);
+            System.Drawing.Imaging.BitmapData data = normalized.LockBits(bounds, System.Drawing.Imaging.ImageLockMode.ReadOnly, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+            try {
+                /*
+                 * 1行分のバッファ
+                 */
+                byte[] row = new byte[normalized.Width * 4];
+                /*
+                 * ピクセルを走査
+                 */
+                for(int y = 0; y < normalized.Height; y++) {
+                    IntPtr rowPointer = IntPtr.Add(data.Scan0, y * data.Stride);
+                    Marshal.Copy(rowPointer, row, 0, row.Length);
+                    for(int x = 0; x < normalized.Width; x++) {
+                        int index = x * 4;
+                        byte blue = row[index];
+                        byte green = row[index + 1];
+                        byte red = row[index + 2];
+                        /*
+                         * 白色以外を検出
+                         */
+                        if(red < threshold || green < threshold || blue < threshold) {
+                            left = Math.Min(left, x);
+                            top = Math.Min(top, y);
+                            right = Math.Max(right, x);
+                            bottom = Math.Max(bottom, y);
+                        }
+                    }
+                }
+            } finally {
+                normalized.UnlockBits(data);
+            }
+            /*
+             * 白以外のピクセルが存在しない場合
+             */
+            if(right < left || bottom < top)
+                return (Bitmap)normalized.Clone();
+            /*
+             * 切り抜き範囲
+             */
+            Rectangle cropRectangle = new(left, top, right - left + 1, bottom - top + 1);
+            /*
+             * 余白を除去したBitmapを返す
+             */
+            return normalized.Clone(cropRectangle, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
         }
 
         //----------------------------------------------------------------------------------

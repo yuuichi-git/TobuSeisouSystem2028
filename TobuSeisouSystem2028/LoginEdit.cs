@@ -40,7 +40,7 @@ namespace TobuSeisouSystem {
                 RsComboBoxRole.Items.Add(roleMaster);
             }
             if(RsComboBoxRole.Items.Count > 0) {
-                RsComboBoxRole.SelectedIndex = 1;
+                RsComboBoxRole.SelectedIndex = 0;
             }
         }
 
@@ -91,7 +91,13 @@ namespace TobuSeisouSystem {
             string password = RsTextBoxPassword.Text.Trim();
             string passwordConfirm = RsTextBoxPasswordConfirm.Text.Trim();
             string displayName = RsTextBoxDisplayName.Text.Trim();
-            int roleCode = ((RoleMaster)RsComboBoxRole.SelectedItem).Code;
+
+            if(RsComboBoxRole.SelectedItem is not RoleMaster selectedRole) {
+                MessageBox.Show("ロールを選択してください。", "入力確認", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            int roleCode = selectedRole.Code;
 
             switch(((RsLabel)sender).Name) {
                 case "RsLabelLoginEdit":
@@ -130,16 +136,16 @@ namespace TobuSeisouSystem {
                     /*
                      * 削除前の確認メッセージ
                      */
-                    var result = MessageBox.Show("このユーザーを削除しますか？\n（論理削除：DeleteFlag = true）","削除確認",MessageBoxButtons.YesNo,MessageBoxIcon.Warning);
+                    var result = MessageBox.Show("このユーザーを削除しますか？\n（論理削除：DeleteFlag = true）", "削除確認", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
                     if(result != DialogResult.Yes)
                         return;
 
                     try {
                         await LoginService.DeleteUserAsync(userId);
-                        MessageBox.Show("ユーザーを削除しました。（DeleteFlag = true）","削除完了", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        MessageBox.Show("ユーザーを削除しました。（DeleteFlag = true）", "削除完了", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         this.Close();
                     } catch(Exception ex) {
-                        MessageBox.Show("削除に失敗しました。\n" + ex.ToString(),"削除失敗", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        MessageBox.Show("削除に失敗しました。\n" + ex.ToString(), "削除失敗", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                     break;
             }

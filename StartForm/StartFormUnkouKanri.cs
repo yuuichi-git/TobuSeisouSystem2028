@@ -1,6 +1,8 @@
 ﻿/*
  * 2026-10-05
  */
+using Car;
+
 using Common;
 
 using Dao;
@@ -15,16 +17,18 @@ namespace StartForm {
     public partial class StartFormUnkouKanri : Form {
         private readonly RsScreenForm _rsScreenForm = new();
         /// <summary>
-        /// 親フォームの参照
+        /// 
         /// </summary>
         private Form _parentForm;
+        private LoginSession? _loginSession;
 
         /// <summary>
         /// コンストラクタ
         /// </summary>
         /// <param name="parentForm"></param>
-        public StartFormUnkouKanri(Form parentForm) {
+        public StartFormUnkouKanri(Form parentForm, LoginSession? loginSession) {
             _parentForm = parentForm;
+            _loginSession = loginSession;
             /*
              * InitializeControls
              */
@@ -63,6 +67,7 @@ namespace StartForm {
         }
 
         private VehicleDispatchBoard? _vehicleDispatchBoard = null;
+        private CarList? _carList = null;
 
         /// <summary>
         /// ラベルがクリックされたときのイベントハンドラ
@@ -73,7 +78,7 @@ namespace StartForm {
             switch(((RsLabel)sender).Name) {
                 case "RsLabelVehicleDispatchBoardAdachi":
                     if(_vehicleDispatchBoard == null || _vehicleDispatchBoard.IsDisposed) {
-                        _vehicleDispatchBoard = new VehicleDispatchBoard(this);
+                        _vehicleDispatchBoard = new VehicleDispatchBoard(this, _loginSession);
                         _rsScreenForm.SetPosition((Screen)RsComboBoxMonitor1.SelectedValue!, _vehicleDispatchBoard);
                         _vehicleDispatchBoard.Show();
                     } else {
@@ -81,9 +86,21 @@ namespace StartForm {
                     }
                     RsStatusStrip1.ClearDetailText();
                     break;
+
+                case "RsLabelCarList":
+                    if(_carList == null || _carList.IsDisposed) {
+                        _carList = new CarList(this, _loginSession);
+                        _rsScreenForm.SetPosition((Screen)RsComboBoxMonitor1.SelectedValue!, _carList);
+                        _carList.Show();
+                    } else {
+                        MessageBox.Show("すでに起動しています", "確認", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    RsStatusStrip1.ClearDetailText();
+                    break;
+
                 case "RsLabelVehicleDispatchBoardMisato":
                     if(_vehicleDispatchBoard == null || _vehicleDispatchBoard.IsDisposed) {
-                        _vehicleDispatchBoard = new VehicleDispatchBoard(this);
+                        _vehicleDispatchBoard = new VehicleDispatchBoard(this, _loginSession);
                         _rsScreenForm.SetPosition((Screen)RsComboBoxMonitor1.SelectedValue!, _vehicleDispatchBoard);
                         _vehicleDispatchBoard.Show();
                     } else {
@@ -91,6 +108,7 @@ namespace StartForm {
                     }
                     RsStatusStrip1.ClearDetailText();
                     break;
+
                 default:
                     RsStatusStrip1.SetDetailText("この機能は未実装です");
                     break;
