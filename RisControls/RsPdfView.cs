@@ -356,7 +356,7 @@ namespace RisControls {
         /// 表示中の PDF を Image(Bitmap) として返す
         /// </summary>
         /// <param name="page">ページ番号（0から）</param>
-        /// <param name="dpi">出力DPI（印刷用途なら200～300）</param>
+        /// <param name="dpi">出力DPI（72～600、印刷用途なら300推奨）</param>
         /// <returns>Bitmap (Image)</returns>
         public Bitmap? GetPageImage(int page = 0, int dpi = 200) {
             /*
@@ -374,7 +374,8 @@ namespace RisControls {
             /*
              * DPIの確認
              */
-            if(dpi <= 0) {
+            if(dpi < 72 || dpi > 600) {
+                Debug.WriteLine($"GetPageImage: DPIが範囲外です。DPI={dpi}");
                 return null;
             }
             try {
@@ -385,20 +386,26 @@ namespace RisControls {
                 /*
                  * 実寸に合わせたピクセル数を計算
                  */
-                int width = (int)Math.Round(size.Width * dpi / 72.0);
-                int height = (int)Math.Round(size.Height * dpi / 72.0);
+                double widthValue = size.Width * dpi / 72.0;
+                double heightValue = size.Height * dpi / 72.0;
+                /*
+                 * Bitmapサイズの確認
+                 */
+                if(!double.IsFinite(widthValue) || !double.IsFinite(heightValue) || widthValue < 1 || heightValue < 1 || widthValue > int.MaxValue || heightValue > int.MaxValue) {
+                    Debug.WriteLine($"GetPageImage: Bitmapサイズが不正です。Width={widthValue}, Height={heightValue}");
+                    return null;
+                }
+                /*
+                 * Bitmapサイズを整数に変換
+                 */
+                int width = (int)Math.Round(widthValue);
+                int height = (int)Math.Round(heightValue);
                 /*
                  * PdfiumViewerのRenderを使用してBitmapを生成
                  */
-                Bitmap bitmap = (Bitmap)this.PdfDocument.Render(
-                    page,
-                    width,
-                    height,
-                    dpi,
-                    dpi,
-                    PdfRenderFlags.Annotations
-                );
+                Bitmap bitmap = (Bitmap)this.PdfDocument.Render(page, width, height, dpi, dpi, PdfRenderFlags.Annotations);
                 return bitmap;
+
             } catch(Exception ex) {
                 Debug.WriteLine(ex);
                 MessageBox.Show($"PDFページの描画に失敗しました。\r\n{ex.Message}", "PDF描画エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);

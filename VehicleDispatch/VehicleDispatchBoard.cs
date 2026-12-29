@@ -1266,24 +1266,46 @@ namespace VehicleDispatch {
 
             switch(sender) {
                 case SetLabel setLabel: {
+                    /*
+                     * 休車中の場合は帰庫点呼できない
+                     */
                     if(setLabel.OperationFlag == false) {
                         MessageBox.Show("休車中です。点呼を実施できません。", "Message", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         return;
                     }
+
+                    /*
+                     * SetMasterの存在確認
+                     */
+                    if(setLabel.SetMaster is not SetMaster setMaster) {
+                        MessageBox.Show("配車先マスターが取得できません。", "帰庫点呼", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+                    /*
+                     * 親SetControlを取得する
+                     */
+                    SetControl setControl = GetParentControl<SetControl>(setLabel) ?? throw new InvalidOperationException("SetControlが取得できません。");
+                    /*
+                     * VehicleDispatchDetailを取得する
+                     */
+                    VehicleDispatchDetail vehicleDispatchDetail = setControl.VehicleDispatchDetail ?? throw new InvalidOperationException("VehicleDispatchDetailが取得できません。");
                     /*
                      * LastRollCallフォームを開く
                      */
-                    using LastRollCall lastRollCall = new();
+                    using LastRollCall lastRollCall = new(setMaster, vehicleDispatchDetail);
                     if(lastRollCall.ShowDialog(this) == DialogResult.OK) {
                         /*
-                         * LastRollCallMasterを更新する
+                         * SetLabelに帰庫点呼情報を反映する
                          */
-
-
+                        setLabel.LastRollCallFlag = vehicleDispatchDetail.LastRollCallFlag;
+                        setLabel.LastRollCallYmdHms = vehicleDispatchDetail.LastRollCallYmdHms;
+                        /*
+                         * 再描画
+                         */
+                        setLabel.Invalidate();
                     }
 
                     break;
-
                 }
 
                 case CarLabel carLabel: {
@@ -1888,7 +1910,7 @@ namespace VehicleDispatch {
                     entity.DeletePcName = null;
                     entity.DeleteYmdHms = null;
                     entity.DeleteFlag = false;
-                    entity.RowVersion = setControl.VehicleDispatchDetail.RowVersion?.ToArray();                                                 // RowVersionはSetControlのものを使用する
+                    entity.RowVersion = setControl.VehicleDispatchDetail.RowVersion.ToArray();                                                 // RowVersionはSetControlのものを使用する
                     break;
             }
             return entity;
@@ -1975,14 +1997,11 @@ namespace VehicleDispatch {
              * 画面上の最新状態からVehicleDispatchDetailを作成する
              */
             VehicleDispatchDetail displayEntity = CreateVehicleDispatchDetail(setControl.SetControlIndex);
-
             /*
              * DB更新
              */
             using AppDbContext db = new();
-
             VehicleDispatchDetail dbEntity = await StageVehicleDispatchDetail(db, displayEntity);
-
             /*
              * DBへ反映する
              */
@@ -2010,10 +2029,7 @@ namespace VehicleDispatch {
             /*
              * 対象データを取得する
              */
-            List<VehicleDispatchDetail> entities = await db.VehicleDispatchDetail
-                .Where(x => x.OperationDate == operationDate)
-                .ToListAsync();
-
+            List<VehicleDispatchDetail> entities = await db.VehicleDispatchDetail.Where(x => x.OperationDate == operationDate).ToListAsync();
             /*
              * データが存在する場合のみ全件削除する
              */
@@ -2070,7 +2086,7 @@ namespace VehicleDispatch {
             /*
              * SQL Serverの現在日時を取得する
              */
-            DateTime serverNow = await db.Database.SqlQuery<DateTime>($"SELECT GETDATE() AS Value").SingleAsync();
+            DateTime serverNow = await SqlServerDateTime.GetNowAsync(db);
             /*
              * 対象データを取得する
              */

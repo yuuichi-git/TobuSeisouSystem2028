@@ -132,6 +132,7 @@
             StartPosition = FormStartPosition.CenterParent;
             Text = "Memo";
             FormClosing += Memo_FormClosing;
+            Shown += Memo_Shown;
             RsTableLayoutPanelBase.ResumeLayout(false);
             RsTableLayoutPanelBase.PerformLayout();
             RsPanelButtom.ResumeLayout(false);

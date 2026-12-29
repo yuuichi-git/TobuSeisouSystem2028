@@ -73,5 +73,24 @@ namespace RisControls {
                 }
             }));
         }
+
+        /// <summary>
+        /// 時刻を設定する
+        /// DateTimeがNullの場合は空欄にする
+        /// </summary>
+        /// <param name="dateTime">設定する日時</param>
+        public void SetTime(DateTime? dateTime) {
+            /*
+             * Nullの場合は空欄にする
+             */
+            if(dateTime is null) {
+                Clear();
+                return;
+            }
+            /*
+             * HH:mm形式で設定する
+             */
+            Text = dateTime.Value.ToString("HH:mm");
+        }
     }
 }

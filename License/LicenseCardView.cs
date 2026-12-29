@@ -2,6 +2,7 @@
  * 2026-12-25
  */
 using System.ComponentModel;
+using System.Drawing.Drawing2D;
 using System.Drawing.Printing;
 
 using Dao;
@@ -119,7 +120,7 @@ namespace License {
             switch(((ToolStripMenuItem)sender).Name) {
                 /* A4印刷 */
                 case "ToolStripMenuItemPrintA4":
-                    PrintA4(_rsPdfViewFront, _rsPdfViewBack);
+                    PrintA4();
                     break;
                 /* 終了 */
                 case "ToolStripMenuItemExit":
@@ -129,94 +130,171 @@ namespace License {
         }
 
         /// <summary>
-        /// 2つのViewをA4用紙に上下に並べて実寸大で印刷する
+        /// 免許証の表面・裏面をA4縦に実寸印刷する
         /// </summary>
-        /// <param name="viewTop">上側に印刷するView</param>
-        /// <param name="viewBottom">下側に印刷するView</param>
-        private void PrintA4(Control viewTop, Control viewBottom) {
+        private void PrintA4() {
             try {
-                /* Viewのサイズを確認 */
-                if(viewTop.Width <= 0 || viewTop.Height <= 0 ||
-                   viewBottom.Width <= 0 || viewBottom.Height <= 0) {
-
-                    MessageBox.Show("印刷対象のViewのサイズが正しくありません。", "印刷エラー", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                /*
+                 * RsPdfViewから表面のBitmapを取得する
+                 */
+                using Bitmap? bitmapFront = _rsPdfViewFront.GetPageImage(0, 300);
+                /*
+                 * RsPdfViewから裏面のBitmapを取得する
+                 */
+                using Bitmap? bitmapBack = _rsPdfViewBack.GetPageImage(0, 300);
+                /*
+                 * 画像の存在確認
+                 */
+                if(bitmapFront is null || bitmapBack is null) {
+                    MessageBox.Show("免許証画像を取得できません。", "印刷エラー", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
-
-                /* ViewをBitmapに変換 */
-                using Bitmap bitmapTop = new(viewTop.Width, viewTop.Height);
-                using Bitmap bitmapBottom = new(viewBottom.Width, viewBottom.Height);
-                viewTop.DrawToBitmap(bitmapTop, new Rectangle(0, 0, viewTop.Width, viewTop.Height));
-                viewBottom.DrawToBitmap(bitmapBottom, new Rectangle(0, 0, viewBottom.Width, viewBottom.Height));
-
+                /*
+                 * 画像の余白を除去する
+                 */
+                using Bitmap trimmedFront = TrimWhiteMargin(bitmapFront);
+                using Bitmap trimmedBack = TrimWhiteMargin(bitmapBack);
+                /*
+                 * 免許証の実寸(mm)
+                 */
+                const float cardWidthMm = 85.6f;
+                const float cardHeightMm = 54.0f;
+                /*
+                 * 印刷位置(mm)
+                 */
+                const float marginMm = 10.0f;
+                const float gapMm = 5.0f;
+                /*
+                 * 印刷ドキュメント
+                 */
                 using PrintDocument printDocument = new();
-                /* A4用紙を設定 */
+                /*
+                 * A4用紙を設定する
+                 */
                 printDocument.DefaultPageSettings.PaperSize = new PaperSize("A4", 827, 1169);
-                /* 縦向き */
+                /*
+                 * 縦向き
+                 */
                 printDocument.DefaultPageSettings.Landscape = false;
-                /* 印刷余白（約12.7mm） */
-                printDocument.DefaultPageSettings.Margins = new Margins(50, 50, 50, 50);
-                /* 画面表示の基準DPI */
-                const float screenDpi = 96f;
-                /* View間の余白（10mm） */
-                const float gapMm = 10f;
-                /* 1/100インチ単位に変換 */
-                float scale = 100f / screenDpi;
-                int topWidth = (int)Math.Round(bitmapTop.Width * scale);
-                int topHeight = (int)Math.Round(bitmapTop.Height * scale);
-                int bottomWidth = (int)Math.Round(bitmapBottom.Width * scale);
-                int bottomHeight = (int)Math.Round(bitmapBottom.Height * scale);
-                int gap = (int)Math.Round(gapMm / 25.4f * 100f);
-                /* 印刷内容 */
+                /*
+                 * 印刷余白
+                 * 1/100インチ単位に変換する
+                 */
+                int margin = (int)Math.Round(marginMm / 25.4f * 100f);
+                printDocument.DefaultPageSettings.Margins = new Margins(margin, margin, margin, margin);
+                /*
+                 * 用紙余白を原点にする
+                 */
+                printDocument.OriginAtMargins = true;
+                /*
+                 * 印刷内容
+                 */
                 printDocument.PrintPage += (sender, e) => {
                     if(e.Graphics is null) {
                         e.HasMorePages = false;
                         return;
                     }
-                    Rectangle bounds = e.MarginBounds;
-                    /* A4用紙に収まるか確認 */
-                    if(topWidth > bounds.Width || bottomWidth > bounds.Width || topHeight + gap + bottomHeight > bounds.Height) {
-                        MessageBox.Show("実寸大ではA4用紙に収まりません。", "印刷エラー", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        e.Cancel = true;
-                        return;
-                    }
-                    /* 上側Viewの位置 */
-                    int topX = bounds.Left + ((bounds.Width - topWidth) / 2);
-                    int topY = bounds.Top;
-                    /* 下側Viewの位置 */
-                    int bottomX = bounds.Left + ((bounds.Width - bottomWidth) / 2);
-                    int bottomY = topY + topHeight + gap;
-                    /* 高品質描画 */
-                    e.Graphics.InterpolationMode =
-                        System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-                    /* 上側Viewを実寸大で印刷 */
-                    e.Graphics.DrawImage(
-                        bitmapTop,
-                        new Rectangle(topX, topY, topWidth, topHeight)
-                    );
-                    /* 下側Viewを実寸大で印刷 */
-                    e.Graphics.DrawImage(
-                        bitmapBottom,
-                        new Rectangle(bottomX, bottomY, bottomWidth, bottomHeight)
-                    );
-                    /* 1ページで終了 */
+                    /*
+                     * 描画単位をmmに設定する
+                     */
+                    e.Graphics.PageUnit = GraphicsUnit.Millimeter;
+                    /*
+                     * 高品質描画
+                     */
+                    e.Graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                    e.Graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                    /*
+                     * 表面の印刷位置
+                     */
+                    RectangleF frontBounds = new(0, 0, cardWidthMm, cardHeightMm);
+                    /*
+                     * 裏面の印刷位置
+                     */
+                    RectangleF backBounds = new(0, cardHeightMm + gapMm, cardWidthMm, cardHeightMm);
+                    /*
+                     * 表面を実寸大で印刷する
+                     */
+                    e.Graphics.DrawImage(trimmedFront, frontBounds);
+                    /*
+                     * 裏面を実寸大で印刷する
+                     */
+                    e.Graphics.DrawImage(trimmedBack, backBounds);
+                    /*
+                     * 1ページで終了
+                     */
                     e.HasMorePages = false;
                 };
-                /* 印刷ダイアログ */
+                /*
+                 * 印刷ダイアログ
+                 */
                 using PrintDialog printDialog = new() {
                     Document = printDocument,
                     UseEXDialog = true
                 };
-                /* キャンセルされた場合 */
+                /*
+                 * キャンセルされた場合
+                 */
                 if(printDialog.ShowDialog(this) != DialogResult.OK) {
                     return;
                 }
-                /* 印刷実行 */
+                /*
+                 * 印刷実行
+                 */
                 printDocument.Print();
 
             } catch(Exception ex) {
                 MessageBox.Show($"印刷中にエラーが発生しました。\n{ex.Message}", "印刷エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        /// <summary>
+        /// Bitmapの周囲にある白い余白を除去する
+        /// </summary>
+        /// <param name="source">元画像</param>
+        /// <returns>余白を除去したBitmap</returns>
+        private static Bitmap TrimWhiteMargin(Bitmap source) {
+            /*
+             * 白色判定のしきい値
+             */
+            const int threshold = 245;
+            /*
+             * 検出範囲
+             */
+            int left = source.Width;
+            int top = source.Height;
+            int right = -1;
+            int bottom = -1;
+            /*
+             * 白以外のピクセルを検索する
+             */
+            for(int y = 0; y < source.Height; y++) {
+                for(int x = 0; x < source.Width; x++) {
+                    Color color = source.GetPixel(x, y);
+                    /*
+                     * 白色以外の場合
+                     */
+                    if(color.R < threshold || color.G < threshold || color.B < threshold) {
+                        left = Math.Min(left, x);
+                        top = Math.Min(top, y);
+                        right = Math.Max(right, x);
+                        bottom = Math.Max(bottom, y);
+                    }
+                }
+            }
+            /*
+             * 白以外のピクセルが存在しない場合
+             */
+            if(right < left || bottom < top) {
+                return (Bitmap)source.Clone();
+            }
+            /*
+             * 切り抜き範囲
+             */
+            Rectangle cropRectangle = new(left, top, right - left + 1, bottom - top + 1);
+            /*
+             * 余白を除去したBitmapを返す
+             */
+            return source.Clone(cropRectangle, source.PixelFormat);
         }
 
         //----------------------------------------------------------------------------------

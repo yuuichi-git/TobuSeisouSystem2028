@@ -2,12 +2,17 @@
  * 2026-10-26
  */
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 
 using Common;
 
+using Dao;
+
 using Entity;
+
+using Microsoft.EntityFrameworkCore;
 
 namespace RisControls {
     public partial class StaffLabel : Label {
@@ -277,19 +282,36 @@ namespace RisControls {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void ContextMenuStripOpened(object sender, EventArgs e) {
+        private async void ContextMenuStripOpened(object sender, EventArgs e) {
             /*
              * ContextMenuStripを取得する
              */
             if(sender is ContextMenuStrip contextMenuStrip && contextMenuStrip.SourceControl is StaffLabel staffLabel) {
-
+                /*
+                 * LicenseMasterのレコード存在確認
+                 */
+                bool licenseExists = false;
+                try {
+                    /*
+                     * データベース
+                     */
+                    using AppDbContext db = new();
+                    /*
+                     * 対象社員の免許証レコードが存在するか確認する
+                     */
+                    licenseExists = await db.LicenseMaster.AsNoTracking()
+                                                          .AnyAsync(x => x.StaffCode == staffLabel.StaffMaster!.StaffCode);
+                } catch(Exception ex) {
+                    Debug.WriteLine(ex);
+                    licenseExists = false;
+                }
                 /*
                  * 親Controlの種類によってItemのEnabledを設定する
                  */
                 switch(staffLabel.Parent) {
                     case SetControl:
                         contextMenuStrip.Items["ToolStripMenuItemStaffPaper"]!.Enabled = true;                          // 従事者台帳を表示する
-                        contextMenuStrip.Items["ToolStripMenuItemStaffLicense"]!.Enabled = true;                        // 従事者免許証を表示する
+                        contextMenuStrip.Items["ToolStripMenuItemStaffLicense"]!.Enabled = licenseExists;               // 従事者免許証を表示する
                         contextMenuStrip.Items["ToolStripMenuItemStaffProxy"]!.Enabled = true;                          // 代番処理
                         contextMenuStrip.Items["ToolStripMenuItemStaffOccupation"]!.Enabled = true;                     // 料金設定
                         contextMenuStrip.Items["ToolStripMenuItemStaffTelephoneMark"]!.Enabled = true;                  // 電話連絡・出勤確認
@@ -299,7 +321,7 @@ namespace RisControls {
                         break;
                     case DetailBoxFlowLayoutPanel:
                         contextMenuStrip.Items["ToolStripMenuItemStaffPaper"]!.Enabled = true;                          // 従事者台帳を表示する
-                        contextMenuStrip.Items["ToolStripMenuItemStaffLicense"]!.Enabled = true;                        // 従事者免許証を表示する
+                        contextMenuStrip.Items["ToolStripMenuItemStaffLicense"]!.Enabled = licenseExists;               // 従事者免許証を表示する
                         contextMenuStrip.Items["ToolStripMenuItemStaffProxy"]!.Enabled = false;                         // 代番処理
                         contextMenuStrip.Items["ToolStripMenuItemStaffOccupation"]!.Enabled = false;                    // 料金設定
                         contextMenuStrip.Items["ToolStripMenuItemStaffTelephoneMark"]!.Enabled = false;                 // 電話連絡・出勤確認
@@ -309,7 +331,7 @@ namespace RisControls {
                         break;
                     case StockBoxFlowLayoutPanel:
                         contextMenuStrip.Items["ToolStripMenuItemStaffPaper"]!.Enabled = true;                          // 従事者台帳を表示する
-                        contextMenuStrip.Items["ToolStripMenuItemStaffLicense"]!.Enabled = true;                        // 従事者免許証を表示する
+                        contextMenuStrip.Items["ToolStripMenuItemStaffLicense"]!.Enabled = licenseExists;               // 従事者免許証を表示する
                         contextMenuStrip.Items["ToolStripMenuItemStaffProxy"]!.Enabled = false;                         // 代番処理
                         contextMenuStrip.Items["ToolStripMenuItemStaffOccupation"]!.Enabled = false;                    // 料金設定
                         contextMenuStrip.Items["ToolStripMenuItemStaffTelephoneMark"]!.Enabled = false;                 // 電話連絡・出勤確認
@@ -319,7 +341,6 @@ namespace RisControls {
                         break;
                 }
             }
-
             StaffLabel_ContextMenuStripOpened?.Invoke(sender, e);
         }
 

@@ -26,6 +26,20 @@ namespace VehicleDispatch {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
+        private void Memo_Shown(object sender, EventArgs e) {
+            /*
+             * Focus
+             */
+            BeginInvoke(new Action(() => {
+                RsTextBoxMemo.Focus();
+            }));
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void Button_Click(object sender, EventArgs e) {
             switch(((RsButton)sender).Name) {
                 case "RsButtonUpdate":
