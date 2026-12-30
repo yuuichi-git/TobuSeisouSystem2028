@@ -3,6 +3,8 @@
  */
 using System.Diagnostics;
 
+using Car;
+
 using Common;
 
 using Dao;
@@ -1024,6 +1026,21 @@ namespace VehicleDispatch {
                 // CarLabel
                 //
                 //----------------------------------------------------------------------------------
+                case "ToolStripMenuItemCarVerification": {
+                    /*
+                     * クリックされたCarLabelを取得する
+                     */
+                    if(GetSourceControl<CarLabel>(sender) is CarLabel carLabel) {
+                        /*
+                         * CarViewフォームを開く
+                         */
+                        using CarView carViewForm = new(true,carLabel.CarMaster!.CarCode);
+                        if(carViewForm.ShowDialog(this) == DialogResult.OK) {
+
+                        }
+                    }
+                    break;
+                }
                 case "ToolStripMenuItemCarWarehouseAdachi": {
                     /*
                      * 管理地を足立本社へ変更する

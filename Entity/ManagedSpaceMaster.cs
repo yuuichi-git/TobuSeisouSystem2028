@@ -10,16 +10,15 @@ namespace Entity {
     [PrimaryKey(nameof(Code))]
 
     public class ManagedSpaceMaster {
-        private readonly DateTime _defaultDateTime = new(1900, 01, 01);
         private int _code;
         private string _name;
         private string _ipAddress;
         private string _insertPcName;
         private DateTime _insertYmdHms;
-        private string _updatePcName;
-        private DateTime _updateYmdHms;
-        private string _deletePcName;
-        private DateTime _deleteYmdHms;
+        private string? _updatePcName;
+        private DateTime? _updateYmdHms;
+        private string? _deletePcName;
+        private DateTime? _deleteYmdHms;
         private bool _deleteFlag;
 
         public ManagedSpaceMaster() {
@@ -27,11 +26,11 @@ namespace Entity {
             _name = string.Empty;
             _ipAddress = string.Empty;
             _insertPcName = string.Empty;
-            _insertYmdHms = _defaultDateTime;
-            _updatePcName = string.Empty;
-            _updateYmdHms = _defaultDateTime;
-            _deletePcName = string.Empty;
-            _deleteYmdHms = _defaultDateTime;
+            _insertYmdHms = new DateTime(1900, 01, 01);
+            _updatePcName = null;
+            _updateYmdHms = null;
+            _deletePcName = null;
+            _deleteYmdHms = null;
             _deleteFlag = false;
         }
 
@@ -55,19 +54,19 @@ namespace Entity {
             get => _insertYmdHms;
             set => _insertYmdHms = value;
         }
-        public string UpdatePcName {
+        public string? UpdatePcName {
             get => _updatePcName;
             set => _updatePcName = value;
         }
-        public DateTime UpdateYmdHms {
+        public DateTime? UpdateYmdHms {
             get => _updateYmdHms;
             set => _updateYmdHms = value;
         }
-        public string DeletePcName {
+        public string? DeletePcName {
             get => _deletePcName;
             set => _deletePcName = value;
         }
-        public DateTime DeleteYmdHms {
+        public DateTime? DeleteYmdHms {
             get => _deleteYmdHms;
             set => _deleteYmdHms = value;
         }

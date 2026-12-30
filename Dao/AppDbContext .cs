@@ -37,7 +37,8 @@ namespace Dao {
         public DbSet<VehicleDispatchDetailBox> VehicleDispatchDetailBox => Set<VehicleDispatchDetailBox>();
         public DbSet<ClassificationMaster> ClassificationMaster => Set<ClassificationMaster>();
         public DbSet<LastRollCallMaster> LastRollCallMaster => Set<LastRollCallMaster>();
-
+        public DbSet<ShapeMaster> ShapeMaster => Set<ShapeMaster>();
+        public DbSet<CarKindMaster> CarKindMaster => Set<CarKindMaster>();
 
         /// <summary>
         /// 

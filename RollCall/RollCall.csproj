@@ -9,10 +9,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="GrapeCity.Spread.WinForms.ja" Version="19.1.0" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\RisControls\RisControls.csproj" />
   </ItemGroup>
 

@@ -1,12 +1,12 @@
 ﻿namespace Car {
     partial class CarList {
         /// <summary>
-        ///  Required designer variable.
+        /// Required designer variable.
         /// </summary>
         private System.ComponentModel.IContainer components = null;
 
         /// <summary>
-        ///  Clean up any resources being used.
+        /// Clean up any resources being used.
         /// </summary>
         /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing) {
@@ -19,18 +19,22 @@
         #region Windows Form Designer generated code
 
         /// <summary>
-        ///  Required method for Designer support - do not modify
-        ///  the contents of this method with the code editor.
+        /// Required method for Designer support - do not modify
+        /// the contents of this method with the code editor.
         /// </summary>
         private void InitializeComponent() {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(CarList));
             RsTableLayoutPanelBase = new RisControls.RsTableLayoutPanel();
-            FpSpreadList = new FarPoint.Win.Spread.FpSpread(FarPoint.Win.Spread.LegacyBehaviors.None, resources.GetObject("RsTableLayoutPanelBase.Controls"));
-            fpSpread1_Sheet1 = FpSpreadList.GetSheet(0);
-            RsMenuStrip1 = new RisControls.RsMenuStrip();
             RsStatusStrip1 = new RisControls.RsStatusStrip();
+            FpSpreadList = new FarPoint.Win.Spread.FpSpread(FarPoint.Win.Spread.LegacyBehaviors.None, resources.GetObject("RsTableLayoutPanelBase.Controls"));
+            SheetViewList = FpSpreadList.GetSheet(0);
+            RsMenuStrip1 = new RisControls.RsMenuStrip();
+            RsPanelTop = new RisControls.RsPanel();
+            RsCheckBoxDelete = new RisControls.RsCheckBox();
+            RsButtonUpdate = new RisControls.RsButton();
             RsTableLayoutPanelBase.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)FpSpreadList).BeginInit();
+            RsPanelTop.SuspendLayout();
             SuspendLayout();
             // 
             // RsTableLayoutPanelBase
@@ -41,6 +45,7 @@
             RsTableLayoutPanelBase.Controls.Add(RsStatusStrip1, 0, 3);
             RsTableLayoutPanelBase.Controls.Add(FpSpreadList, 0, 2);
             RsTableLayoutPanelBase.Controls.Add(RsMenuStrip1, 0, 0);
+            RsTableLayoutPanelBase.Controls.Add(RsPanelTop, 0, 1);
             RsTableLayoutPanelBase.Dock = DockStyle.Fill;
             RsTableLayoutPanelBase.Location = new Point(0, 0);
             RsTableLayoutPanelBase.Name = "RsTableLayoutPanelBase";
@@ -52,15 +57,24 @@
             RsTableLayoutPanelBase.Size = new Size(1904, 1041);
             RsTableLayoutPanelBase.TabIndex = 0;
             // 
+            // RsStatusStrip1
+            // 
+            RsStatusStrip1.Location = new Point(0, 1019);
+            RsStatusStrip1.Name = "RsStatusStrip1";
+            RsStatusStrip1.Size = new Size(1904, 22);
+            RsStatusStrip1.TabIndex = 2;
+            RsStatusStrip1.Text = "rsStatusStrip1";
+            // 
             // FpSpreadList
             // 
-            FpSpreadList.AccessibleDescription = "";
+            FpSpreadList.AccessibleDescription = "FpSpreadList, Sheet1, Row 0, Column 0";
             FpSpreadList.Dock = DockStyle.Fill;
             FpSpreadList.Font = new Font("ＭＳ Ｐゴシック", 11F);
             FpSpreadList.Location = new Point(3, 65);
             FpSpreadList.Name = "FpSpreadList";
             FpSpreadList.Size = new Size(1898, 949);
             FpSpreadList.TabIndex = 0;
+            FpSpreadList.CellDoubleClick += FpSpreadList_CellDoubleClick;
             // 
             // RsMenuStrip1
             // 
@@ -70,13 +84,36 @@
             RsMenuStrip1.TabIndex = 1;
             RsMenuStrip1.Text = "rsMenuStrip1";
             // 
-            // RsStatusStrip1
+            // RsPanelTop
             // 
-            RsStatusStrip1.Location = new Point(0, 1019);
-            RsStatusStrip1.Name = "RsStatusStrip1";
-            RsStatusStrip1.Size = new Size(1904, 22);
-            RsStatusStrip1.TabIndex = 2;
-            RsStatusStrip1.Text = "rsStatusStrip1";
+            RsPanelTop.Controls.Add(RsCheckBoxDelete);
+            RsPanelTop.Controls.Add(RsButtonUpdate);
+            RsPanelTop.Dock = DockStyle.Fill;
+            RsPanelTop.Location = new Point(3, 27);
+            RsPanelTop.Name = "RsPanelTop";
+            RsPanelTop.Size = new Size(1898, 32);
+            RsPanelTop.TabIndex = 3;
+            // 
+            // RsCheckBoxDelete
+            // 
+            RsCheckBoxDelete.AutoSize = true;
+            RsCheckBoxDelete.Location = new Point(1440, 8);
+            RsCheckBoxDelete.Name = "RsCheckBoxDelete";
+            RsCheckBoxDelete.Size = new Size(147, 19);
+            RsCheckBoxDelete.TabIndex = 4;
+            RsCheckBoxDelete.Text = "削除済レコードも表示する";
+            RsCheckBoxDelete.UseVisualStyleBackColor = true;
+            // 
+            // RsButtonUpdate
+            // 
+            RsButtonUpdate.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
+            RsButtonUpdate.Location = new Point(1652, 0);
+            RsButtonUpdate.Name = "RsButtonUpdate";
+            RsButtonUpdate.Size = new Size(180, 32);
+            RsButtonUpdate.TabIndex = 3;
+            RsButtonUpdate.Text = "最　新　化";
+            RsButtonUpdate.UseVisualStyleBackColor = true;
+            RsButtonUpdate.Click += RsButton_Click;
             // 
             // CarList
             // 
@@ -85,11 +122,17 @@
             ClientSize = new Size(1904, 1041);
             Controls.Add(RsTableLayoutPanelBase);
             MainMenuStrip = RsMenuStrip1;
+            MaximizeBox = false;
+            MinimizeBox = false;
             Name = "CarList";
             Text = "CarList";
+            FormClosing += CarList_FormClosing;
+            Load += CarList_Load;
             RsTableLayoutPanelBase.ResumeLayout(false);
             RsTableLayoutPanelBase.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)FpSpreadList).EndInit();
+            RsPanelTop.ResumeLayout(false);
+            RsPanelTop.PerformLayout();
             ResumeLayout(false);
         }
 
@@ -97,8 +140,11 @@
 
         private RisControls.RsTableLayoutPanel RsTableLayoutPanelBase;
         private FarPoint.Win.Spread.FpSpread FpSpreadList;
-        private FarPoint.Win.Spread.SheetView fpSpread1_Sheet1;
         private RisControls.RsStatusStrip RsStatusStrip1;
         private RisControls.RsMenuStrip RsMenuStrip1;
+        private RisControls.RsPanel RsPanelTop;
+        private RisControls.RsButton RsButtonUpdate;
+        private RisControls.RsCheckBox RsCheckBoxDelete;
+        private FarPoint.Win.Spread.SheetView SheetViewList;
     }
 }

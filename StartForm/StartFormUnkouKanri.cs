@@ -16,9 +16,6 @@ using Vo;
 namespace StartForm {
     public partial class StartFormUnkouKanri : Form {
         private readonly RsScreenForm _rsScreenForm = new();
-        /// <summary>
-        /// 
-        /// </summary>
         private Form _parentForm;
         private LoginSession? _loginSession;
 
@@ -79,7 +76,7 @@ namespace StartForm {
                 case "RsLabelVehicleDispatchBoardAdachi":
                     if(_vehicleDispatchBoard == null || _vehicleDispatchBoard.IsDisposed) {
                         _vehicleDispatchBoard = new VehicleDispatchBoard(this, _loginSession);
-                        _rsScreenForm.SetPosition((Screen)RsComboBoxMonitor1.SelectedValue!, _vehicleDispatchBoard);
+                        _rsScreenForm.SetPosition(Screen.FromPoint(Cursor.Position), _vehicleDispatchBoard);
                         _vehicleDispatchBoard.Show();
                     } else {
                         MessageBox.Show("すでに起動しています", "確認", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -90,7 +87,7 @@ namespace StartForm {
                 case "RsLabelCarList":
                     if(_carList == null || _carList.IsDisposed) {
                         _carList = new CarList(this, _loginSession);
-                        _rsScreenForm.SetPosition((Screen)RsComboBoxMonitor1.SelectedValue!, _carList);
+                        _rsScreenForm.SetPosition(Screen.FromPoint(Cursor.Position), _carList);
                         _carList.Show();
                     } else {
                         MessageBox.Show("すでに起動しています", "確認", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -101,7 +98,7 @@ namespace StartForm {
                 case "RsLabelVehicleDispatchBoardMisato":
                     if(_vehicleDispatchBoard == null || _vehicleDispatchBoard.IsDisposed) {
                         _vehicleDispatchBoard = new VehicleDispatchBoard(this, _loginSession);
-                        _rsScreenForm.SetPosition((Screen)RsComboBoxMonitor1.SelectedValue!, _vehicleDispatchBoard);
+                        _rsScreenForm.SetPosition(Screen.FromPoint(Cursor.Position), _vehicleDispatchBoard);
                         _vehicleDispatchBoard.Show();
                     } else {
                         MessageBox.Show("すでに起動しています", "確認", MessageBoxButtons.OK, MessageBoxIcon.Information);

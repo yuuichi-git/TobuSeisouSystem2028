@@ -146,12 +146,7 @@ namespace License {
                  * 画像の存在確認
                  */
                 if(bitmapFront is null || bitmapBack is null) {
-                    MessageBox.Show(
-                        "免許証画像を取得できません。",
-                        "印刷エラー",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning
-                    );
+                    MessageBox.Show("免許証画像を取得できません。", "印刷エラー", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
                 /*
@@ -227,7 +222,6 @@ namespace License {
                      */
                     e.HasMorePages = false;
                 };
-
                 /*
                  * 印刷ダイアログ
                  */
