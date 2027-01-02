@@ -24,17 +24,17 @@ namespace Common {
         /// <param name="today">計算基準日（省略時は DateTime.Today）</param>
         /// <param name="defaultDate">未設定を示す既定日（省略時は default(DateTime)）</param>
         /// <returns>年齢（未設定や未来日付の場合は 0）</returns>
-        public static int GetAge(DateTime? birthDate, DateTime? today = null, DateTime? defaultDate = null) {
-            DateTime todayDate = (today ?? DateTime.Today).Date;
-            DateTime defaultDt = defaultDate ?? default(DateTime);
+        public static int? GetAge(DateTime? birthDate, DateTime? defaultDate = null) {
+            DateTime todayDate = DateTime.Today;
+            DateTime defaultDt = defaultDate ?? new DateTime(1900, 01, 01);
 
-            if(!birthDate.HasValue || birthDate.Value.Date == defaultDt)
-                return 0;
+            if(!birthDate.HasValue || birthDate.Value.Date == defaultDt.Date)
+                return null;
 
             DateTime b = birthDate.Value.Date;
 
             if(b > todayDate)
-                return 0;
+                return null;
 
             int age = todayDate.Year - b.Year;
 
@@ -72,22 +72,28 @@ namespace Common {
         /// <summary>
         /// 勤続年数を計算
         /// </summary>
-        /// <param name="dateTime"></param>
-        /// <returns></returns>
-        public static int GetEmploymenteYear(DateTime dateTime) {
-            DateTime nowDate = DateTime.Now.Date;
-            TimeSpan elapsedSpan = nowDate - dateTime;
+        /// <param name="dateTime">入社年月日</param>
+        /// <returns>勤続年数</returns>
+        public static int? GetEmploymenteYear(DateTime dateTime) {
+            if(dateTime.Date == new DateTime(1900, 01, 01))
+                return null;
+
+            DateTime nowDate = DateTime.Today;
+            TimeSpan elapsedSpan = nowDate - dateTime.Date;
             return (int)elapsedSpan.TotalDays / 365;
         }
 
         /// <summary>
         /// 勤続月数を計算
         /// </summary>
-        /// <param name="dateTime"></param>
-        /// <returns></returns>
-        public static int GetEmploymenteMonth(DateTime dateTime) {
-            DateTime nowDate = DateTime.Now.Date;
-            TimeSpan elapsedSpan = nowDate - dateTime;
+        /// <param name="dateTime">入社年月日</param>
+        /// <returns>勤続月数</returns>
+        public static int? GetEmploymenteMonth(DateTime dateTime) {
+            if(dateTime.Date == new DateTime(1900, 01, 01))
+                return null;
+
+            DateTime nowDate = DateTime.Today;
+            TimeSpan elapsedSpan = nowDate - dateTime.Date;
             return (int)elapsedSpan.TotalDays % 365 / 30;
         }
 

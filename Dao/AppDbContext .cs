@@ -26,10 +26,10 @@ namespace Dao {
         public DbSet<StaffHistory> StaffHistory => Set<StaffHistory>();
         public DbSet<StaffExperience> StaffExperience => Set<StaffExperience>();
         public DbSet<StaffFamily> StaffFamily => Set<StaffFamily>();
-        public DbSet<StaffMedicalExamination> StaffMedicalExamination => Set<StaffMedicalExamination>();
+        public DbSet<StaffMedicalExaminationMaster> StaffMedicalExaminationMaster => Set<StaffMedicalExaminationMaster>();
         public DbSet<StaffCarViolate> StaffCarViolate => Set<StaffCarViolate>();
         public DbSet<StaffEducate> StaffEducate => Set<StaffEducate>();
-        public DbSet<StaffProper> StaffProper => Set<StaffProper>();
+        public DbSet<StaffProperMaster> StaffProperMaster => Set<StaffProperMaster>();
         public DbSet<StaffPunishment> StaffPunishment => Set<StaffPunishment>();
         public DbSet<VehicleDispatchHead> VehicleDispatchHead => Set<VehicleDispatchHead>();
         public DbSet<VehicleDispatchBody> VehicleDispatchBody => Set<VehicleDispatchBody>();
@@ -39,6 +39,12 @@ namespace Dao {
         public DbSet<LastRollCallMaster> LastRollCallMaster => Set<LastRollCallMaster>();
         public DbSet<ShapeMaster> ShapeMaster => Set<ShapeMaster>();
         public DbSet<CarKindMaster> CarKindMaster => Set<CarKindMaster>();
+        public DbSet<ManufacturerMaster> ManufacturerMaster => Set<ManufacturerMaster>();
+        public DbSet<JobFormMaster> JobFormMaster => Set<JobFormMaster>();
+        public DbSet<OtherMaster> OtherMaster => Set<OtherMaster>();
+        public DbSet<BelongsMaster> BelongsMaster => Set<BelongsMaster>();
+        public DbSet<OccupationMaster> OccupationMaster => Set<OccupationMaster>(); 
+        public DbSet<ToukanpoTrainingCardMaster> ToukanpoTrainingCardMaster => Set<ToukanpoTrainingCardMaster>();
 
         /// <summary>
         /// 

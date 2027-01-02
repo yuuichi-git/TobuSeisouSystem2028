@@ -27,6 +27,7 @@
             RsMenuStrip1 = new RisControls.RsMenuStrip();
             RsStatusStrip1 = new RisControls.RsStatusStrip();
             RsPanelTop = new RisControls.RsPanel();
+            RsButtonUpdate = new RisControls.RsButton();
             RsPanelLeft = new RisControls.RsPanel();
             rsGroupBox4 = new RisControls.RsGroupBox();
             RsTextBoxRemarks = new RisControls.RsTextBox();
@@ -136,6 +137,7 @@
             TabPage3 = new TabPage();
             TabPage4 = new TabPage();
             RsTableLayoutPanelBase.SuspendLayout();
+            RsPanelTop.SuspendLayout();
             RsPanelLeft.SuspendLayout();
             rsGroupBox4.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)RsNumericUpDownTotalDisplacement).BeginInit();
@@ -184,7 +186,7 @@
             RsMenuStrip1.Location = new Point(0, 0);
             RsMenuStrip1.Name = "RsMenuStrip1";
             RsMenuStrip1.Size = new Size(1904, 24);
-            RsMenuStrip1.TabIndex = 1;
+            RsMenuStrip1.TabIndex = 0;
             RsMenuStrip1.Text = "rsMenuStrip1";
             // 
             // RsStatusStrip1
@@ -199,11 +201,24 @@
             // RsPanelTop
             // 
             RsTableLayoutPanelBase.SetColumnSpan(RsPanelTop, 2);
+            RsPanelTop.Controls.Add(RsButtonUpdate);
             RsPanelTop.Dock = DockStyle.Fill;
             RsPanelTop.Location = new Point(3, 27);
             RsPanelTop.Name = "RsPanelTop";
             RsPanelTop.Size = new Size(1898, 32);
-            RsPanelTop.TabIndex = 2;
+            RsPanelTop.TabIndex = 1;
+            // 
+            // RsButtonUpdate
+            // 
+            RsButtonUpdate.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            RsButtonUpdate.Location = new Point(1648, 0);
+            RsButtonUpdate.Name = "RsButtonUpdate";
+            RsButtonUpdate.Size = new Size(180, 32);
+            RsButtonUpdate.TabIndex = 0;
+            RsButtonUpdate.TabStop = false;
+            RsButtonUpdate.Text = "更　　新";
+            RsButtonUpdate.UseVisualStyleBackColor = true;
+            RsButtonUpdate.Click += RsButtonUpdate_Click;
             // 
             // RsPanelLeft
             // 
@@ -216,7 +231,7 @@
             RsPanelLeft.Location = new Point(3, 65);
             RsPanelLeft.Name = "RsPanelLeft";
             RsPanelLeft.Size = new Size(812, 949);
-            RsPanelLeft.TabIndex = 3;
+            RsPanelLeft.TabIndex = 0;
             // 
             // rsGroupBox4
             // 
@@ -271,7 +286,7 @@
             rsGroupBox4.Location = new Point(8, 628);
             rsGroupBox4.Name = "rsGroupBox4";
             rsGroupBox4.Size = new Size(777, 744);
-            rsGroupBox4.TabIndex = 7;
+            rsGroupBox4.TabIndex = 3;
             rsGroupBox4.TabStop = false;
             rsGroupBox4.Text = "車両詳細情報";
             // 
@@ -281,7 +296,7 @@
             RsTextBoxRemarks.Multiline = true;
             RsTextBoxRemarks.Name = "RsTextBoxRemarks";
             RsTextBoxRemarks.Size = new Size(540, 80);
-            RsTextBoxRemarks.TabIndex = 50;
+            RsTextBoxRemarks.TabIndex = 22;
             RsTextBoxRemarks.Text = "AAA-AAAA";
             // 
             // RsTextBoxCategoryDistinguishNumber
@@ -289,7 +304,7 @@
             RsTextBoxCategoryDistinguishNumber.Location = new Point(204, 624);
             RsTextBoxCategoryDistinguishNumber.Name = "RsTextBoxCategoryDistinguishNumber";
             RsTextBoxCategoryDistinguishNumber.Size = new Size(252, 26);
-            RsTextBoxCategoryDistinguishNumber.TabIndex = 49;
+            RsTextBoxCategoryDistinguishNumber.TabIndex = 21;
             RsTextBoxCategoryDistinguishNumber.Text = "AAA-AAAA";
             // 
             // RsTextBoxVersionDesignateNumber
@@ -297,7 +312,7 @@
             RsTextBoxVersionDesignateNumber.Location = new Point(204, 596);
             RsTextBoxVersionDesignateNumber.Name = "RsTextBoxVersionDesignateNumber";
             RsTextBoxVersionDesignateNumber.Size = new Size(252, 26);
-            RsTextBoxVersionDesignateNumber.TabIndex = 48;
+            RsTextBoxVersionDesignateNumber.TabIndex = 20;
             RsTextBoxVersionDesignateNumber.Text = "AAA-AAAA";
             // 
             // RsComboBoxTypesOfFuel
@@ -307,7 +322,7 @@
             RsComboBoxTypesOfFuel.Location = new Point(204, 568);
             RsComboBoxTypesOfFuel.Name = "RsComboBoxTypesOfFuel";
             RsComboBoxTypesOfFuel.Size = new Size(252, 26);
-            RsComboBoxTypesOfFuel.TabIndex = 47;
+            RsComboBoxTypesOfFuel.TabIndex = 19;
             // 
             // RsNumericUpDownTotalDisplacement
             // 
@@ -316,7 +331,7 @@
             RsNumericUpDownTotalDisplacement.Maximum = new decimal(new int[] { 999, 0, 0, 131072 });
             RsNumericUpDownTotalDisplacement.Name = "RsNumericUpDownTotalDisplacement";
             RsNumericUpDownTotalDisplacement.Size = new Size(96, 26);
-            RsNumericUpDownTotalDisplacement.TabIndex = 46;
+            RsNumericUpDownTotalDisplacement.TabIndex = 18;
             RsNumericUpDownTotalDisplacement.TextAlign = HorizontalAlignment.Right;
             RsNumericUpDownTotalDisplacement.Value = new decimal(new int[] { 999, 0, 0, 131072 });
             // 
@@ -326,8 +341,9 @@
             RsNumericUpDownRrAxisWeight.Maximum = new decimal(new int[] { 99999, 0, 0, 0 });
             RsNumericUpDownRrAxisWeight.Name = "RsNumericUpDownRrAxisWeight";
             RsNumericUpDownRrAxisWeight.Size = new Size(96, 26);
-            RsNumericUpDownRrAxisWeight.TabIndex = 45;
+            RsNumericUpDownRrAxisWeight.TabIndex = 17;
             RsNumericUpDownRrAxisWeight.TextAlign = HorizontalAlignment.Right;
+            RsNumericUpDownRrAxisWeight.ThousandsSeparator = true;
             RsNumericUpDownRrAxisWeight.Value = new decimal(new int[] { 10000, 0, 0, 0 });
             // 
             // RsNumericUpDownRfAxisWeight
@@ -336,8 +352,9 @@
             RsNumericUpDownRfAxisWeight.Maximum = new decimal(new int[] { 99999, 0, 0, 0 });
             RsNumericUpDownRfAxisWeight.Name = "RsNumericUpDownRfAxisWeight";
             RsNumericUpDownRfAxisWeight.Size = new Size(96, 26);
-            RsNumericUpDownRfAxisWeight.TabIndex = 44;
+            RsNumericUpDownRfAxisWeight.TabIndex = 16;
             RsNumericUpDownRfAxisWeight.TextAlign = HorizontalAlignment.Right;
+            RsNumericUpDownRfAxisWeight.ThousandsSeparator = true;
             RsNumericUpDownRfAxisWeight.Value = new decimal(new int[] { 10000, 0, 0, 0 });
             // 
             // RsNumericUpDownFrAxisWeight
@@ -346,8 +363,9 @@
             RsNumericUpDownFrAxisWeight.Maximum = new decimal(new int[] { 99999, 0, 0, 0 });
             RsNumericUpDownFrAxisWeight.Name = "RsNumericUpDownFrAxisWeight";
             RsNumericUpDownFrAxisWeight.Size = new Size(96, 26);
-            RsNumericUpDownFrAxisWeight.TabIndex = 43;
+            RsNumericUpDownFrAxisWeight.TabIndex = 15;
             RsNumericUpDownFrAxisWeight.TextAlign = HorizontalAlignment.Right;
+            RsNumericUpDownFrAxisWeight.ThousandsSeparator = true;
             RsNumericUpDownFrAxisWeight.Value = new decimal(new int[] { 10000, 0, 0, 0 });
             // 
             // RsNumericUpDownFfAxisWeight
@@ -356,8 +374,9 @@
             RsNumericUpDownFfAxisWeight.Maximum = new decimal(new int[] { 99999, 0, 0, 0 });
             RsNumericUpDownFfAxisWeight.Name = "RsNumericUpDownFfAxisWeight";
             RsNumericUpDownFfAxisWeight.Size = new Size(96, 26);
-            RsNumericUpDownFfAxisWeight.TabIndex = 42;
+            RsNumericUpDownFfAxisWeight.TabIndex = 14;
             RsNumericUpDownFfAxisWeight.TextAlign = HorizontalAlignment.Right;
+            RsNumericUpDownFfAxisWeight.ThousandsSeparator = true;
             RsNumericUpDownFfAxisWeight.Value = new decimal(new int[] { 10000, 0, 0, 0 });
             // 
             // RsNumericUpDownHeight
@@ -366,8 +385,9 @@
             RsNumericUpDownHeight.Maximum = new decimal(new int[] { 99999, 0, 0, 0 });
             RsNumericUpDownHeight.Name = "RsNumericUpDownHeight";
             RsNumericUpDownHeight.Size = new Size(96, 26);
-            RsNumericUpDownHeight.TabIndex = 41;
+            RsNumericUpDownHeight.TabIndex = 13;
             RsNumericUpDownHeight.TextAlign = HorizontalAlignment.Right;
+            RsNumericUpDownHeight.ThousandsSeparator = true;
             RsNumericUpDownHeight.Value = new decimal(new int[] { 10000, 0, 0, 0 });
             // 
             // RsNumericUpDownWidth
@@ -376,8 +396,9 @@
             RsNumericUpDownWidth.Maximum = new decimal(new int[] { 99999, 0, 0, 0 });
             RsNumericUpDownWidth.Name = "RsNumericUpDownWidth";
             RsNumericUpDownWidth.Size = new Size(96, 26);
-            RsNumericUpDownWidth.TabIndex = 40;
+            RsNumericUpDownWidth.TabIndex = 12;
             RsNumericUpDownWidth.TextAlign = HorizontalAlignment.Right;
+            RsNumericUpDownWidth.ThousandsSeparator = true;
             RsNumericUpDownWidth.Value = new decimal(new int[] { 10000, 0, 0, 0 });
             // 
             // RsNumericUpDownLength
@@ -386,8 +407,9 @@
             RsNumericUpDownLength.Maximum = new decimal(new int[] { 99999, 0, 0, 0 });
             RsNumericUpDownLength.Name = "RsNumericUpDownLength";
             RsNumericUpDownLength.Size = new Size(96, 26);
-            RsNumericUpDownLength.TabIndex = 39;
+            RsNumericUpDownLength.TabIndex = 11;
             RsNumericUpDownLength.TextAlign = HorizontalAlignment.Right;
+            RsNumericUpDownLength.ThousandsSeparator = true;
             RsNumericUpDownLength.Value = new decimal(new int[] { 10000, 0, 0, 0 });
             // 
             // RsNumericUpDownTotalVehicleWeight
@@ -396,8 +418,9 @@
             RsNumericUpDownTotalVehicleWeight.Maximum = new decimal(new int[] { 999999, 0, 0, 0 });
             RsNumericUpDownTotalVehicleWeight.Name = "RsNumericUpDownTotalVehicleWeight";
             RsNumericUpDownTotalVehicleWeight.Size = new Size(96, 26);
-            RsNumericUpDownTotalVehicleWeight.TabIndex = 38;
+            RsNumericUpDownTotalVehicleWeight.TabIndex = 10;
             RsNumericUpDownTotalVehicleWeight.TextAlign = HorizontalAlignment.Right;
+            RsNumericUpDownTotalVehicleWeight.ThousandsSeparator = true;
             RsNumericUpDownTotalVehicleWeight.Value = new decimal(new int[] { 888888, 0, 0, 0 });
             // 
             // RsNumericUpDownVehicleWeight
@@ -406,8 +429,9 @@
             RsNumericUpDownVehicleWeight.Maximum = new decimal(new int[] { 999999, 0, 0, 0 });
             RsNumericUpDownVehicleWeight.Name = "RsNumericUpDownVehicleWeight";
             RsNumericUpDownVehicleWeight.Size = new Size(96, 26);
-            RsNumericUpDownVehicleWeight.TabIndex = 37;
+            RsNumericUpDownVehicleWeight.TabIndex = 9;
             RsNumericUpDownVehicleWeight.TextAlign = HorizontalAlignment.Right;
+            RsNumericUpDownVehicleWeight.ThousandsSeparator = true;
             RsNumericUpDownVehicleWeight.Value = new decimal(new int[] { 888888, 0, 0, 0 });
             // 
             // RsNumericUpDownMaximumLoadCapacity
@@ -416,59 +440,63 @@
             RsNumericUpDownMaximumLoadCapacity.Maximum = new decimal(new int[] { 999999, 0, 0, 0 });
             RsNumericUpDownMaximumLoadCapacity.Name = "RsNumericUpDownMaximumLoadCapacity";
             RsNumericUpDownMaximumLoadCapacity.Size = new Size(96, 26);
-            RsNumericUpDownMaximumLoadCapacity.TabIndex = 36;
+            RsNumericUpDownMaximumLoadCapacity.TabIndex = 8;
             RsNumericUpDownMaximumLoadCapacity.TextAlign = HorizontalAlignment.Right;
+            RsNumericUpDownMaximumLoadCapacity.ThousandsSeparator = true;
             RsNumericUpDownMaximumLoadCapacity.Value = new decimal(new int[] { 888888, 0, 0, 0 });
             // 
             // RsNumericUpDownCapacity
             // 
             RsNumericUpDownCapacity.Location = new Point(204, 232);
-            RsNumericUpDownCapacity.Maximum = new decimal(new int[] { 3, 0, 0, 0 });
+            RsNumericUpDownCapacity.Maximum = new decimal(new int[] { 10, 0, 0, 0 });
             RsNumericUpDownCapacity.Name = "RsNumericUpDownCapacity";
             RsNumericUpDownCapacity.Size = new Size(96, 26);
-            RsNumericUpDownCapacity.TabIndex = 35;
+            RsNumericUpDownCapacity.TabIndex = 7;
             RsNumericUpDownCapacity.TextAlign = HorizontalAlignment.Right;
             // 
             // RsComboBoxShapeCode
             // 
+            RsComboBoxShapeCode.DropDownStyle = ComboBoxStyle.DropDownList;
             RsComboBoxShapeCode.FormattingEnabled = true;
             RsComboBoxShapeCode.Location = new Point(204, 204);
             RsComboBoxShapeCode.Name = "RsComboBoxShapeCode";
             RsComboBoxShapeCode.Size = new Size(252, 26);
-            RsComboBoxShapeCode.TabIndex = 34;
+            RsComboBoxShapeCode.TabIndex = 6;
             // 
             // RsComboBoxOtherCode
             // 
+            RsComboBoxOtherCode.DropDownStyle = ComboBoxStyle.DropDownList;
             RsComboBoxOtherCode.FormattingEnabled = true;
-            RsComboBoxOtherCode.Items.AddRange(new object[] { "事業用", "自家用" });
             RsComboBoxOtherCode.Location = new Point(204, 176);
             RsComboBoxOtherCode.Name = "RsComboBoxOtherCode";
             RsComboBoxOtherCode.Size = new Size(252, 26);
-            RsComboBoxOtherCode.TabIndex = 33;
+            RsComboBoxOtherCode.TabIndex = 5;
             // 
             // RsComboBoxCarUse
             // 
+            RsComboBoxCarUse.DropDownStyle = ComboBoxStyle.DropDownList;
             RsComboBoxCarUse.FormattingEnabled = true;
             RsComboBoxCarUse.Items.AddRange(new object[] { "貨物", "乗用", "乗合", "特種" });
             RsComboBoxCarUse.Location = new Point(204, 148);
             RsComboBoxCarUse.Name = "RsComboBoxCarUse";
             RsComboBoxCarUse.Size = new Size(252, 26);
-            RsComboBoxCarUse.TabIndex = 32;
+            RsComboBoxCarUse.TabIndex = 4;
             // 
             // RsComboBoxCarKindCode
             // 
+            RsComboBoxCarKindCode.DropDownStyle = ComboBoxStyle.DropDownList;
             RsComboBoxCarKindCode.FormattingEnabled = true;
             RsComboBoxCarKindCode.Location = new Point(204, 120);
             RsComboBoxCarKindCode.Name = "RsComboBoxCarKindCode";
             RsComboBoxCarKindCode.Size = new Size(252, 26);
-            RsComboBoxCarKindCode.TabIndex = 31;
+            RsComboBoxCarKindCode.TabIndex = 3;
             // 
             // RsTextBoxMotorVersion
             // 
             RsTextBoxMotorVersion.Location = new Point(204, 92);
             RsTextBoxMotorVersion.Name = "RsTextBoxMotorVersion";
             RsTextBoxMotorVersion.Size = new Size(252, 26);
-            RsTextBoxMotorVersion.TabIndex = 30;
+            RsTextBoxMotorVersion.TabIndex = 2;
             RsTextBoxMotorVersion.Text = "AAA-AAAA";
             // 
             // RsTextBoxVersion
@@ -476,17 +504,18 @@
             RsTextBoxVersion.Location = new Point(204, 64);
             RsTextBoxVersion.Name = "RsTextBoxVersion";
             RsTextBoxVersion.Size = new Size(252, 26);
-            RsTextBoxVersion.TabIndex = 28;
+            RsTextBoxVersion.TabIndex = 1;
             RsTextBoxVersion.Text = "AAA-AAAA";
             // 
             // RsComboBoxManufacturerCode
             // 
+            RsComboBoxManufacturerCode.DropDownStyle = ComboBoxStyle.DropDownList;
             RsComboBoxManufacturerCode.FormattingEnabled = true;
             RsComboBoxManufacturerCode.Items.AddRange(new object[] { "いすゞ", "日産", "ダイハツ", "日野", "スバル", "トヨタ" });
             RsComboBoxManufacturerCode.Location = new Point(204, 36);
             RsComboBoxManufacturerCode.Name = "RsComboBoxManufacturerCode";
             RsComboBoxManufacturerCode.Size = new Size(252, 26);
-            RsComboBoxManufacturerCode.TabIndex = 29;
+            RsComboBoxManufacturerCode.TabIndex = 0;
             // 
             // rsLabel37
             // 
@@ -712,7 +741,7 @@
             rsGroupBox3.Location = new Point(8, 432);
             rsGroupBox3.Name = "rsGroupBox3";
             rsGroupBox3.Size = new Size(777, 188);
-            rsGroupBox3.TabIndex = 5;
+            rsGroupBox3.TabIndex = 2;
             rsGroupBox3.TabStop = false;
             rsGroupBox3.Text = "所有者・使用者情報";
             // 
@@ -723,7 +752,7 @@
             RsComboBoxBaseAddress.Location = new Point(204, 148);
             RsComboBoxBaseAddress.Name = "RsComboBoxBaseAddress";
             RsComboBoxBaseAddress.Size = new Size(536, 26);
-            RsComboBoxBaseAddress.TabIndex = 28;
+            RsComboBoxBaseAddress.TabIndex = 4;
             // 
             // RsComboBoxUserAddress
             // 
@@ -732,7 +761,7 @@
             RsComboBoxUserAddress.Location = new Point(204, 120);
             RsComboBoxUserAddress.Name = "RsComboBoxUserAddress";
             RsComboBoxUserAddress.Size = new Size(536, 26);
-            RsComboBoxUserAddress.TabIndex = 27;
+            RsComboBoxUserAddress.TabIndex = 3;
             // 
             // RsComboBoxUserName
             // 
@@ -741,7 +770,7 @@
             RsComboBoxUserName.Location = new Point(204, 92);
             RsComboBoxUserName.Name = "RsComboBoxUserName";
             RsComboBoxUserName.Size = new Size(536, 26);
-            RsComboBoxUserName.TabIndex = 26;
+            RsComboBoxUserName.TabIndex = 2;
             // 
             // RsComboBoxOwnerAddress
             // 
@@ -750,7 +779,7 @@
             RsComboBoxOwnerAddress.Location = new Point(204, 64);
             RsComboBoxOwnerAddress.Name = "RsComboBoxOwnerAddress";
             RsComboBoxOwnerAddress.Size = new Size(536, 26);
-            RsComboBoxOwnerAddress.TabIndex = 25;
+            RsComboBoxOwnerAddress.TabIndex = 1;
             // 
             // RsComboBoxOwnerName
             // 
@@ -759,7 +788,7 @@
             RsComboBoxOwnerName.Location = new Point(204, 36);
             RsComboBoxOwnerName.Name = "RsComboBoxOwnerName";
             RsComboBoxOwnerName.Size = new Size(536, 26);
-            RsComboBoxOwnerName.TabIndex = 24;
+            RsComboBoxOwnerName.TabIndex = 0;
             // 
             // rsLabel16
             // 
@@ -831,8 +860,8 @@
             RsDateTimeExpirationDate.Format = DateTimePickerFormat.Custom;
             RsDateTimeExpirationDate.Location = new Point(204, 120);
             RsDateTimeExpirationDate.Name = "RsDateTimeExpirationDate";
-            RsDateTimeExpirationDate.Size = new Size(176, 23);
-            RsDateTimeExpirationDate.TabIndex = 27;
+            RsDateTimeExpirationDate.Size = new Size(184, 23);
+            RsDateTimeExpirationDate.TabIndex = 3;
             RsDateTimeExpirationDate.Value = new DateTime(1900, 1, 1, 0, 0, 0, 0);
             // 
             // RsDateTimeFirstRegistrationDate
@@ -841,8 +870,8 @@
             RsDateTimeFirstRegistrationDate.Format = DateTimePickerFormat.Custom;
             RsDateTimeFirstRegistrationDate.Location = new Point(204, 92);
             RsDateTimeFirstRegistrationDate.Name = "RsDateTimeFirstRegistrationDate";
-            RsDateTimeFirstRegistrationDate.Size = new Size(176, 23);
-            RsDateTimeFirstRegistrationDate.TabIndex = 26;
+            RsDateTimeFirstRegistrationDate.Size = new Size(184, 23);
+            RsDateTimeFirstRegistrationDate.TabIndex = 2;
             RsDateTimeFirstRegistrationDate.Value = new DateTime(1900, 1, 1, 0, 0, 0, 0);
             // 
             // RsDateTimeRegistrationDate
@@ -851,16 +880,16 @@
             RsDateTimeRegistrationDate.Format = DateTimePickerFormat.Custom;
             RsDateTimeRegistrationDate.Location = new Point(204, 64);
             RsDateTimeRegistrationDate.Name = "RsDateTimeRegistrationDate";
-            RsDateTimeRegistrationDate.Size = new Size(176, 23);
-            RsDateTimeRegistrationDate.TabIndex = 25;
+            RsDateTimeRegistrationDate.Size = new Size(184, 23);
+            RsDateTimeRegistrationDate.TabIndex = 1;
             RsDateTimeRegistrationDate.Value = new DateTime(1900, 1, 1, 0, 0, 0, 0);
             // 
             // RsTextBoxVehicleNumber
             // 
             RsTextBoxVehicleNumber.Location = new Point(204, 36);
             RsTextBoxVehicleNumber.Name = "RsTextBoxVehicleNumber";
-            RsTextBoxVehicleNumber.Size = new Size(176, 26);
-            RsTextBoxVehicleNumber.TabIndex = 24;
+            RsTextBoxVehicleNumber.Size = new Size(184, 26);
+            RsTextBoxVehicleNumber.TabIndex = 0;
             RsTextBoxVehicleNumber.Text = "AAA-AAAA";
             // 
             // rsLabel11
@@ -940,7 +969,7 @@
             RsComboBoxDisguiseKind3.Location = new Point(204, 208);
             RsComboBoxDisguiseKind3.Name = "RsComboBoxDisguiseKind3";
             RsComboBoxDisguiseKind3.Size = new Size(184, 26);
-            RsComboBoxDisguiseKind3.TabIndex = 23;
+            RsComboBoxDisguiseKind3.TabIndex = 11;
             // 
             // RsComboBoxDisguiseKind2
             // 
@@ -948,7 +977,7 @@
             RsComboBoxDisguiseKind2.Location = new Point(204, 180);
             RsComboBoxDisguiseKind2.Name = "RsComboBoxDisguiseKind2";
             RsComboBoxDisguiseKind2.Size = new Size(184, 26);
-            RsComboBoxDisguiseKind2.TabIndex = 22;
+            RsComboBoxDisguiseKind2.TabIndex = 10;
             // 
             // RsComboBoxDisguiseKind1
             // 
@@ -956,50 +985,55 @@
             RsComboBoxDisguiseKind1.Location = new Point(204, 152);
             RsComboBoxDisguiseKind1.Name = "RsComboBoxDisguiseKind1";
             RsComboBoxDisguiseKind1.Size = new Size(184, 26);
-            RsComboBoxDisguiseKind1.TabIndex = 21;
+            RsComboBoxDisguiseKind1.TabIndex = 9;
             // 
             // RsComboBoxManagedSpace
             // 
+            RsComboBoxManagedSpace.DropDownStyle = ComboBoxStyle.DropDownList;
             RsComboBoxManagedSpace.FormattingEnabled = true;
             RsComboBoxManagedSpace.Location = new Point(204, 124);
             RsComboBoxManagedSpace.Name = "RsComboBoxManagedSpace";
             RsComboBoxManagedSpace.Size = new Size(184, 26);
-            RsComboBoxManagedSpace.TabIndex = 20;
+            RsComboBoxManagedSpace.TabIndex = 8;
             // 
             // RsComboBoxClassificationCode
             // 
+            RsComboBoxClassificationCode.DropDownStyle = ComboBoxStyle.DropDownList;
             RsComboBoxClassificationCode.FormattingEnabled = true;
             RsComboBoxClassificationCode.Location = new Point(204, 96);
             RsComboBoxClassificationCode.Name = "RsComboBoxClassificationCode";
             RsComboBoxClassificationCode.Size = new Size(184, 26);
-            RsComboBoxClassificationCode.TabIndex = 19;
+            RsComboBoxClassificationCode.TabIndex = 7;
             // 
             // RsTextBoxRegistrationNumber4
             // 
             RsTextBoxRegistrationNumber4.Location = new Point(352, 68);
             RsTextBoxRegistrationNumber4.Name = "RsTextBoxRegistrationNumber4";
             RsTextBoxRegistrationNumber4.Size = new Size(36, 26);
-            RsTextBoxRegistrationNumber4.TabIndex = 18;
+            RsTextBoxRegistrationNumber4.TabIndex = 6;
             RsTextBoxRegistrationNumber4.Text = "8888";
             RsTextBoxRegistrationNumber4.TextAlign = HorizontalAlignment.Center;
+            RsTextBoxRegistrationNumber4.TextChanged += RsTextBox_TextChanged;
             // 
             // RsTextBoxRegistrationNumber3
             // 
             RsTextBoxRegistrationNumber3.Location = new Point(312, 68);
             RsTextBoxRegistrationNumber3.Name = "RsTextBoxRegistrationNumber3";
             RsTextBoxRegistrationNumber3.Size = new Size(36, 26);
-            RsTextBoxRegistrationNumber3.TabIndex = 17;
+            RsTextBoxRegistrationNumber3.TabIndex = 5;
             RsTextBoxRegistrationNumber3.Text = "あ";
             RsTextBoxRegistrationNumber3.TextAlign = HorizontalAlignment.Center;
+            RsTextBoxRegistrationNumber3.TextChanged += RsTextBox_TextChanged;
             // 
             // RsTextBoxRegistrationNumber2
             // 
             RsTextBoxRegistrationNumber2.Location = new Point(272, 68);
             RsTextBoxRegistrationNumber2.Name = "RsTextBoxRegistrationNumber2";
             RsTextBoxRegistrationNumber2.Size = new Size(36, 26);
-            RsTextBoxRegistrationNumber2.TabIndex = 16;
+            RsTextBoxRegistrationNumber2.TabIndex = 4;
             RsTextBoxRegistrationNumber2.Text = "888";
             RsTextBoxRegistrationNumber2.TextAlign = HorizontalAlignment.Center;
+            RsTextBoxRegistrationNumber2.TextChanged += RsTextBox_TextChanged;
             // 
             // RsComboBoxRegistrationNumber1
             // 
@@ -1007,8 +1041,9 @@
             RsComboBoxRegistrationNumber1.Location = new Point(204, 68);
             RsComboBoxRegistrationNumber1.Name = "RsComboBoxRegistrationNumber1";
             RsComboBoxRegistrationNumber1.Size = new Size(64, 26);
-            RsComboBoxRegistrationNumber1.TabIndex = 15;
+            RsComboBoxRegistrationNumber1.TabIndex = 3;
             RsComboBoxRegistrationNumber1.Text = "足立";
+            RsComboBoxRegistrationNumber1.SelectedIndexChanged += RsComboBox_SelectedIndexChanged;
             // 
             // RsGroupBoxDigitalTachograph
             // 
@@ -1032,11 +1067,13 @@
             // 
             // RsComboBoxModel
             // 
+            RsComboBoxModel.DropDownStyle = ComboBoxStyle.DropDownList;
             RsComboBoxModel.FormattingEnabled = true;
+            RsComboBoxModel.Items.AddRange(new object[] { "YDX-8", "YDX-7", "Y-eye3T" });
             RsComboBoxModel.Location = new Point(48, 34);
             RsComboBoxModel.Name = "RsComboBoxModel";
             RsComboBoxModel.Size = new Size(252, 26);
-            RsComboBoxModel.TabIndex = 26;
+            RsComboBoxModel.TabIndex = 0;
             // 
             // RsCheckBoxCameraCanopy
             // 
@@ -1044,7 +1081,7 @@
             RsCheckBoxCameraCanopy.Location = new Point(206, 114);
             RsCheckBoxCameraCanopy.Name = "RsCheckBoxCameraCanopy";
             RsCheckBoxCameraCanopy.Size = new Size(77, 19);
-            RsCheckBoxCameraCanopy.TabIndex = 25;
+            RsCheckBoxCameraCanopy.TabIndex = 8;
             RsCheckBoxCameraCanopy.Text = "天蓋カメラ";
             RsCheckBoxCameraCanopy.UseVisualStyleBackColor = true;
             // 
@@ -1054,7 +1091,7 @@
             RsCheckBoxCameraRightBack.Location = new Point(206, 90);
             RsCheckBoxCameraRightBack.Name = "RsCheckBoxCameraRightBack";
             RsCheckBoxCameraRightBack.Size = new Size(89, 19);
-            RsCheckBoxCameraRightBack.TabIndex = 24;
+            RsCheckBoxCameraRightBack.TabIndex = 5;
             RsCheckBoxCameraRightBack.Text = "右後方カメラ";
             RsCheckBoxCameraRightBack.UseVisualStyleBackColor = true;
             // 
@@ -1064,7 +1101,7 @@
             RsCheckBoxRoomMic.Location = new Point(106, 114);
             RsCheckBoxRoomMic.Name = "RsCheckBoxRoomMic";
             RsCheckBoxRoomMic.Size = new Size(79, 19);
-            RsCheckBoxRoomMic.TabIndex = 23;
+            RsCheckBoxRoomMic.TabIndex = 7;
             RsCheckBoxRoomMic.Text = "室内マイク";
             RsCheckBoxRoomMic.UseVisualStyleBackColor = true;
             // 
@@ -1074,7 +1111,7 @@
             RsCheckBoxRoomCamera.Location = new Point(10, 114);
             RsCheckBoxRoomCamera.Name = "RsCheckBoxRoomCamera";
             RsCheckBoxRoomCamera.Size = new Size(77, 19);
-            RsCheckBoxRoomCamera.TabIndex = 21;
+            RsCheckBoxRoomCamera.TabIndex = 6;
             RsCheckBoxRoomCamera.Text = "室内カメラ";
             RsCheckBoxRoomCamera.UseVisualStyleBackColor = true;
             // 
@@ -1084,7 +1121,7 @@
             RsCheckBoxCameraLeftBack.Location = new Point(106, 90);
             RsCheckBoxCameraLeftBack.Name = "RsCheckBoxCameraLeftBack";
             RsCheckBoxCameraLeftBack.Size = new Size(89, 19);
-            RsCheckBoxCameraLeftBack.TabIndex = 20;
+            RsCheckBoxCameraLeftBack.TabIndex = 4;
             RsCheckBoxCameraLeftBack.Text = "左後方カメラ";
             RsCheckBoxCameraLeftBack.UseVisualStyleBackColor = true;
             // 
@@ -1094,7 +1131,7 @@
             RsCheckBoxCameraLeftUnder.Location = new Point(10, 90);
             RsCheckBoxCameraLeftUnder.Name = "RsCheckBoxCameraLeftUnder";
             RsCheckBoxCameraLeftUnder.Size = new Size(89, 19);
-            RsCheckBoxCameraLeftUnder.TabIndex = 19;
+            RsCheckBoxCameraLeftUnder.TabIndex = 3;
             RsCheckBoxCameraLeftUnder.Text = "左死角カメラ";
             RsCheckBoxCameraLeftUnder.UseVisualStyleBackColor = true;
             // 
@@ -1104,7 +1141,7 @@
             RsCheckBoxCameraBack.Location = new Point(106, 66);
             RsCheckBoxCameraBack.Name = "RsCheckBoxCameraBack";
             RsCheckBoxCameraBack.Size = new Size(77, 19);
-            RsCheckBoxCameraBack.TabIndex = 18;
+            RsCheckBoxCameraBack.TabIndex = 2;
             RsCheckBoxCameraBack.Text = "後方カメラ";
             RsCheckBoxCameraBack.UseVisualStyleBackColor = true;
             // 
@@ -1114,7 +1151,7 @@
             RsCheckBoxCameraFront.Location = new Point(10, 66);
             RsCheckBoxCameraFront.Name = "RsCheckBoxCameraFront";
             RsCheckBoxCameraFront.Size = new Size(77, 19);
-            RsCheckBoxCameraFront.TabIndex = 17;
+            RsCheckBoxCameraFront.TabIndex = 1;
             RsCheckBoxCameraFront.Text = "前方カメラ";
             RsCheckBoxCameraFront.UseVisualStyleBackColor = true;
             // 
@@ -1134,7 +1171,7 @@
             RsCheckBoxDigitalTachographFlag.Location = new Point(424, 68);
             RsCheckBoxDigitalTachographFlag.Name = "RsCheckBoxDigitalTachographFlag";
             RsCheckBoxDigitalTachographFlag.Size = new Size(108, 19);
-            RsCheckBoxDigitalTachographFlag.TabIndex = 13;
+            RsCheckBoxDigitalTachographFlag.TabIndex = 12;
             RsCheckBoxDigitalTachographFlag.Text = "デジタコ / ドラレコ";
             RsCheckBoxDigitalTachographFlag.UseVisualStyleBackColor = true;
             // 
@@ -1144,8 +1181,8 @@
             RsDateTimeEmergencyVehicleDate.Format = DateTimePickerFormat.Custom;
             RsDateTimeEmergencyVehicleDate.Location = new Point(568, 36);
             RsDateTimeEmergencyVehicleDate.Name = "RsDateTimeEmergencyVehicleDate";
-            RsDateTimeEmergencyVehicleDate.Size = new Size(172, 23);
-            RsDateTimeEmergencyVehicleDate.TabIndex = 12;
+            RsDateTimeEmergencyVehicleDate.Size = new Size(184, 23);
+            RsDateTimeEmergencyVehicleDate.TabIndex = 2;
             RsDateTimeEmergencyVehicleDate.Value = new DateTime(1900, 1, 1, 0, 0, 0, 0);
             // 
             // RsCheckBoxEmergencyVehicleFlag
@@ -1155,7 +1192,7 @@
             RsCheckBoxEmergencyVehicleFlag.Location = new Point(464, 40);
             RsCheckBoxEmergencyVehicleFlag.Name = "RsCheckBoxEmergencyVehicleFlag";
             RsCheckBoxEmergencyVehicleFlag.Size = new Size(100, 19);
-            RsCheckBoxEmergencyVehicleFlag.TabIndex = 11;
+            RsCheckBoxEmergencyVehicleFlag.TabIndex = 1;
             RsCheckBoxEmergencyVehicleFlag.Text = "緊急車両登録";
             RsCheckBoxEmergencyVehicleFlag.UseVisualStyleBackColor = true;
             // 
@@ -1164,7 +1201,7 @@
             RsTextBoxDoorNumber.Location = new Point(412, 36);
             RsTextBoxDoorNumber.Name = "RsTextBoxDoorNumber";
             RsTextBoxDoorNumber.Size = new Size(40, 26);
-            RsTextBoxDoorNumber.TabIndex = 10;
+            RsTextBoxDoorNumber.TabIndex = 0;
             RsTextBoxDoorNumber.Text = "888";
             RsTextBoxDoorNumber.TextAlign = HorizontalAlignment.Center;
             // 
@@ -1184,6 +1221,7 @@
             RsTextBoxRegistrationNumber.ReadOnly = true;
             RsTextBoxRegistrationNumber.Size = new Size(96, 26);
             RsTextBoxRegistrationNumber.TabIndex = 8;
+            RsTextBoxRegistrationNumber.TabStop = false;
             RsTextBoxRegistrationNumber.Text = "足立400あ8888";
             RsTextBoxRegistrationNumber.TextAlign = HorizontalAlignment.Center;
             // 
@@ -1194,6 +1232,7 @@
             RsTextBoxCarCode.ReadOnly = true;
             RsTextBoxCarCode.Size = new Size(44, 26);
             RsTextBoxCarCode.TabIndex = 7;
+            RsTextBoxCarCode.TabStop = false;
             RsTextBoxCarCode.Text = "88888";
             RsTextBoxCarCode.TextAlign = HorizontalAlignment.Center;
             // 
@@ -1273,7 +1312,7 @@
             RsTabControl1.SelectedIndex = 0;
             RsTabControl1.Size = new Size(1080, 949);
             RsTabControl1.SizeMode = TabSizeMode.Fixed;
-            RsTabControl1.TabIndex = 4;
+            RsTabControl1.TabIndex = 2;
             // 
             // TabPage1
             // 
@@ -1333,6 +1372,7 @@
             Load += CarDetail_Load;
             RsTableLayoutPanelBase.ResumeLayout(false);
             RsTableLayoutPanelBase.PerformLayout();
+            RsPanelTop.ResumeLayout(false);
             RsPanelLeft.ResumeLayout(false);
             rsGroupBox4.ResumeLayout(false);
             rsGroupBox4.PerformLayout();
@@ -1473,5 +1513,6 @@
         private RisControls.RsTextBox RsTextBoxRemarks;
         private RisControls.RsTextBox RsTextBoxCategoryDistinguishNumber;
         private RisControls.RsTextBox RsTextBoxVersionDesignateNumber;
+        private RisControls.RsButton RsButtonUpdate;
     }
 }

@@ -173,6 +173,17 @@ namespace RisControls {
         }
 
         /// <summary>
+        /// 自分自身に表示されているPDFをbyte[]として返す
+        /// </summary>
+        /// <returns>PDFデータ。PDFが表示されていない場合はnull</returns>
+        public byte[]? GetPdfBytes() {
+            /*
+             * 自分自身に表示されているPDFを取得
+             */
+            return MemoryStream?.ToArray();
+        }
+
+        /// <summary>
         /// 
         /// </summary>
         /// <param name="image"></param>
@@ -355,30 +366,27 @@ namespace RisControls {
 
         /// <summary>
         /// 表示中のPDFをBitmapとして返す
+        /// 「PDFを指定した解像度でBitmapに変換する。ただし、メモリ上限を超える場合は自動調整する」
         /// </summary>
         /// <param name="page">ページ番号（0から）</param>
-        /// <param name="dpi">出力DPI（72～600）</param>
+        /// <param name="dpi">希望する出力DPI（72～600）</param>
         /// <returns>Bitmap。取得できない場合はnull</returns>
         public Bitmap? GetPageImage(int page = 0, int dpi = 200) {
-
             /*
              * PDFが存在しない場合
              */
             if(PdfDocument is null)
                 return null;
-
             /*
              * ページ番号の確認
              */
             if(page < 0 || page >= PdfDocument.PageCount)
                 return null;
-
             /*
              * DPIの確認
              */
             if(dpi < 72 || dpi > 600)
                 return null;
-
             try {
                 /*
                  * ページサイズを取得
@@ -397,23 +405,42 @@ namespace RisControls {
                 if(!double.IsFinite(widthValue) ||
                    !double.IsFinite(heightValue) ||
                    widthValue < 1 ||
-                   heightValue < 1 ||
-                   widthValue > 12000 ||
-                   heightValue > 12000)
+                   heightValue < 1)
                     return null;
 
                 /*
-                 * 整数に変換
+                 * メモリ使用量の制限
                  */
-                int width = (int)Math.Round(widthValue);
-                int height = (int)Math.Round(heightValue);
+                const long maxPixelCount = 40_000_000;
+                const int maxDimension = 12000;
+
+                double scale = 1.0;
 
                 /*
-                 * メモリ使用量の確認
-                 * 40メガピクセルを上限とする
+                 * 最大ピクセル数を超える場合は縮小
                  */
-                if((long)width * height > 40_000_000)
-                    return null;
+                double pixelCount = widthValue * heightValue;
+
+                if(pixelCount > maxPixelCount) {
+                    scale = Math.Min(scale, Math.Sqrt(maxPixelCount / pixelCount));
+                }
+
+                /*
+                 * 最大幅・高さを超える場合は縮小
+                 */
+                scale = Math.Min(scale, maxDimension / widthValue);
+                scale = Math.Min(scale, maxDimension / heightValue);
+
+                /*
+                 * Bitmapサイズを確定
+                 */
+                int width = Math.Max(1, (int)Math.Floor(widthValue * scale));
+                int height = Math.Max(1, (int)Math.Floor(heightValue * scale));
+
+                /*
+                 * 実際の描画DPIを計算
+                 */
+                int renderDpi = Math.Max(1, (int)Math.Floor(dpi * scale));
 
                 /*
                  * PDFをBitmapに変換
@@ -422,8 +449,8 @@ namespace RisControls {
                     page,
                     width,
                     height,
-                    dpi,
-                    dpi,
+                    renderDpi,
+                    renderDpi,
                     PdfRenderFlags.Annotations
                 );
 

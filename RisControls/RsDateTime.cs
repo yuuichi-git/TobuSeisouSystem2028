@@ -71,7 +71,7 @@ namespace RisControls {
              * Ctrl+Jで和暦表示に切り替える
              */
             if(e.KeyCode == Keys.J && ModifierKeys == Keys.Control) {
-                this.CultureFlag = true;
+                CultureFlag = true;
                 this.CustomFormat = this.Value.ToString(" ggyy年MM月dd日(dddd)", _cultureInfo);
                 this.Value = DateTime.Now.Date;
                 this.Refresh();
@@ -158,6 +158,7 @@ namespace RisControls {
         /// </summary>
         /// <param name="dateTime"></param>
         public void SetValue(DateTime dateTime) {
+            CultureFlag = false;
             if(dateTime.Date != _defaultDateTime.Date) {
                 this.CustomFormat = this.Value.ToString(" yyyy年MM月dd日(dddd)");
                 this.Value = dateTime;
@@ -175,6 +176,7 @@ namespace RisControls {
         /// </summary>
         /// <param name="dateTime"></param>
         public void SetValueJp(DateTime dateTime) {
+            CultureFlag = true;
             if(dateTime.Date != _defaultDateTime.Date) {
                 this.CustomFormat = dateTime.ToString(" ggyy年MM月dd日(dddd)", _cultureInfo);
                 this.Value = dateTime;

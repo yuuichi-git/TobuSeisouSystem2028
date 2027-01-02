@@ -305,11 +305,7 @@ namespace Car {
         /// <param name="graphics">描画先</param>
         /// <param name="image">描画画像</param>
         /// <param name="bounds">描画領域(mm)</param>
-        private static void DrawImageFit(
-            Graphics graphics,
-            Image image,
-            RectangleF bounds
-        ) {
+        private static void DrawImageFit(Graphics graphics, Image image, RectangleF bounds) {
 
             /*
              * 縦横比を計算

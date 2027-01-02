@@ -69,7 +69,8 @@ namespace Entity {
         private bool _cameraLeftBack;                           // 2026-07-03
         private bool _cameraRightBack;                          // 2026-07-03
         private bool _cameraLeftUnder;                          // 2026-07-03
-        private bool _cameraRoomMic;                            // 2026-07-03
+        private bool _roomCamera;                            // 2027-01-01
+        private bool _roomMic;                            // 2027-01-01
         private bool _cameraCanopy;                             // 2026-09-14
         private string _insertPcName;
         private DateTime _insertYmdHms;
@@ -140,7 +141,9 @@ namespace Entity {
             _cameraLeftBack = false;
             _cameraRightBack = false;
             _cameraLeftUnder = false;
-            _cameraRoomMic = false;
+            _roomCamera = false;
+            _roomMic = false;
+            _cameraCanopy = false;
             _insertPcName = string.Empty;
             _insertYmdHms = _defaultDateTime;
             _updatePcName = string.Empty;
@@ -589,12 +592,23 @@ namespace Entity {
         /// <summary>
         /// カメラ車内マイク装着フラグ
         /// </summary>
-        public bool CameraRoomMic {
+        public bool RoomCamera {
             get {
-                return _cameraRoomMic;
+                return _roomCamera;
             }
             set {
-                _cameraRoomMic = value;
+                _roomCamera = value;
+            }
+        }
+        /// <summary>
+        /// カメラ車内マイク装着フラグ
+        /// </summary>
+        public bool RoomMic {
+            get {
+                return _roomMic;
+            }
+            set {
+                _roomMic = value;
             }
         }
         /// <summary>

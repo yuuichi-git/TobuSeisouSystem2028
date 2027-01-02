@@ -7,48 +7,38 @@ namespace Entity {
     /// <summary>
     /// EntityFramework用のキー定義
     /// </summary>
-    [PrimaryKey(nameof(Id))]
+    [PrimaryKey(nameof(StaffCode), nameof(ProperKind), nameof(ProperDate))]
 
-    public class StaffProper {
-        private readonly DateTime _defaultDateTime = new DateTime(1900, 01, 01);
-        private string _id;
+    public class StaffProperMaster {
         private int _staffCode;
         private string _properKind;
         private DateTime _properDate;
-        private string _properNote;
-        private string _pdfId;
+        private string? _properNote;
+        private string? _pdfId;
         private string _insertPcName;
         private DateTime _insertYmdHms;
-        private string _updatePcName;
-        private DateTime _updateYmdHms;
-        private string _deletePcName;
-        private DateTime _deleteYmdHms;
+        private string? _updatePcName;
+        private DateTime? _updateYmdHms;
+        private string? _deletePcName;
+        private DateTime? _deleteYmdHms;
         private bool _deleteFlag;
 
         /// <summary>
         /// コンストラクタ
         /// </summary>
-        public StaffProper() {
-            _id = string.Empty;
+        public StaffProperMaster() {
             _staffCode = 0;
             _properKind = string.Empty;
-            _properDate = _defaultDateTime;
-            _properNote = string.Empty;
-            _pdfId = string.Empty;
+            _properDate = new DateTime(1900,01,01);
+            _properNote = null;
+            _pdfId = null;
             _insertPcName = string.Empty;
-            _insertYmdHms = _defaultDateTime;
-            _updatePcName = string.Empty;
-            _updateYmdHms = _defaultDateTime;
-            _deletePcName = string.Empty;
-            _deleteYmdHms = _defaultDateTime;
+            _insertYmdHms = new DateTime(1900, 01, 01);
+            _updatePcName = null;
+            _updateYmdHms = null;
+            _deletePcName = null;
+            _deleteYmdHms = null;
             _deleteFlag = false;
-        }
-        /// <summary>
-        /// 一意に識別する文字列を取得または設定します。
-        /// </summary>
-        public string Id {
-            get => _id;
-            set => _id = value;
         }
         /// <summary>
         /// 従業員コード
@@ -74,21 +64,16 @@ namespace Entity {
         /// <summary>
         /// 備考
         /// </summary>
-        public string ProperNote {
+        public string? ProperNote {
             get => _properNote;
             set => _properNote = value;
         }
         /// <summary>
         /// PDFファイルのID
         /// </summary>
-        public string PdfId {
-            get {
-                return _pdfId;
-            }
-
-            set {
-                _pdfId = value;
-            }
+        public string? PdfId {
+            get => _pdfId;
+            set => _pdfId = value;
         }
         public string InsertPcName {
             get => _insertPcName;
@@ -98,19 +83,19 @@ namespace Entity {
             get => _insertYmdHms;
             set => _insertYmdHms = value;
         }
-        public string UpdatePcName {
+        public string? UpdatePcName {
             get => _updatePcName;
             set => _updatePcName = value;
         }
-        public DateTime UpdateYmdHms {
+        public DateTime? UpdateYmdHms {
             get => _updateYmdHms;
             set => _updateYmdHms = value;
         }
-        public string DeletePcName {
+        public string? DeletePcName {
             get => _deletePcName;
             set => _deletePcName = value;
         }
-        public DateTime DeleteYmdHms {
+        public DateTime? DeleteYmdHms {
             get => _deleteYmdHms;
             set => _deleteYmdHms = value;
         }

@@ -50,10 +50,11 @@
             TabPage1 = new TabPage();
             RsTableLayoutPanel1 = new RisControls.RsTableLayoutPanel();
             RsLabelVehicleDispatchBoardAdachi = new RisControls.RsLabel();
+            RsLabelCarList = new RisControls.RsLabel();
+            RsLabelStaffList = new RisControls.RsLabel();
             TabPage2 = new TabPage();
             RsTableLayoutPanel2 = new RisControls.RsTableLayoutPanel();
             RsLabelVehicleDispatchBoardMisato = new RisControls.RsLabel();
-            RsLabelCarList = new RisControls.RsLabel();
             RsTableLayoutPanelBase.SuspendLayout();
             RsPanel1.SuspendLayout();
             RsGroupBoxServer.SuspendLayout();
@@ -322,7 +323,8 @@
             RsTableLayoutPanel1.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 60F));
             RsTableLayoutPanel1.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
             RsTableLayoutPanel1.Controls.Add(RsLabelVehicleDispatchBoardAdachi, 1, 0);
-            RsTableLayoutPanel1.Controls.Add(RsLabelCarList, 1, 3);
+            RsTableLayoutPanel1.Controls.Add(RsLabelCarList, 1, 2);
+            RsTableLayoutPanel1.Controls.Add(RsLabelStaffList, 1, 3);
             RsTableLayoutPanel1.Dock = DockStyle.Fill;
             RsTableLayoutPanel1.GrowStyle = TableLayoutPanelGrowStyle.FixedSize;
             RsTableLayoutPanel1.Location = new Point(3, 3);
@@ -352,6 +354,38 @@
             RsLabelVehicleDispatchBoardAdachi.Click += RsLabel_Click;
             RsLabelVehicleDispatchBoardAdachi.MouseEnter += RsLabel_MouseEnter;
             RsLabelVehicleDispatchBoardAdachi.MouseLeave += RsLabel_MouseLeave;
+            // 
+            // RsLabelCarList
+            // 
+            RsLabelCarList.AutoSize = true;
+            RsLabelCarList.Dock = DockStyle.Fill;
+            RsLabelCarList.Font = new Font("Yu Gothic UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 128);
+            RsLabelCarList.Location = new Point(65, 115);
+            RsLabelCarList.Margin = new Padding(5);
+            RsLabelCarList.Name = "RsLabelCarList";
+            RsLabelCarList.Padding = new Padding(3);
+            RsLabelCarList.Size = new Size(312, 45);
+            RsLabelCarList.TabIndex = 1;
+            RsLabelCarList.Text = "車両台帳\r\n　車両の登録/修正";
+            RsLabelCarList.Click += RsLabel_Click;
+            RsLabelCarList.MouseEnter += RsLabel_MouseEnter;
+            RsLabelCarList.MouseLeave += RsLabel_MouseLeave;
+            // 
+            // RsLabelStaffList
+            // 
+            RsLabelStaffList.AutoSize = true;
+            RsLabelStaffList.Dock = DockStyle.Fill;
+            RsLabelStaffList.Font = new Font("Yu Gothic UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 128);
+            RsLabelStaffList.Location = new Point(65, 170);
+            RsLabelStaffList.Margin = new Padding(5);
+            RsLabelStaffList.Name = "RsLabelStaffList";
+            RsLabelStaffList.Padding = new Padding(3);
+            RsLabelStaffList.Size = new Size(312, 45);
+            RsLabelStaffList.TabIndex = 2;
+            RsLabelStaffList.Text = "従事者台帳\r\n　従事者の登録/修正";
+            RsLabelStaffList.Click += RsLabel_Click;
+            RsLabelStaffList.MouseEnter += RsLabel_MouseEnter;
+            RsLabelStaffList.MouseLeave += RsLabel_MouseLeave;
             // 
             // TabPage2
             // 
@@ -401,22 +435,6 @@
             RsLabelVehicleDispatchBoardMisato.Click += RsLabel_Click;
             RsLabelVehicleDispatchBoardMisato.MouseEnter += RsLabel_MouseEnter;
             RsLabelVehicleDispatchBoardMisato.MouseLeave += RsLabel_MouseLeave;
-            // 
-            // RsLabelCarList
-            // 
-            RsLabelCarList.AutoSize = true;
-            RsLabelCarList.Dock = DockStyle.Fill;
-            RsLabelCarList.Font = new Font("Yu Gothic UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 128);
-            RsLabelCarList.Location = new Point(65, 170);
-            RsLabelCarList.Margin = new Padding(5);
-            RsLabelCarList.Name = "RsLabelCarList";
-            RsLabelCarList.Padding = new Padding(3);
-            RsLabelCarList.Size = new Size(312, 45);
-            RsLabelCarList.TabIndex = 1;
-            RsLabelCarList.Text = "車両台帳\r\n　車両の登録/修正";
-            RsLabelCarList.Click += RsLabel_Click;
-            RsLabelCarList.MouseEnter += RsLabel_MouseEnter;
-            RsLabelCarList.MouseLeave += RsLabel_MouseLeave;
             // 
             // StartFormUnkouKanri
             // 
@@ -480,5 +498,6 @@
         private RisControls.RsLabel rsLabel8;
         private RisControls.RsComboBoxMonitor RsComboBoxMonitor1;
         private RisControls.RsLabel RsLabelCarList;
+        private RisControls.RsLabel RsLabelStaffList;
     }
 }

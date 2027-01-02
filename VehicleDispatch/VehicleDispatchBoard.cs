@@ -199,7 +199,7 @@ namespace VehicleDispatch {
                     CameraLeftBack = x.CameraLeftBack,
                     CameraRightBack = x.CameraRightBack,
                     CameraLeftUnder = x.CameraLeftUnder,
-                    CameraRoomMic = x.CameraRoomMic,
+                    RoomMic = x.RoomMic,
                     CameraCanopy = x.CameraCanopy,
                     //InsertPcName = x.InsertPcName,
                     //InsertYmdHms = x.InsertYmdHms,

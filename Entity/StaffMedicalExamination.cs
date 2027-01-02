@@ -9,7 +9,7 @@ namespace Entity {
     /// </summary>
     [PrimaryKey(nameof(Id))]
 
-    public class StaffMedicalExamination {
+    public class StaffMedicalExaminationMaster {
         private readonly DateTime _defaultDateTime = new DateTime(1900, 01, 01);
         private string _id;
         private int _staffCode;
@@ -27,7 +27,7 @@ namespace Entity {
         /// <summary>
         /// コンストラクタ
         /// </summary>
-        public StaffMedicalExamination() {
+        public StaffMedicalExaminationMaster() {
             _id = string.Empty;
             _staffCode = 0;
             _medicalExaminationDate = _defaultDateTime;

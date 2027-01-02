@@ -9,6 +9,8 @@ using Dao;
 
 using RisControls;
 
+using Staff;
+
 using VehicleDispatch;
 
 using Vo;
@@ -65,6 +67,7 @@ namespace StartForm {
 
         private VehicleDispatchBoard? _vehicleDispatchBoard = null;
         private CarList? _carList = null;
+        private StaffList? _staffList = null;
 
         /// <summary>
         /// ラベルがクリックされたときのイベントハンドラ
@@ -79,7 +82,7 @@ namespace StartForm {
                         _rsScreenForm.SetPosition(Screen.FromPoint(Cursor.Position), _vehicleDispatchBoard);
                         _vehicleDispatchBoard.Show();
                     } else {
-                        MessageBox.Show("すでに起動しています", "確認", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        MessageBox.Show("既に起動しています", "確認", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                     RsStatusStrip1.ClearDetailText();
                     break;
@@ -90,7 +93,18 @@ namespace StartForm {
                         _rsScreenForm.SetPosition(Screen.FromPoint(Cursor.Position), _carList);
                         _carList.Show();
                     } else {
-                        MessageBox.Show("すでに起動しています", "確認", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        MessageBox.Show("既に起動しています", "確認", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    RsStatusStrip1.ClearDetailText();
+                    break;
+
+                case "RsLabelStaffList":
+                    if(_staffList == null || _staffList.IsDisposed) {
+                        _staffList = new StaffList(this, _loginSession);
+                        _rsScreenForm.SetPosition(Screen.FromPoint(Cursor.Position), _staffList);
+                        _staffList.Show();
+                    } else {
+                        MessageBox.Show("既に起動しています", "確認", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                     RsStatusStrip1.ClearDetailText();
                     break;
@@ -101,7 +115,7 @@ namespace StartForm {
                         _rsScreenForm.SetPosition(Screen.FromPoint(Cursor.Position), _vehicleDispatchBoard);
                         _vehicleDispatchBoard.Show();
                     } else {
-                        MessageBox.Show("すでに起動しています", "確認", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        MessageBox.Show("既に起動しています ", "確認", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                     RsStatusStrip1.ClearDetailText();
                     break;

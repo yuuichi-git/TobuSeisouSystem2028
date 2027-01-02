@@ -143,20 +143,21 @@ namespace Car {
             RsMenuStrip1.Event_RsMenuStrip_ToolStripMenuItemClick += ToolStripMenuItemClick!;
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void CarList_Load(object sender, EventArgs e) {
             try {
                 using AppDbContext db = new();
                 /*
                  * Dictionary
                  */
-                List<ClassificationMaster> listClassificationMaster = db.ClassificationMaster.AsNoTracking().ToList();
-                _dictionaryClassification = listClassificationMaster.ToDictionary(x => x.Code);
-                List<ShapeMaster> listShapeMaster = db.ShapeMaster.AsNoTracking().ToList();
-                _dictionaryShapeMaster = listShapeMaster.ToDictionary(x => x.Code);
-                List<ManagedSpaceMaster> listManagedSpaceMaster = db.ManagedSpaceMaster.AsNoTracking().ToList();
-                _dictionaryManagedSpaceMaster = listManagedSpaceMaster.ToDictionary(x => x.Code);
-                List<CarKindMaster> listCarKindMaster = db.CarKindMaster.AsNoTracking().ToList();
-                _dictionaryCarKindMaster = listCarKindMaster.ToDictionary(x => x.Code);
+                _dictionaryClassification = db.ClassificationMaster.AsNoTracking().Where(x => x.LocationCode == 1).ToDictionary(x => x.Code);
+                _dictionaryShapeMaster = db.ShapeMaster.AsNoTracking().ToDictionary(x => x.Code);
+                _dictionaryManagedSpaceMaster = db.ManagedSpaceMaster.AsNoTracking().ToDictionary(x => x.Code);
+                _dictionaryCarKindMaster = db.CarKindMaster.AsNoTracking().ToDictionary(x => x.Code);
 
             } catch(Exception ex) {
                 MessageBox.Show(ex.ToString());
@@ -268,7 +269,8 @@ namespace Car {
                                                  //CameraLeftBack = x.CameraLeftBack,
                                                  //CameraRightBack = x.CameraRightBack,
                                                  //CameraLeftUnder = x.CameraLeftUnder,
-                                                 //CameraRoomMic = x.CameraRoomMic,
+                                                 //RoomCamera = x.RoomCamera,
+                                                 //RoomMic = x.RoomMic,
                                                  //CameraCanopy = x.CameraCanopy,
                                                  //InsertPcName = x.InsertPcName,
                                                  //InsertYmdHms = x.InsertYmdHms,
@@ -329,7 +331,7 @@ namespace Car {
                 sheetView.Cells[i, _colExpirationDate].ForeColor = carMaster.ExpirationDate.Date < DateTime.Now.Date ? Color.Red : Color.Black;
                 sheetView.Cells[i, _colExpirationDate].Value = carMaster.ExpirationDate.Date;
                 sheetView.Cells[i, _colRemarks].Text = carMaster.Remarks;
-                sheetView.Rows[i].Tag = carMaster.CarCode;
+                sheetView.Rows[i].Tag = carMaster;
                 i++;
             }
             FpSpreadList.SetViewportTopRow(0, SpreadListTopRow);                                                                                                                // 先頭行（列）インデックスをセット
@@ -349,8 +351,9 @@ namespace Car {
             /*
              * CarDetailフォームを開く
              */
+            CarMaster carMaster = (CarMaster)SheetViewList.Rows[e.Row].Tag;
             if(_carDetail == null || _carDetail.IsDisposed) {
-                _carDetail = new CarDetail(this, _loginSession);
+                _carDetail = new CarDetail(this, _loginSession!, carMaster.CarCode);
                 _rsScreenForm.SetPosition(Screen.FromPoint(Cursor.Position), _carDetail);
                 _carDetail.Show(this);
             } else {

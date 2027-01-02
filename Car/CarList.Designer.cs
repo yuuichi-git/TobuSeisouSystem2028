@@ -107,7 +107,7 @@
             // RsButtonUpdate
             // 
             RsButtonUpdate.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
-            RsButtonUpdate.Location = new Point(1652, 0);
+            RsButtonUpdate.Location = new Point(1600, 0);
             RsButtonUpdate.Name = "RsButtonUpdate";
             RsButtonUpdate.Size = new Size(180, 32);
             RsButtonUpdate.TabIndex = 3;
